@@ -51,6 +51,22 @@ Hostile-user review notes:
 - Help links checked 10 Dec: Chrome and Safari pages are mic/site-permission help; Microsoft has no Edge-only page, so Edge links to Microsoft's "Windows camera, microphone, and privacy" page, which covers Edge.
 - Landing page has no link to the calls yet (menu is F11). Reach them by URL for now.
 
+### Feature: Dumbest OpenAI voice test, X2 (owner: Xavi)
+
+| # | As a user I... | Expected | Desktop | Phone | Date run |
+|---|----------------|----------|---------|-------|----------|
+| 1 | open /test/openai without an API key | page renders; Answer fails safely without exposing a key | pass (build + route guard) | pending live UI | 2026-12-10 |
+| 2 | answer with a configured key | Dave speaks first and stays in character | pending live key | pending live key | |
+| 3 | hear Dave call end_call | call closes and the scoring state appears | pending live key | pending live key | |
+| 4 | press Hang up or leave mid-call | WebRTC session and microphone close | pass (code review) | pending live UI | 2026-12-10 |
+| 5 | inspect browser source and network response | only an ek_ ephemeral secret appears; OPENAI_API_KEY stays server-side | pass (source review) | n/a | 2026-12-10 |
+
+Hostile-user review notes:
+- Missing configuration and OpenAI network failures return a generic retryable error; upstream bodies and the server key are never returned.
+- A Realtime error closes the transport so the microphone cannot remain active behind the error screen.
+- The page initiates Dave's first response after WebRTC connects; the user is not left listening to silence.
+- Live Dave/end_call checks remain blocked until OPENAI_API_KEY is entered locally or in Vercel. X3b adds the required public usage cap before beta publication.
+
 ## Test-off: Mon 14 Dec 16:00 (brief section 6)
 
 Dave only. A stack passes only if it passes every line. F7b fills the ElevenLabs column, X5b the OpenAI column.
