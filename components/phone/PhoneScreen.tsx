@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CallLine, CallStatus, Speaking } from "@/lib/call-hooks";
 import type { PersonaDisplay } from "@/lib/personas";
 import type { CallListeners, UseWire } from "./wire";
+import CoachPanel, { WhisperLog } from "@/components/coach/CoachPanel";
+import { useCoach } from "@/components/coach/useCoach";
 import styles from "./phone.module.css";
 
 /** Hard cap on call length (brief 2.1 step 6, guardrail 9.1). */
@@ -46,6 +48,8 @@ export default function PhoneScreen({ persona, useWire }: Props) {
   const [speaking, setSpeaking] = useState<Speaking>({ caller: false, persona: false });
   const [seconds, setSeconds] = useState(0);
   const endedRef = useRef(false);
+  const coach = useCoach();
+  const pushWhisper = coach.push;
 
   const listeners = useMemo<CallListeners>(
     () => ({
@@ -57,15 +61,15 @@ export default function PhoneScreen({ persona, useWire }: Props) {
       },
       onLine: (line) => setLastLine(line),
       onSpeaking: (s) => setSpeaking(s),
-      onWhisper: () => {
-        // F5 fills the Coach card.
+      onWhisper: (w) => {
+        if (!endedRef.current) pushWhisper(w);
       },
       onEnded: () => {
         endedRef.current = true;
         setPhase("ended");
       },
     }),
-    [],
+    [pushWhisper],
   );
 
   const { startCall, endCall } = useWire(listeners);
@@ -184,6 +188,7 @@ export default function PhoneScreen({ persona, useWire }: Props) {
           <div className={styles.panel}>
             <h1 className={styles.panelTitle}>Scoring your call...</h1>
             <p className={styles.muted}>Call with {persona.name}, {formatTime(seconds)}</p>
+            <WhisperLog log={coach.log} enabled={coach.enabled} />
           </div>
         )}
 
@@ -198,9 +203,9 @@ export default function PhoneScreen({ persona, useWire }: Props) {
         )}
       </section>
 
-      {/* Fixed Coach slot (brief 3.3). F5 fills it; its size is reserved so the layout never moves. */}
+      {/* Fixed Coach slot (brief 3.3); its size is reserved so the layout never moves. */}
       <section className={styles.coach} aria-label="Coach">
-        <span className={styles.coachLabel}>Coach</span>
+        <CoachPanel coach={coach} />
       </section>
 
       <footer className={styles.notice}>

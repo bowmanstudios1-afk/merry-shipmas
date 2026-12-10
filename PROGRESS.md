@@ -65,6 +65,12 @@ Format: `### vX.Y | YYYY-MM-DD HH:MM UK | shipped by NAME` then what changed, an
 - PR #5 (merge commit 28fd5e8), production deploy READY. Live token route returns 200 with the Vercel env vars; real call on Freddie's phone on the live URL passed.
 - ElevenLabs Free plan: 10,000 credits/month (~800 credits per call minute, ~12 minutes). Test minutes used: 48 s over 3 calls (~678 credits). Balance after F4 tests: ~8,200 credits. 1,249 credits were already gone before any call, cause unknown.
 
+### v0.7 | 2026-12-10 | shipped by Freddie
+- F5: Coach whispers on /test/elevenlabs. Three rule triggers (monologue 15 s, silence 6 s after Dave stops, price words in Dave's reply) from vad_score, mode changes and agent_response; tuning constants at the top of `app/test/elevenlabs/coachTriggers.ts`. Shared Coach panel in `components/coach/`: one whisper at a time, 15 s gap, max 3 a minute, 4 s fade, tap to dismiss, On/Off toggle (default on), whisper log under the call after it ends.
+- Fake-stream unit tests 9/9. Real call: all three whispers in one 80 s call, Dave in character. Needed `vad_score` added to Dave's client events in ElevenLabs.
+- Test minutes used for F5: 3 calls, 178 s, ~1,223 credits (Starter plan).
+- Screenshots: `docs/screenshots/v0.7-whisper-phone.png` (whisper at 375px), `docs/screenshots/v0.7-real-call-whisper-log.png` (log from the real call).
+
 ## Pre-build checks (10 Dec)
 
 - Claude Code (desktop app) 2.1.335, meets the 2.1.280 minimum for Opus 5.5. Mission control runs on Opus 5.5.
