@@ -34,7 +34,7 @@ Instructions for Codex (Xavi's tool). This mirrors CLAUDE.md so both tools follo
 1. Core loop first. Nothing around it (dashboards, settings, auth polish) exists until the loop works end to end and is live.
 2. One feature at a time, each shipped to the live URL before the next starts.
 3. Scope filter on every feature: does it make the demo clearer or the core loop stronger? If not, it waits.
-4. Wed 16 Dec cut-line: anything not working is cut, not deferred.
+4. Cut-line (at the checkpoint Freddie calls): anything not working is cut, not deferred.
 5. Realistic demo data only. Never lorem ipsum or "asdf".
 6. The live URL opens for anyone, with no login wall. If accounts exist, the landing page offers a demo mode or test credentials.
 7. Small diffs. No unrequested refactors, no rewriting files you were not asked to touch.

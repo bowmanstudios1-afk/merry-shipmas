@@ -1,7 +1,8 @@
-# MASTER BUILD BRIEF v4: COLD-CALL SPARRING PARTNER (Merry Shipmas, 10–19 Dec 2026)
+# MASTER BUILD BRIEF v4: COLD-CALL SPARRING PARTNER (Merry Shipmas)
 
 > Repo copy of Freddie and Xavi's master brief v4, saved 10 Dec. The text is unchanged except the code fences around the persona prompts (section 1.3), which were repaired so the prompts read correctly.
 > Status notes added since the brief was written (see CLAUDE.md for the binding versions):
+> - NO TIMETABLE (Freddie, 10 Dec): all planned days, times and due dates were removed. Freddie and Xavi build at random times. Work goes in the order of section 7; the test-off happens when both test pages are built. The only fixed date is the event's hard close (section 5.1).
 > - Section 10.3 is now TESTED (10 Dec): Xavi's direct push to main is NOT deployed by Vercel Hobby. Xavi's branch + PR, merged by Fred with "Create a merge commit", IS deployed (PR #1). Kill criterion 10 is not needed.
 > - Task state lives on the Notion board "Merry Shipmas task board" (all 36 tasks already on it; statuses: Unticked, In progress, Done). It is the single source of truth for task state. Do NOT import docs/notion-tasks.csv: that would duplicate every task. Claude reads and writes the board through Claude in Chrome (Freddie's logged-in Chrome), verified 10 Dec.
 
@@ -36,10 +37,10 @@ Exchange rate used everywhere: £1 = $1.2987 (poundsterlinglive.com, read 4–10
 - Shared by both: the landing page and the fake phone screen.
 - Inside it sit two throwaway test pages for the test-off: /test/elevenlabs (Fred) and /test/openai (Xavi).
 - Each test page holds only the thin wire between the mic and the model. Copy it from the provider's official starter template.
-- DECISION: NO swappable voice adapter or abstraction layer, because the two services send different signals and the losing one is deleted on Monday.
-- At Mon 14 Dec 16:00 the tests pick the winner. The loser's test page and its server route are deleted by 20:00. The real app is then built ONCE on the winner.
+- DECISION: NO swappable voice adapter or abstraction layer, because the two services send different signals and the losing one is deleted after the test-off.
+- The test-off (once both test pages are built) picks the winner. The loser's test page and its server route are deleted straight after. The real app is then built ONCE on the winner.
 - DECISION: Next.js with TypeScript, hosted on Vercel, because both official starters use it (github.com/openai/openai-realtime-agents; elevenlabs.io/docs/eleven-agents/guides/quickstarts/next-js, read Dec 2026).
-- [v3] Build in public. Ship a public URL on Sat 12 Dec 16:00 (v0.1 beta, both test pages live) and keep shipping named versions. Real users and peer feedback start before the test-off, not after.
+- [v3] Build in public. Ship a public URL early (v0.1 beta, both test pages live) and keep shipping named versions. Real users and peer feedback start before the test-off, not after.
 
 ---
 
@@ -59,7 +60,7 @@ The site opens with exactly 3 cards. Never more.
 - HARD: Margaret, office manager. Has heard every pitch. Enjoys dismantling them.
 
 DECISION: every persona uses the same voice technology, the same call screen, the same coach rules and the same scorecard rubric. Only the persona text and the voice choice differ, because that keeps scores comparable and adds no new code.
-DECISION: build Dave first. Build Priya and Margaret on Wednesday by copying the working Dave and swapping the persona text.
+DECISION: build Dave first. Build Priya and Margaret after the test-off by copying the working Dave and swapping the persona text.
 
 ### 1.2 Rules for all personas (paste at the top of every persona prompt)
 
@@ -159,7 +160,7 @@ Test target: it stops within about 1.5 s in 8 of 10 tries (from research; GPT-Li
 - Known measurement: ElevenLabs agents 1,424 ms median, 1,768 ms p95 over phone calls (openbenchmarks.com/voice-agent-latency, last call 1 Aug 2026). GPT Realtime 2.1 browser latency: unverified.
 
 ### 2.4 Keys and session tokens (no API key ever in the browser) [CHANGED]
-Each test page has its own server route until Monday. After Monday only the winner's route stays.
+Each test page has its own server route until the test-off. After it only the winner's route stays.
 - /api/session/elevenlabs: make the agent private. The route uses ELEVENLABS_API_KEY to request a signed URL or conversation token and returns only that to the browser. (Signed URL for private agents: elevenlabs.io/docs/eleven-agents/guides/quickstarts/next-js, read Dec 2026. Server-to-server token request: elevenlabs.io/blog/api-authentication-and-key-management, date unverified.) Follow the current docs for the exact endpoint name (unverified here).
 - /api/session/openai: the route uses OPENAI_API_KEY to create a short-lived ephemeral client token. The browser connects over WebRTC (the browser's built-in live audio connection) with that token (openai.github.io/openai-agents-js/guides/voice-agents/quickstart, read Dec 2026). Follow the current docs for the exact endpoint name (unverified here).
 - end_call: OpenAI Realtime supports function calling (developers.openai.com/api/docs/guides/realtime-function-calling, read Dec 2026). On ElevenLabs, use a client tool named end_call (client_tool_call event: elevenlabs.io/docs/eleven-agents/customization/events/client-events, read Dec 2026).
@@ -176,9 +177,9 @@ Each test page has its own server route until Monday. After Monday only the winn
 A whisper panel gives the caller live tips during the call.
 
 DECISION, default build: rule-based triggers (option c), because they are instant, cost £0, and are the only option that catches a monologue while it is happening.
-DECISION, fallback/upgrade: a second cheap AI that reads the transcript (option b), on the winning stack only. Add it only if the rules pass Monday's tests and Wednesday has spare time. If it isn't stable by Wed 18:00, remove it.
+DECISION, fallback/upgrade: a second cheap AI that reads the transcript (option b), on the winning stack only. Add it only if the rules pass the test-off and there is spare time. If it isn't stable at the cut-line checkpoint, remove it.
 DECISION: never use option (a), where the persona sends the whispers itself, because it risks the persona breaking character and it cannot fire mid-monologue. On OpenAI it could also cost up to ~22p per whisper (unverified).
-[CHANGED] For the test-off, each test page builds its own 3 triggers from its own signals. After Monday, Xavi moves the winner's triggers into the real wire. The coach panel UI is shared and owned by Fred.
+[CHANGED] For the test-off, each test page builds its own 3 triggers from its own signals. After the test-off, Xavi moves the winner's triggers into the real wire. The coach panel UI is shared and owned by Fred.
 
 ### 3.1 Signals each stack gives us
 - ElevenLabs: vad_score (0–1 chance the user is speaking), user_transcript (only after the user finishes speaking), agent_response (the persona's full reply text) (elevenlabs.io/docs/eleven-agents/customization/events/client-events, read Dec 2026).
@@ -188,7 +189,7 @@ DECISION: never use option (a), where the persona sends the whispers itself, bec
 1. MONOLOGUE: caller speaking for 15 s with no pause over 1 s. Whisper: "Stop. Ask him a question." (red)
 2. SILENCE: caller silent for 6 s after the persona finishes. Whisper: "Say something. Ask a question." (amber)
 3. PRICE: the persona's reply contains price, cost, how much, expensive or budget. Whisper: "Buying signal. Don't discount." (green)
-Treat vad_score of 0.5 or above as "speaking" (threshold is an assumption; tune on Sunday).
+Treat vad_score of 0.5 or above as "speaking" (threshold is an assumption; tune before the test-off).
 
 ### 3.3 Presentation
 - At most 3 whispers per minute, at least 15 s apart. If a trigger fires inside the 15 s gap, drop it.
@@ -246,7 +247,7 @@ DECISION: "ignored a whisper" is NOT a separate penalty, because the underlying 
   - Subline: "Practise on a grumpy business owner, get live tips, get a scorecard."
   - The 3 difficulty cards, plus a "You're talking to an AI" note.
   - A big "Call Dave" button.
-- The 90-second recorded run (screen recording with sound, made by Fri 18 Dec):
+- The 90-second recorded run (screen recording with sound, made before submitting):
   - 0–10 s: landing page, pick Medium.
   - 10–15 s: incoming-call screen, Answer.
   - 15–60 s: a bad opener; a coach whisper appears; Dave hangs up.
@@ -256,21 +257,21 @@ DECISION: "ignored a whisper" is NOT a separate penalty, because the underlying 
 
 ### 5.1 Submission gate (hard requirements) [v3]
 We cannot submit at all unless all three are done:
-- (a) We test 2 other builders' projects through the hackathon's tester link (tasks F5b, X4b). Due Sun 13 Dec 12:00. Hard deadline Fri 18 Dec 18:00.
-- (b) We receive 2 feedback notes on our own project (task F6b). Due Mon 14 Dec 12:00. Hard deadline Fri 18 Dec 18:00.
-- (c) We publish 1 update tied to feedback we received (task F10b). It must name the feedback and the change we shipped. Due Wed 16 Dec 12:00. Hard deadline Fri 18 Dec 18:00.
+- (a) We test 2 other builders' projects through the hackathon's tester link (tasks F5b, X4b).
+- (b) We receive 2 feedback notes on our own project (task F6b).
+- (c) We publish 1 update tied to feedback we received (task F10b). It must name the feedback and the change we shipped.
 Judging consequence: if any of these is missing, we cannot submit and score zero.
 Judging also scores "progress from your starting point across shipped versions and feedback changes". So ship publicly early and often:
-- v0.1 Sat 12 Dec 16:00: public beta, both test pages ("try two engines"). Update #1.
-- v0.2 Tue 15 Dec: the real app on the winning stack, with the scorecard and share links.
-- v0.3 Wed 16 Dec: three personas, plus the feedback-based change. Update #2 (gate c).
-- v1.0 Fri 18 Dec: polished landing page and Coach mode. Update #3.
+- v0.1: public beta, both test pages ("try two engines"). Update #1.
+- v0.2: the real app on the winning stack, with the scorecard and share links.
+- v0.3: three personas, plus the feedback-based change. Update #2 (gate c).
+- v1.0: polished landing page and Coach mode. Update #3.
 Each version gets a short public update with a screenshot. Mirror each one on /log once it exists.
-Target submission: Sat 19 Dec 14:00 UK. Hard close: Sun 20 Dec 07:59 UTC.
+Event hard close (the hackathon's rule, not our plan): Sun 20 Dec 07:59 UTC. Submit well before it.
 
 ---
 
-## 6. THE STACK DECISION: TEST-OFF, MON 14 DEC 16:00 [CHANGED]
+## 6. THE STACK DECISION: TEST-OFF, ONCE BOTH TEST PAGES ARE BUILT [CHANGED]
 
 Both test pages run inside the same app and use the same shared phone screen. Test with Dave only. Record results in a shared table. A stack passes only if it passes every line.
 
@@ -291,38 +292,39 @@ Both test pages run inside the same app and use the same shared phone screen. Te
 ### 6.3 The rule [CHANGED]
 - The stack that passes wins.
 - If both pass, pick the lower median latency. If the medians are within 0.2 s of each other, pick the one with the lower measured cost per minute.
-- The loser's test page, its session route and its SDK are deleted by Mon 20:00.
-- DECISION: Xavi owns the winning wire from Mon 20:00, even if ElevenLabs wins, because Fred's post-Monday work (personas, UX, scorecard, landing) is already full. If ElevenLabs wins, Fred hands over the page by moving it into Xavi's folder (task F8).
+- The loser's test page, its session route and its SDK are deleted straight after the test-off.
+- DECISION: Xavi owns the winning wire from the test-off, even if ElevenLabs wins, because Fred's post-test-off work (personas, UX, scorecard, landing) is already full. If ElevenLabs wins, Fred hands over the page by moving it into Xavi's folder (task F8).
 - If both fail tests 1–3, build text-chat Dave in the same app (section 7).
 
 ---
 
-## 7. THE WEEK TIMELINE [v3]
+## 7. ORDER OF WORK [v3; dates removed, no timetable]
 
-- Thu 10 Dec (tonight): repo, empty Vercel deploy, agreed hooks, and Xavi's first push test (F1, F2, X1).
-- Fri 11 Dec: the shared phone screen. Both test pages at their dumbest: press Answer, the character speaks, tries to hang up. Spending caps and temporary rate limits (F3, F4, X2, X3, X3b).
-- Sat 12 Dec 16:00: official launch call. Ship v0.1 public beta with both test pages and post update #1 (F4b). Evening: 3 rule-based whispers on each test page (F5, X4).
-- Sun 13 Dec: peer tests of 2 other projects (F5b, X4b). Personas final, scoring prompt, storage (F6, F7, X5). Ask for feedback (F6b). Real beta users' comments go into the test-off notes.
-- Mon 14 Dec: 2 feedback notes received by 12:00 (F6b). 16:00 test-off. Loser deleted by 20:00. Real app on the winner from then.
-- Tue 15 – Wed 16 Dec: real build on the winner: personality, whispers, scorecard, then the difficulty menu. Ship v0.2 (Tue) and v0.3 (Wed). Feedback-based update #2 by Wed 12:00 (F10b).
-- Thu 17 – Fri 18 Dec: 5 or more real users on the public link, the backup recording, landing page polish. Ship v1.0 with update #3. FEATURE FREEZE Fri 18 Dec 23:59.
-- Sat 19 Dec: submit by 14:00 UK. Target 12:00. Hard close Sun 20 Dec 07:59 UTC.
-- Fallback if both stacks fail Monday: text-chat Dave. Same personas, same coach rules (monologue = over 60 words in one message; silence = 20 s without typing), same scorecard, same timeline. Xavi builds it in his folder (task X7b).
+Work happens in this order, at whatever time Freddie and Xavi build. Nothing here has a day or time.
+- Setup: repo, empty Vercel deploy, agreed hooks, and Xavi's first push test (F1, F2, X1).
+- The shared phone screen. Both test pages at their dumbest: press Answer, the character speaks, tries to hang up. Spending caps and temporary rate limits (F3, F4, X2, X3, X3b).
+- Ship v0.1 public beta with both test pages and post update #1 (F4b). 3 rule-based whispers on each test page (F5, X4).
+- Peer tests of 2 other projects (F5b, X4b). Personas final, scoring prompt, storage (F6, F7, X5). Ask for feedback (F6b). Real beta users' comments go into the test-off notes.
+- Test-off once both test pages are built (F7b, X5b). Loser deleted straight after. Real app on the winner from then.
+- Real build on the winner: personality, whispers, scorecard, then the difficulty menu. Ship v0.2 and v0.3. Feedback-based update #2 (F10b).
+- 5 or more real users on the public link, the backup recording, landing page polish. Ship v1.0 with update #3. Feature freeze before submission prep.
+- Submit well before the event's hard close (section 5.1).
+- Fallback if both stacks fail the test-off: text-chat Dave. Same personas, same coach rules (monologue = over 60 words in one message; silence = 20 s without typing), same scorecard, same order of work. Xavi builds it in his folder (task X7b).
 
 ---
 
-## 8. KILL CRITERIA (priority order)
+## 8. KILL CRITERIA (priority order; triggered by events, not dates)
 
-1. Mon 14 Dec 16:00: both test pages fail latency, interruption or character tests → text-chat Dave in the same app.
-2. Mon 14 Dec 16:00: neither test page lands whispers within 3 s in 8 of 10 calls → ship the call without Coach mode; pitch Coach as roadmap.
-3. Any day: cost over 30p per call minute → lower the call cap to 3 minutes; if still over, switch to text chat.
-4. Tue 15 Dec 23:59: 3 outsiders agree with the "lost them at" moment in fewer than 4 of 5 calls → switch the scoring model up one tier; if it still fails Wed 12:00, remove the timestamped moment and keep the 5 checks and rewrites.
-5. Wed 16 Dec 18:00: second-AI whispers not stable → remove them; rules only.
-6. Wed 16 Dec 23:59: a cloned persona fails 10/10 character stability → ship only the personas that pass (Dave at minimum).
-7. Thu 17 Dec 23:59: share links broken → hide the share button; the scorecard still shows.
-8. Any day: spend reaches 80% of a cap → cut the per-visitor limit to 1 call per day.
-9. Sat 19 Dec 12:00: live site broken → submit with the 90-second recording plus text-chat Dave.
-10. [v3] Thu 10 Dec 23:00: Xavi's merged commit has not deployed on Vercel → Fred re-deploys main by hand from the Vercel dashboard after every merge, for the rest of the week.
+1. At the test-off: both test pages fail latency, interruption or character tests → text-chat Dave in the same app.
+2. At the test-off: neither test page lands whispers within 3 s in 8 of 10 calls → ship the call without Coach mode; pitch Coach as roadmap.
+3. Any time: cost over 30p per call minute → lower the call cap to 3 minutes; if still over, switch to text chat.
+4. When scoring is tested: 3 outsiders agree with the "lost them at" moment in fewer than 4 of 5 calls → switch the scoring model up one tier; if it still fails, remove the timestamped moment and keep the 5 checks and rewrites.
+5. At the cut-line checkpoint: second-AI whispers not stable → remove them; rules only.
+6. When personas are cloned: a cloned persona fails 10/10 character stability → ship only the personas that pass (Dave at minimum).
+7. Before submitting: share links broken → hide the share button; the scorecard still shows.
+8. Any time: spend reaches 80% of a cap → cut the per-visitor limit to 1 call per day.
+9. At submission: live site broken → submit with the 90-second recording plus text-chat Dave.
+10. [v3] After any merge: Xavi's merged commit has not deployed on Vercel → Fred re-deploys main by hand from the Vercel dashboard after every merge, for the rest of the build. (Not needed: see the status notes at the top.)
 
 ---
 
@@ -365,20 +367,20 @@ FRED may edit only:
 - lib/personas/ (persona prompts and voice IDs)
 - lib/call-hooks.ts (the agreed hooks; frozen once F2 is merged)
 - app/s/[id]/page.tsx (scorecard page), app/api/score/
-- app/test/elevenlabs/, app/api/session/elevenlabs/ (until Mon 20:00 handover)
+- app/test/elevenlabs/, app/api/session/elevenlabs/ (until the handover after the test-off)
 - package.json, README.md
 
 XAVI may edit only:
 - app/test/openai/, app/api/session/openai/
-- lib/voice/ (the winning wire after Monday, including its coach triggers)
+- lib/voice/ (the winning wire after the test-off, including its coach triggers)
 - app/api/calls/ (save and load a finished call), lib/store/
 - lib/limits.ts (rate limits), .env.example
-- From Mon 20:00 if ElevenLabs wins: lib/voice/ takes over Fred's ElevenLabs code.
+- After the test-off, if ElevenLabs wins: lib/voice/ takes over Fred's ElevenLabs code.
 
 Rule: nobody edits the other person's files. Dependency changes go through Fred (package.json). Xavi lists what he needs in his PR description.
 
 ### 10.2 Agreed hooks (plain list, not an abstraction layer)
-Written by Fred in lib/call-hooks.ts (task F2, Thu 10 Dec 21:00 [v3]). Frozen after that. Each wire (test page now, lib/voice later) must provide:
+Written by Fred in lib/call-hooks.ts (task F2). Frozen after that. Each wire (test page now, lib/voice later) must provide:
 1. startCall(persona): called when Answer is pressed.
 2. endCall(): called when Hang up is pressed or 5:00 is reached.
 3. onStatus(status): one of ringing, connecting, live, ended, mic-denied, error.
@@ -395,62 +397,62 @@ The phone screen only calls 1–2 and only listens to 3–7.
   2. Xavi works on a branch named xavi/<task-id> (example: xavi/X3). He pushes the branch and opens a PR to main.
   3. Fred merges Xavi's PRs with "Create a merge commit", so the commit on main is Fred's.
   4. Fred works on fred/<task-id> branches and merges his own PRs the same way.
-  5. Merge windows: 12:00 and 20:00 daily, plus Mon 15:30 before the test-off. [v3] Extra windows tonight at 22:00 (X1) and Sat 12 Dec 15:30 (v0.1). Outside these windows, nobody merges.
+  5. No merge windows: merge whenever a task's checks pass.
   6. After each merge, both pull main.
-- First push test: tonight, Thu 10 Dec, task X1 [v3]. If the merged commit doesn't deploy by 23:00, apply kill criterion 10.
+- First push test: task X1 (done; see the status notes at the top).
 
 ### 10.4 Critical path [v3]
-F1 → F2 → X1 → (F3 ‖ X2 ‖ X3 → X3b) → F4 → F4b (v0.1 public) → (F5 ‖ X4) → (F5b ‖ X4b ‖ F6b) → TEST-OFF Mon 16:00 → X6 → F10 → F10b → X8 → F12 → F14 → SUBMIT.
+F1 → F2 → X1 → (F3 ‖ X2 ‖ X3 → X3b) → F4 → F4b (v0.1 public) → (F5 ‖ X4) → (F5b ‖ X4b ‖ F6b) → TEST-OFF (both test pages built) → X6 → F10 → F10b → X8 → F12 → F14 → SUBMIT.
 "BLOCKS" below marks tasks that hold up the other person. "GATE" marks submission-gate tasks.
 
 ### 10.5 FRED TASKS (paste into Claude Code)
 Format: ID | task | files | due | unlocks | done when
-- F1 BLOCKS | Create the Next.js TypeScript repo, connect Vercel, add .gitignore with .env, install @elevenlabs/react and @openai/agents | repo root, package.json | Thu 10 Dec 20:00 [v3] | everything | the empty site loads at the public URL
-- F2 BLOCKS | Write lib/call-hooks.ts with the 7 hooks from 10.2 | lib/call-hooks.ts | Thu 10 Dec 21:00 [v3] | X2 | file merged; Xavi confirms in chat
-- F3 | Build the shared phone screen: incoming call, Answer/Decline, live screen, timer, Hang up, mic-denied screen | components/phone/, app/call/[persona]/ | Fri 11 Dec 18:00 [v3] | F4, X2 testing | Decline returns to the menu; mic denial shows the fix text
-- F4 | Dumbest ElevenLabs test page plus session route, Dave persona v0, end_call client tool | app/test/elevenlabs/, app/api/session/elevenlabs/ | Fri 11 Dec 23:59 [v3] | F4b, F5 | Dave answers and can hang up; no key visible in the browser's page source
-- F4b BLOCKS [v3 new] | Call Xavi's lib/limits.ts from the ElevenLabs session route. Publish v0.1 public beta: a placeholder landing page with "Try two engines" linking both test pages, plus the AI notice. Post update #1 | app/api/session/elevenlabs/, app/page.tsx | Sat 12 Dec 16:00 | public feedback, F6b | public URL works for a stranger; update #1 is live
-- F5 | 3 rule triggers on the ElevenLabs page using vad_score and agent_response; coach panel UI | app/test/elevenlabs/, components/coach/ | Sat 12 Dec 23:59 [v3] | test-off | all three whispers appear in a test call
-- F5b GATE [v3 new] | Test 1 other builder's project via the tester link; leave a written note | none | Sun 13 Dec 12:00 | gate (a) | tester platform shows our test logged
-- F6 | Final persona prompts for Priya, Dave, Margaret | lib/personas/ | Sun 13 Dec 12:00 [v3] | F11 | prompts match section 1.3
-- F6b GATE [v3 new] | Share the v0.1 link through the tester link and with 5 friends; collect feedback in one notes file | none | Mon 14 Dec 12:00 | gate (b), F10b | 2 or more feedback notes received
-- F7 | Scoring prompt and /api/score route; scorecard page design | app/api/score/, components/scorecard/ | Sun 13 Dec 23:59 | X5 | a pasted transcript returns all section 4.2 fields
-- F7b | Run the 6.1 tests; fill the shared results table | none | Mon 14 Dec 16:00 | decision | table complete
-- F8 | If OpenAI wins: delete the ElevenLabs page and route, remove its SDK. If ElevenLabs wins: move the page code into lib/voice/ (Xavi then owns it) and delete the test page | app/test/elevenlabs/, package.json | Mon 14 Dec 20:00 | X6 | npm run build passes; only one wire left
-- F9 | Mic-denied polish, call screen polish, talk-time bar | components/phone/ | Tue 15 Dec 20:00 | demo | looks right on phone and laptop
-- F10 BLOCKS | Scorecard page /s/[id] reading the saved call; ship v0.2 | app/s/[id]/, components/scorecard/ | Tue 15 Dec 23:59 | X8, F10b | a real call produces a share link that opens on another device
-- F10b GATE [v3 new] | Ship one change from a feedback note and publish update #2: "You said X, we changed Y", with a screenshot | the file the change needs (Fred's folders only) | Wed 16 Dec 12:00 | gate (c) | update is public and names the feedback and the change
-- F11 | Difficulty menu; Priya and Margaret wired via lib/personas; ship v0.3 | app/page.tsx, lib/personas/ | Wed 16 Dec 20:00 | F12 | 10 calls per persona, each stays in character
-- F12 | Landing page final copy, AI notice, "don't use real names" note, /log page with every update so far | app/page.tsx, app/log/ | Thu 17 Dec 12:00 | real users | a stranger can explain the site after 5 seconds
-- F13 | Recruit 5 or more real users; collect feedback | none | Thu 17 Dec 23:59 | submission | 5 or more completed calls in storage
-- F14 | Record the 90-second run; write the submission page; ship v1.0 and post update #3 | none | Fri 18 Dec 23:59 | submission | video plays; every item from section 5 and 5.1 is on the page
-- F15 | Final check (gate a, b, c all done) and submit | none | Sat 19 Dec 12:00 (deadline 14:00; hard close Sun 20 Dec 07:59 UTC) | done | submission confirmation received
+- F1 BLOCKS | Create the Next.js TypeScript repo, connect Vercel, add .gitignore with .env, install @elevenlabs/react and @openai/agents | repo root, package.json | everything | the empty site loads at the public URL
+- F2 BLOCKS | Write lib/call-hooks.ts with the 7 hooks from 10.2 | lib/call-hooks.ts | X2 | file merged; Xavi confirms in chat
+- F3 | Build the shared phone screen: incoming call, Answer/Decline, live screen, timer, Hang up, mic-denied screen | components/phone/, app/call/[persona]/ | F4, X2 testing | Decline returns to the menu; mic denial shows the fix text
+- F4 | Dumbest ElevenLabs test page plus session route, Dave persona v0, end_call client tool | app/test/elevenlabs/, app/api/session/elevenlabs/ | F4b, F5 | Dave answers and can hang up; no key visible in the browser's page source
+- F4b BLOCKS [v3 new] | Call Xavi's lib/limits.ts from the ElevenLabs session route. Publish v0.1 public beta: a placeholder landing page with "Try two engines" linking both test pages, plus the AI notice. Post update #1 | app/api/session/elevenlabs/, app/page.tsx | public feedback, F6b | public URL works for a stranger; update #1 is live
+- F5 | 3 rule triggers on the ElevenLabs page using vad_score and agent_response; coach panel UI | app/test/elevenlabs/, components/coach/ | test-off | all three whispers appear in a test call
+- F5b GATE [v3 new] | Test 1 other builder's project via the tester link; leave a written note | none | gate (a) | tester platform shows our test logged
+- F6 | Final persona prompts for Priya, Dave, Margaret | lib/personas/ | F11 | prompts match section 1.3
+- F6b GATE [v3 new] | Share the v0.1 link through the tester link and with 5 friends; collect feedback in one notes file | none | gate (b), F10b | 2 or more feedback notes received
+- F7 | Scoring prompt and /api/score route; scorecard page design | app/api/score/, components/scorecard/ | X5 | a pasted transcript returns all section 4.2 fields
+- F7b | Run the 6.1 tests; fill the shared results table | none | decision | table complete
+- F8 | If OpenAI wins: delete the ElevenLabs page and route, remove its SDK. If ElevenLabs wins: move the page code into lib/voice/ (Xavi then owns it) and delete the test page | app/test/elevenlabs/, package.json | X6 | npm run build passes; only one wire left
+- F9 | Mic-denied polish, call screen polish, talk-time bar | components/phone/ | demo | looks right on phone and laptop
+- F10 BLOCKS | Scorecard page /s/[id] reading the saved call; ship v0.2 | app/s/[id]/, components/scorecard/ | X8, F10b | a real call produces a share link that opens on another device
+- F10b GATE [v3 new] | Ship one change from a feedback note and publish update #2: "You said X, we changed Y", with a screenshot | the file the change needs (Fred's folders only) | gate (c) | update is public and names the feedback and the change
+- F11 | Difficulty menu; Priya and Margaret wired via lib/personas; ship v0.3 | app/page.tsx, lib/personas/ | F12 | 10 calls per persona, each stays in character
+- F12 | Landing page final copy, AI notice, "don't use real names" note, /log page with every update so far | app/page.tsx, app/log/ | real users | a stranger can explain the site after 5 seconds
+- F13 | Recruit 5 or more real users; collect feedback | none | submission | 5 or more completed calls in storage
+- F14 | Record the 90-second run; write the submission page; ship v1.0 and post update #3 | none | submission | video plays; every item from section 5 and 5.1 is on the page
+- F15 | Final check (gate a, b, c all done) and submit | none | done | submission confirmation received
 
 ### 10.6 XAVI TASKS (paste into Codex)
 Format: ID | task | files | due | unlocks | done when
-- X1 BLOCKS | First push test: branch xavi/X1 adds .env.example (ELEVENLABS_API_KEY, OPENAI_API_KEY, store variables); Fred merges | .env.example | Thu 10 Dec 22:00 [v3] | the git workflow | the merge commit deploys on Vercel (UNTESTED)
-- X2 | Dumbest OpenAI test page plus session route with an ephemeral token, Dave persona v0 copied from lib/personas, end_call function; uses the shared phone screen through the hooks | app/test/openai/, app/api/session/openai/ | Fri 11 Dec 18:00 [v3] | X4, F4b | Dave answers and can hang up; no key visible in the page source
-- X3 | Set the OpenAI project hard spend limit and the ElevenLabs key credit quota in the dashboards | none (dashboards) | Fri 11 Dec 20:00 [v3] | public link | Fred sees screenshots of both limits
-- X3b BLOCKS [v3 new] | Write lib/limits.ts (3 calls per visitor per day, 150 per day site-wide, 5:00 cap) and apply it to the OpenAI session route | lib/limits.ts, app/api/session/openai/ | Fri 11 Dec 23:59 | F4b | the 4th call that day shows a polite "come back tomorrow" message
-- X4 | 3 rule triggers on the OpenAI page using speech_started/speech_stopped and the transcript | app/test/openai/ | Sat 12 Dec 23:59 [v3] | test-off | all three whispers appear in a test call
-- X4b GATE [v3 new] | Test 1 other builder's project (a different one from Fred's) via the tester link; leave a written note | none | Sun 13 Dec 12:00 | gate (a) | tester platform shows our test logged
-- X5 | Storage: save a finished call (transcript, scores, whisper log), 30-day expiry, random UUID id | app/api/calls/, lib/store/ | Sun 13 Dec 18:00 [v3] | F10 | a saved record expires correctly (test with a 60-second expiry)
-- X5b | Run the 6.2 tests; fill the shared results table | none | Mon 14 Dec 16:00 | decision | table complete
-- X6 BLOCKS | Build the real wire in lib/voice/ from the winner: hooks, triggers, end_call, 5:00 cap. If OpenAI lost, delete app/test/openai/ and its route | lib/voice/, app/test/openai/ | Tue 15 Dec 18:00 | F10, F11 | a full call ends on the scorecard page
-- X7 | Rate limits: apply lib/limits.ts to the winning session route | lib/limits.ts, app/api/session/* (winner) | Tue 15 Dec 23:59 | public link | the 4th call that day shows a polite "come back tomorrow" message
-- X7b | ONLY if both stacks fail: text-chat Dave wire with the same hooks | lib/voice/ | Tue 15 Dec 23:59 | everything | a text call ends on the scorecard page
-- X8 | Whisper log and timestamps sent to /api/score; coach-follow rate inputs | lib/voice/ | Wed 16 Dec 12:00 | scorecard coach lines | coach lines show on a real scorecard
-- X9 | OPTIONAL second-AI whispers (gpt-6-luna) | lib/voice/ | Wed 16 Dec 18:00 hard stop | nothing | passes test 4 again, or is removed
-- X10 | Call counter (total completed calls) exposed for the landing page | app/api/calls/ | Thu 17 Dec 12:00 | F12 | the number goes up after a test call
-- X11 | Bug fixes from real-user calls; cost check against the 30p kill line | lib/voice/ | Fri 18 Dec 23:59 | freeze | no open crash bugs; dashboard cost under 30p/min
-- X12 | Keep the text-chat fallback ready (X7b, if built) | lib/voice/ | Sat 19 Dec 12:00 | the kill 9 fallback | fallback reachable at a hidden URL
+- X1 BLOCKS | First push test: branch xavi/X1 adds .env.example (ELEVENLABS_API_KEY, OPENAI_API_KEY, store variables); Fred merges | .env.example | the git workflow | the merge commit deploys on Vercel (UNTESTED)
+- X2 | Dumbest OpenAI test page plus session route with an ephemeral token, Dave persona v0 copied from lib/personas, end_call function; uses the shared phone screen through the hooks | app/test/openai/, app/api/session/openai/ | X4, F4b | Dave answers and can hang up; no key visible in the page source
+- X3 | Set the OpenAI project hard spend limit and the ElevenLabs key credit quota in the dashboards | none (dashboards) | public link | Fred sees screenshots of both limits
+- X3b BLOCKS [v3 new] | Write lib/limits.ts (3 calls per visitor per day, 150 per day site-wide, 5:00 cap) and apply it to the OpenAI session route | lib/limits.ts, app/api/session/openai/ | F4b | the 4th call that day shows a polite "come back tomorrow" message
+- X4 | 3 rule triggers on the OpenAI page using speech_started/speech_stopped and the transcript | app/test/openai/ | test-off | all three whispers appear in a test call
+- X4b GATE [v3 new] | Test 1 other builder's project (a different one from Fred's) via the tester link; leave a written note | none | gate (a) | tester platform shows our test logged
+- X5 | Storage: save a finished call (transcript, scores, whisper log), 30-day expiry, random UUID id | app/api/calls/, lib/store/ | F10 | a saved record expires correctly (test with a 60-second expiry)
+- X5b | Run the 6.2 tests; fill the shared results table | none | decision | table complete
+- X6 BLOCKS | Build the real wire in lib/voice/ from the winner: hooks, triggers, end_call, 5:00 cap. If OpenAI lost, delete app/test/openai/ and its route | lib/voice/, app/test/openai/ | F10, F11 | a full call ends on the scorecard page
+- X7 | Rate limits: apply lib/limits.ts to the winning session route | lib/limits.ts, app/api/session/* (winner) | public link | the 4th call that day shows a polite "come back tomorrow" message
+- X7b | ONLY if both stacks fail: text-chat Dave wire with the same hooks | lib/voice/ | everything | a text call ends on the scorecard page
+- X8 | Whisper log and timestamps sent to /api/score; coach-follow rate inputs | lib/voice/ | scorecard coach lines | coach lines show on a real scorecard
+- X9 | OPTIONAL second-AI whispers (gpt-6-luna) | lib/voice/ | nothing | passes test 4 again, or is removed
+- X10 | Call counter (total completed calls) exposed for the landing page | app/api/calls/ | F12 | the number goes up after a test call
+- X11 | Bug fixes from real-user calls; cost check against the 30p kill line | lib/voice/ | freeze | no open crash bugs; dashboard cost under 30p/min
+- X12 | Keep the text-chat fallback ready (X7b, if built) | lib/voice/ | the kill 9 fallback | fallback reachable at a hidden URL
 
 ---
 
 ## NEEDS A HUMAN
 
-1. Spending caps. Default: OpenAI project hard limit $100/month; ElevenLabs Creator plan ($22/month, first month $11) with a key credit quota equal to the plan's included credits (credit-to-minute conversion unverified). [v3] Needed by Fri 11 Dec 20:00, before the public beta.
+1. Spending caps. Default: OpenAI project hard limit $100/month; ElevenLabs Creator plan ($22/month, first month $11) with a key credit quota equal to the plan's included credits (credit-to-minute conversion unverified). [v3] Needed before the public beta.
 2. Scorecard storage service (a new dependency). Default: Upstash Redis via Vercel Marketplace, because it supports auto-expiry. Availability and price unverified.
 3. Voices for Priya, Dave and Margaret. Default: pick 3 clearly different British-accented stock voices from the winning stack.
-4. [CHANGED] Repo and Vercel owner. Default: Fred's accounts, with Xavi as a collaborator. [v3] Needed tonight, before F1.
+4. [CHANGED] Repo and Vercel owner. Default: Fred's accounts, with Xavi as a collaborator. [v3] Needed before F1.
 5. [v3] Where public updates are posted (the hackathon's update feature, X/LinkedIn, or both). Default: the hackathon's own update feature, because that is what the gate checks.

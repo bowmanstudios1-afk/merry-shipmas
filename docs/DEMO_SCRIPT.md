@@ -1,6 +1,6 @@
 # Demo script: the 90-second run
 
-Source: docs/BRIEF.md section 5. Recorded by Fri 18 Dec (task F14, Freddie). Screen recording with sound. Re-record after every major version and log it in PROGRESS.md.
+Source: docs/BRIEF.md section 5. Recorded before submitting (task F14, Freddie). Screen recording with sound. Re-record after every major version and log it in PROGRESS.md.
 
 | Time | On screen | What happens |
 |------|-----------|--------------|

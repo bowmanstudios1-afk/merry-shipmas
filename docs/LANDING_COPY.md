@@ -1,6 +1,6 @@
 # Landing page copy
 
-Source: docs/BRIEF.md section 5. Owner: Freddie (F4b placeholder on Sat 12 Dec, F12 final copy on Thu 17 Dec).
+Source: docs/BRIEF.md section 5. Owner: Freddie (F4b placeholder, F12 final copy).
 
 ## Above the fold
 
@@ -12,7 +12,7 @@ Source: docs/BRIEF.md section 5. Owner: Freddie (F4b placeholder on Sat 12 Dec, 
 - **AI notice (required):** You are talking to an AI. This is practice.
 - **Privacy note (required):** Don't say your real name or company details. Scorecards can be shared by link.
 
-## v0.1 beta version (F4b, Sat 12 Dec 16:00)
+## v0.1 beta version (F4b)
 
 - Placeholder landing with "Try two engines", linking /test/elevenlabs and /test/openai, plus the AI notice.
 

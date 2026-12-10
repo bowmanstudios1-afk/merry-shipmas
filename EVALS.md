@@ -65,7 +65,7 @@ Hostile-user review notes:
 
 Hang-up fix (10 Dec, after F5): in 3 F5 calls Dave said "I'm hanging up" but called the client `end_call` tool only once. Switched the agent to ElevenLabs' built-in `end_call` system tool and made the prompt say "call end_call in the SAME turn as goodbye"; the page no longer registers a client tool and ends on the server's disconnect. Re-test call (26 s): Dave warned on "How are you?", then hung up himself on "you run a bakery, right?" (ElevenLabs: "end_call tool was called"); Freddie heard the full goodbye. 1/1 pass.
 Interruption (10 Dec, 2 calls on Freddie's phone, live URL, headphones): talking over Dave stops him normally on every line except his first ("Yeah, Dave. Make it quick..."), which can't be interrupted and isn't transcribed. Laptop on speakers: no interruptions at all (echo cancellation). Both calls ended by Dave's built-in end_call (10 s: hung up on "How are you"; 66 s). Hang-up now 3/3 on record.
-For Monday's line 2: use headphones and barge in on Dave's 2nd line onwards. First-line barge-in is a known gap, not fixed.
+For test-off line 2: use headphones and barge in on Dave's 2nd line onwards. First-line barge-in is a known gap, not fixed.
 
 Hostile-user review notes:
 - Hang up while still connecting: the call is marked ended and a token that arrives late does not start a session.
@@ -75,7 +75,7 @@ Hostile-user review notes:
 - The route has no rate limit yet (F4b). Free plan means nothing can be charged; worst case is minutes running out. Agent daily cap set to 50 calls.
 - Cost measured: ~800 credits per call minute on the Free plan (10,000 credits a month, ~12 minutes).
 
-## Test-off: Mon 14 Dec 16:00 (brief section 6)
+## Test-off: once both test pages are built (brief section 6)
 
 Dave only. A stack passes only if it passes every line. F7b fills the ElevenLabs column, X5b the OpenAI column.
 
@@ -123,7 +123,7 @@ Hostile-user review notes:
 
 ### AI feature: Scorecard "lost them at" moment (F7, kill criterion 4)
 
-- Agreed pass rate: 3 outsiders agree with the moment in 4 of 5 calls, by Tue 15 Dec 23:59.
+- Agreed pass rate: 3 outsiders agree with the moment in 4 of 5 calls.
 - Model and cost per call: gpt-6-luna ($0.05/$0.25 per 1M tokens, unverified quality).
 - Usage cap / rate limit on live URL: lib/limits.ts (3 calls per visitor per day, 150 per day site-wide).
 

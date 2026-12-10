@@ -81,7 +81,7 @@ Format: `### vX.Y | YYYY-MM-DD HH:MM UK | shipped by NAME` then what changed, an
 - Claude Code (desktop app) 2.1.335, meets the 2.1.280 minimum for Opus 5.5. Mission control runs on Opus 5.5.
 - Vercel MCP connected (account and team queries work). Playwright loaded the live URL at 375px phone width: page renders, only error is a missing favicon (harmless). Screenshot: `docs/screenshots/v0.1-placeholder-phone.png`.
 - Event rules (merryshipmas.com/rules, as relayed by Freddie 10 Dec, not read by Claude): build window Sat 12 Dec 16:00 UTC to Sun 20 Dec 07:59 UTC. Judged on progress across shipped versions and feedback-driven changes. Submit gate: test 2 builders' projects via the tester link, receive 2 notes, publish 1 update tied to feedback. Live public URL required. Public repo not required. No pre-work prohibition stated. Not stated in the summary: submission format, team size, allowed tools, credits/API keys.
-- Decision: product work still starts at 16:00 UTC Sat 12 Dec (our plan). Our 14:00 UK Sat 19 Dec submission is ~18h before the deadline.
+- Decision (updated 10 Dec): no timetable. Freddie and Xavi build at random times; tasks have no due dates. Submit well before the event's hard close.
 - Feedback list: public template `docs/FEEDBACK_PEOPLE.md` (IDs only); real names go in private `CLAUDE.local.md`.
 
 ## Daily sync (3 lines each)
