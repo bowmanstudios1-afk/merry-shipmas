@@ -11,7 +11,7 @@ Instructions for Codex (Xavi's tool). This mirrors CLAUDE.md so both tools follo
 
 - Cold-Call Sparring Partner: a website where you cold-call an AI small-business owner, it pushes back like a real one, and you get a brutally specific scorecard.
 - Full spec: docs/BRIEF.md (master build brief v4). Read it before writing code. Its DECISIONs are final. If something is missing, stop and ask Fred and Xavi.
-- Stack: Next.js + TypeScript on Vercel. Xavi's side of the voice test-off is OpenAI Realtime (@openai/agents).
+- Stack: Next.js + TypeScript on Vercel. Voice engine: ElevenLabs Agents (@elevenlabs/react), chosen 10 Dec; the OpenAI test-off is cancelled. Xavi owns the voice wire in lib/voice/, limits (lib/limits.ts) and storage. OpenAI is used only for scoring (Fred's /api/score).
 
 ## Before you start any task
 

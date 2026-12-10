@@ -23,8 +23,8 @@ Until the idea slot is filled, do not build product features.
 
 ## Stack and commands
 
-- Stack: Next.js + TypeScript on Vercel (brief section 0). Voice test-off once both test pages are built: ElevenLabs Agents (@elevenlabs/react, Fred) vs OpenAI Realtime (@openai/agents, Xavi); loser deleted straight after. Scoring: OpenAI via app/api/score. No new language, framework or major dependency without asking Fred and Xavi.
-- Build/run (confirmed F1, 10 Dec): `npm install`, `npm run dev` (local, http://localhost:3000), `npm run build` (must pass before every push), `npm run lint`, `npm start` (serve a build). Next.js 16.5.1, React 19.3, TypeScript, App Router in `app/`, no Tailwind. Node >=24 locally (Vercel runs 26.x). `vercel.json` sets framework to nextjs. SDKs installed: `@elevenlabs/react`, `@openai/agents`.
+- Stack: Next.js + TypeScript on Vercel (brief section 0). Voice engine: ElevenLabs Agents (@elevenlabs/react), chosen 10 Dec; the test-off is cancelled (see the note at the top of docs/BRIEF.md). Scoring: OpenAI via app/api/score. No new language, framework or major dependency without asking Fred and Xavi.
+- Build/run (confirmed F1, 10 Dec): `npm install`, `npm run dev` (local, http://localhost:3000), `npm run build` (must pass before every push), `npm run lint`, `npm start` (serve a build). Next.js 16.5.1, React 19.3, TypeScript, App Router in `app/`, no Tailwind. Node >=24 locally (Vercel runs 26.x). `vercel.json` sets framework to nextjs. SDKs: `@elevenlabs/react` (`@openai/agents` is being removed in F8).
 - Deploy: Vercel auto-deploys on every push to `main`. Deploys to the live URL come from `main` only.
 - The live URL must open for anyone, no login wall. If accounts are needed, the landing page carries demo mode or test credentials.
 
@@ -74,7 +74,7 @@ Live public URL with the core loop working on phone and desktop, realistic data,
 
 - Model strategy: mission control runs on Opus. Every brief for a build session starts with OPEN ON OPUS or OPEN ON SONNET plus a one-line reason. Opus for features, the core loop and anything touching deploy; Sonnet for small, well-specified jobs. Never below Sonnet for anything that ships. Keep one model per session.
 - Secrets: never commit keys. API keys live in Vercel environment variables and a local .env listed in .gitignore. Never ask Freddie to paste a key or token into the chat; give him steps to enter it himself.
-- No timetable: Freddie and Xavi build at random, unplanned times. Never assume a day, time or due date for any task or test, and never plan around one (e.g. the test-off happens when both test pages are built, not on a set day). Work goes in the order of brief section 7. The only fixed date is the event's hard close, Sun 20 Dec 07:59 UTC: submit well before it.
+- No timetable: Freddie and Xavi build at random, unplanned times. Never assume a day, time or due date for any task or test, and never plan around one. Work goes in the order of brief section 7. The only fixed date is the event's hard close, Sun 20 Dec 07:59 UTC: submit well before it.
 - Private notes: at the start of every session, read CLAUDE.local.md in the repo root if it exists. It is gitignored and holds Freddie's private working notes.
 - The GitHub repo stays public: Vercel Hobby will not deploy collaborators' commits from a private repo. Never commit anything personal or secret. Keys only in Vercel env vars and a local .env that is in .gitignore.
 - Commits: Freddie's commits are made under his own GitHub account, and his git user.email must match a verified email on that account, or Vercel blocks the deploy. Xavi's commits come from his own GitHub account.
