@@ -96,3 +96,4 @@ _(Shipped / Next and owners / Blockers)_
 
 | Date | Version | File / link |
 |------|---------|-------------|
+- 10 Dec: Freddie upgraded ElevenLabs to Starter ($6/mo, 75 call minutes/month) so the test-off can run the full 6.1 tests. Plan: cancel renewal after the hackathon. Minute budget: ~35 test-off, the rest for the beta (behind F4b rate limits).
