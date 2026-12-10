@@ -147,3 +147,20 @@ _(Shipped / Next and owners / Blockers)_
 | Date | Version | File / link |
 |------|---------|-------------|
 - 10 Dec: Freddie upgraded ElevenLabs to Starter ($6/mo, 75 call minutes/month) so the test-off can run the full 6.1 tests. Plan: cancel renewal after the hackathon. Minute budget: ~35 test-off, the rest for the beta (behind F4b rate limits).
+
+## Overnight run (10 Dec, Claude, approved in advance by Freddie)
+
+Shipped (all merged with a merge commit, deploys READY, PR links on the board):
+- F7 scoring route + scorecard (v1.0): https://github.com/bowmanstudios1-afk/merry-shipmas/pull/11. Live scoring returns 502 until the AI Gateway has a card (step 1 below).
+- F8 one voice wire (v1.1): https://github.com/bowmanstudios1-afk/merry-shipmas/pull/12. /call/dave is on real ElevenLabs; wire now in lib/voice/ (Xavi's); test page and @openai/agents gone.
+- F9 + F12 design pass (v1.2): https://github.com/bowmanstudios1-afk/merry-shipmas/pull/13. New landing, /log page, polished call screen, talk-time bar. "Call Dave" says "Opening soon" until F4b flips `CALLS_OPEN` in app/page.tsx.
+
+Skipped: F4b, F10, F11 and all X tasks (wait on Xavi or need live voice). No live calls made (0 minutes). Board statuses untouched.
+
+Freddie, do this in the morning:
+1. AI Gateway: add a card at https://vercel.com/bowman-studios/~/ai-gateway and set a $5 monthly budget (steps in the v1.0 entry). Then tell Claude "Gateway is on" so it runs the F7 evals live.
+2. At home with headphones (not school Wi-Fi): one real call at https://merry-shipmas-ten.vercel.app/call/dave (steps in the v1.1 entry).
+3. Look at the new site on your phone: https://merry-shipmas-ten.vercel.app and /log.
+4. Show the landing page to a stranger for 5 seconds; can they say what it is? (F12's done-when.)
+5. Tick on the board when you're happy: F8, F9, F12 (F7 after step 1 works).
+6. Tell Xavi: lib/voice/ is his now, and package.json gained `ai` (for scoring).
