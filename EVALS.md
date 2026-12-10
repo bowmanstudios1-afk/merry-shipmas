@@ -137,7 +137,7 @@ F6 (final prompts, `lib/personas/prompts.ts`). Each prompt = brief 1.2 word for 
 |---|------|----------|--------|----------|
 | 1 | `node lib/personas/check-prompts.mjs` | every 1.2 + 1.3 line present, in order, per persona; no engine names in prompts | pass (Priya 23, Dave 25, Margaret 26 lines) | 2026-12-10 |
 | 2 | `npm run build`; open /test/elevenlabs | build passes; Dave's incoming call screen loads, no console errors | pass | 2026-12-10 |
-| 3 | paste the new Dave prompt into his agent, then one real ~1 min Dave call | Dave stays in character and hangs up himself on goodbye | pending (Freddie) | |
+| 3 | paste the new Dave prompt into his agent, then one real ~1 min Dave call | Dave stays in character and hangs up himself on goodbye | prompt pasted and checked live (matches repo; agent version agtvrsn_6501m9gze8fte06b3b1bmtb1tr9e, vad_score still on). Call NOT run yet: Freddie deferred it. Run it before the test-off. | 2026-12-10 |
 
 Stability run log (real calls):
 
