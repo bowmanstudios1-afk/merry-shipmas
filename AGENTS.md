@@ -9,20 +9,24 @@ Instructions for Codex (Xavi's tool). This mirrors CLAUDE.md so both tools follo
 
 ## The project
 
-- Idea, one-sentence identity, challenge track and power-ups: see the "The project" section of CLAUDE.md.
-- Until the idea is filled in (Sat 12 Dec, 16:00 UTC), build no product features.
+- Cold-Call Sparring Partner: a website where you cold-call an AI small-business owner, it pushes back like a real one, and you get a brutally specific scorecard.
+- Full spec: docs/BRIEF.md (master build brief v4). Read it before writing code. Its DECISIONs are final. If something is missing, stop and ask Fred and Xavi.
+- Stack: Next.js + TypeScript on Vercel. Xavi's side of the voice test-off is OpenAI Realtime (@openai/agents).
 
 ## Before you start any task
 
 1. Read CLAUDE.md and PROGRESS.md.
 2. Pull the latest `main`.
-3. Find the task on the task board in PROGRESS.md. It must have Xavi's name on it. If it does not, stop and say so.
-4. Create a branch for that one feature, e.g. `xavi/<feature-name>`.
+3. Ask Xavi for his next unticked X task from the Notion board. Never assume board state. Only work on X tasks (Xavi's); F tasks belong to Freddie.
+4. Create a branch for that one task: `xavi/<task-id>`, e.g. `xavi/X2`.
+5. Every commit message starts with the task ID, e.g. "X2: dumbest OpenAI test page".
+6. When the task's done-when check passes, end your reply with the last line "TICK OFF <ID> ON THE BOARD".
 
 ## Ownership
 
-- Work is split by feature, not by layer. Each feature has one named owner.
-- Only edit the files of features Xavi owns. If a change needs a file that belongs to one of Freddie's features, stop and say so. Do not edit it.
+- Work is split by feature, not by layer. Each task has one named owner.
+- Xavi may edit only the folders listed for XAVI in docs/BRIEF.md section 10.1 (app/test/openai/, app/api/session/openai/, lib/voice/, app/api/calls/, lib/store/, lib/limits.ts, .env.example). Dependencies go through Freddie (package.json): list what you need in the PR description.
+- Only edit the files Xavi owns. If a change needs a file that belongs to one of Freddie's features, stop and say so. Do not edit it.
 - Shared files (CLAUDE.md, AGENTS.md, PROGRESS.md) may be appended to, never rewritten.
 
 ## Build rules
@@ -45,6 +49,7 @@ Instructions for Codex (Xavi's tool). This mirrors CLAUDE.md so both tools follo
 
 - Vercel deploys automatically on every push to `main`, but on our Hobby plan it does NOT deploy commits made by Xavi (tested 10 Dec).
 - So Xavi never pushes to `main`. Push the feature branch, open a pull request into `main`, and tell Freddie. Freddie merges it with "Create a merge commit" (not Squash, not Rebase), which deploys. Only open the pull request when the eval rules pass.
+- Run `npm run build` before every push. If it fails, do not push.
 - Every deploy gets a dated PROGRESS.md entry: version tag, what changed, who shipped it (Xavi), screenshot reference if visual.
 
 ## Secrets

@@ -1,7 +1,8 @@
 # PROGRESS.md
 
 
-Single source of truth for Freddie and Xavi. Read at the start of every session, update at the end.
+Project: **Cold-Call Sparring Partner**. Spec: docs/BRIEF.md (v4). Read at the start of every session, update at the end.
+Task state lives on the Notion board (every task from brief 10.5/10.6; import file docs/notion-tasks.csv). This file keeps the deploy log, gate evidence, usage numbers and sync notes.
 This file is our evidence for the 40-point progress score, so every deploy is logged.
 
 - Live URL: https://merry-shipmas-ten.vercel.app (Vercel project `merry-shipmas`, Hobby plan)
@@ -9,14 +10,14 @@ This file is our evidence for the 40-point progress score, so every deploy is lo
 
 ## Task board
 
-Each task has one owner. Only the owner edits that feature's files. Nobody starts a task that is not here with their name on it.
+Phase 0 setup tasks (before the brief). From F1/X1 onwards, task state is tracked on the Notion board, not here.
 
 | # | Task | Owner | Status | Branch |
 |---|------|-------|--------|--------|
 | 0 | Phase 0 setup (repo, Vercel, planning files) | Freddie | done | main |
 | 0b | Xavi push test: Xavi's own commit to `main` auto-deploys on Hobby | Xavi | done 10 Dec: direct push BLOCKED; pull request + merge commit WORKS | main |
 | 0c | Phone check of live URL | Freddie | pending (laptop check passed 10 Dec) | - |
-| _ | _(feature list written on Sat 12 Dec, after the idea is declared)_ | | | |
+| F1–F15, X1–X12 | See Notion board (36 tasks) | Fred / Xavi | Notion | fred/<id>, xavi/<id> |
 
 ### Xavi push test (task 0b)
 
@@ -30,9 +31,10 @@ Each task has one owner. Only the owner edits that feature's files. Nobody start
 
 | Job | Owner |
 |-----|-------|
-| Feedback gate (2/2/1) and launch posts | _TBD_ |
-| Landing copy and demo recording | _TBD_ |
-| Registered on event page | Freddie: _ / Xavi: _ |
+| Feedback gate: tests F5b (Fred) + X4b (Xavi); notes F6b; update F10b | Freddie (Xavi does X4b) |
+| Landing copy (F12) and demo recording (F14) | Freddie |
+| Registered on event page | Freddie: ? / Xavi: ? |
+| Public updates posted on | hackathon's own update feature (brief default; confirm) |
 
 ## Deploy log
 

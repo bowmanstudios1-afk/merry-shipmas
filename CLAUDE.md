@@ -8,10 +8,10 @@ Freddie is the product owner. He is 18, does not code, and builds entirely throu
 
 ## The project (filled in on Dec 12)
 
-- IDEA: [PASTE LETTER TO SANTA DECLARATION HERE]
-- ONE-SENTENCE IDENTITY: [THIS DOES X FOR Y. Filled before any code is written. The sentence a judge should repeat to another judge an hour later. Every scope decision is checked against it.]
-- MAIN CHALLENGE TRACK: [Open build unless Freddie says otherwise]
-- POWER-UPS: [if any]
+- IDEA: Cold-Call Sparring Partner. Full spec: docs/BRIEF.md (master build brief v4). Read it before writing code; its DECISIONs are final.
+- ONE-SENTENCE IDENTITY: A website where you cold-call an AI small-business owner, it pushes back like a real one, and you get a brutally specific scorecard. For students, young founders doing outreach and junior salespeople who can't afford sales coaching. Every scope decision is checked against it.
+- MAIN CHALLENGE TRACK: Open build
+- POWER-UPS: none declared
 
 Until the idea slot is filled, do not build product features.
 
@@ -23,8 +23,8 @@ Until the idea slot is filled, do not build product features.
 
 ## Stack and commands
 
-- [Stack: filled in at scaffold time]
-- Build/run: [exact commands, filled in at scaffold time]
+- Stack: Next.js + TypeScript on Vercel (brief section 0). Voice test-off until Mon 14 Dec 16:00: ElevenLabs Agents (@elevenlabs/react, Fred) vs OpenAI Realtime (@openai/agents, Xavi); loser deleted by 20:00. Scoring: OpenAI via app/api/score. No new language, framework or major dependency without asking Fred and Xavi.
+- Build/run: `npm install`, `npm run dev` (local, http://localhost:3000), `npm run build` (must pass before every push). Exact commands confirmed by task F1.
 - Deploy: Vercel auto-deploys on every push to `main`. Deploys to the live URL come from `main` only.
 - The live URL must open for anyone, no login wall. If accounts are needed, the landing page carries demo mode or test credentials.
 
@@ -79,3 +79,7 @@ Live public URL with the core loop working on phone and desktop, realistic data,
 - The GitHub repo stays public: Vercel Hobby will not deploy collaborators' commits from a private repo. Never commit anything personal or secret. Keys only in Vercel env vars and a local .env that is in .gitignore.
 - Commits: Freddie's commits are made under his own GitHub account, and his git user.email must match a verified email on that account, or Vercel blocks the deploy. Xavi's commits come from his own GitHub account.
 - Xavi's flow (tested 10 Dec): Vercel Hobby does not deploy Xavi's commits. Xavi pushes a branch and opens a pull request; Freddie merges it on GitHub with "Create a merge commit" (never Squash or Rebase), and that deploys.
+- Task board (agreed 10 Dec): task state lives on the shared Notion board, and every task in docs/BRIEF.md 10.5 and 10.6 must exist there (import file: docs/notion-tasks.csv). PROGRESS.md keeps the deploy log, gate evidence, usage numbers and sync notes. Where older lines above call PROGRESS.md the task board, the Notion board wins.
+- Build sessions: ask Freddie for his next unticked F task; never assume board state. Only work on F tasks (Freddie's). X tasks belong to Xavi and his Codex. Every commit message starts with the task ID (e.g. "F1: ..."); mission-control planning commits start with "MC:". When a task's done-when check passes, end the reply with the last line "TICK OFF <ID> ON THE BOARD".
+- Folder ownership: docs/BRIEF.md 10.1. Freddie's sessions edit only Fred's folders; if a change needs Xavi's files, say so and stop.
+- Branches: Freddie works on fred/<task-id>, Xavi on xavi/<task-id>. Both merge to main via PR with "Create a merge commit". Merge windows per brief 10.3.

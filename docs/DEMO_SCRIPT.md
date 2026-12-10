@@ -1,29 +1,23 @@
-# Demo script (skeleton, ~60 to 90 seconds)
+# Demo script: the 90-second run
 
-Filled in once the idea exists. Re-record after every major version and log it in PROGRESS.md.
+Source: docs/BRIEF.md section 5. Recorded by Fri 18 Dec (task F14, Freddie). Screen recording with sound. Re-record after every major version and log it in PROGRESS.md.
 
-## 0:00 to 0:15 | The problem and who it's for
-- Who: [the specific person]
-- Their pain, in one sentence: [...]
-- Line to say: "[NAME] [does X] for [Y]."
+| Time | On screen | What happens |
+|------|-----------|--------------|
+| 0–10 s | Landing page (show the address bar once) | "Cold-call an AI. Get roasted. Get better." Pick Medium. |
+| 10–15 s | Incoming-call screen | "Dave is calling...". Press Answer. |
+| 15–60 s | Live call | A bad opener ("Hi, how are you today?"). A coach whisper appears. Dave hangs up. |
+| 60–80 s | Scorecard | "You lost him at 0:09", with the quote and the rewrite. |
+| 80–90 s | Call again | Improved opener, higher score. |
 
-## 0:15 to 0:45 | The core flow
-- Start on the live URL (show the address bar once).
-- Step 1: [user action]
-- Step 2: [what happens]
-- Step 3: [the result they care about]
+## Voice-over (if used)
 
-## 0:45 to 0:60 | The "oh" moment
-- The one thing that makes a judge think "that's possible now": [...]
-- Hold on it for 2 to 3 seconds. Say nothing extra.
-
-## Last 30 seconds | How it was built
-- Two non-coders, one week, built with Claude Code (Freddie) and Codex (Xavi).
-- [N] versions shipped, from v0.1 [what it was] to v[X] [what it is now].
-- One honest known limitation: [...]
-- Live URL on screen at the end.
+- 0–10 s: who it's for. "Cold calling is terrifying and sales coaching costs money. This lets you practise on a grumpy AI plumber."
+- End card: live URL, "Built in a week by two non-coders with Claude Code and Codex", versions shipped (v0.1 → v1.0), one honest known limitation.
 
 ## Recording checklist
-- Phone and desktop both shown at least once.
-- Realistic demo data loaded, no test junk on screen.
-- Under 2 minutes total.
+
+- Microphone audible, and Dave's voice audible (record system audio too).
+- AI notice visible on the call screen and the scorecard.
+- No real names or company details said on the call.
+- Under 90 seconds for the main run.

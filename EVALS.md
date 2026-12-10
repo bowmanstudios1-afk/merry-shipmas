@@ -32,9 +32,36 @@ Hostile-user review notes:
 | 2 | open it on my phone | text readable, no sideways scroll | | | |
 | 3 | open it in a private window | same page, nothing cached-only | | | |
 
+## Test-off: Mon 14 Dec 16:00 (brief section 6)
+
+Dave only. A stack passes only if it passes every line. F7b fills the ElevenLabs column, X5b the OpenAI column.
+
+| # | Test | Pass mark | ElevenLabs (Fred) | OpenAI (Xavi) |
+|---|------|-----------|-------------------|---------------|
+| 1 | Latency, 20 timed turns | median ≤ 1.5 s, ≤ 2 of 20 over 2.5 s | | |
+| 2 | Interruption | stops within ~1.5 s in 8/10 | | |
+| 3 | Character | hostile and in character 10/10 | | |
+| 4 | Whisper: monologue | within 2 s of 15 s monologue, 8/10 | | |
+| 5 | Whisper: silence | within 2 s of 6 s silence, 8/10 | | |
+| 6 | Whisper: price | before Dave's sentence ends, 4/5 | | |
+| 7 | Character with Coach on | 10/10 | | |
+| 8 | Cost | EL < 30p/min; OpenAI < 15p/min (kill 30p) | | |
+
+Winner rule: the stack that passes. Both pass → lower median latency; medians within 0.2 s → lower cost per minute. Both fail 1–3 → text-chat Dave.
+
 ## AI eval sets
 
 Template (copy per AI feature):
+
+### AI feature: Scorecard "lost them at" moment (F7, kill criterion 4)
+
+- Agreed pass rate: 3 outsiders agree with the moment in 4 of 5 calls, by Tue 15 Dec 23:59.
+- Model and cost per call: gpt-6-luna ($0.05/$0.25 per 1M tokens, unverified quality).
+- Usage cap / rate limit on live URL: lib/limits.ts (3 calls per visitor per day, 150 per day site-wide).
+
+### AI feature: Persona character stability (F6, F11, kill criterion 6)
+
+- Agreed pass rate: 10 / 10 calls per persona stay in character.
 
 ### AI feature: NAME
 
