@@ -104,7 +104,12 @@ Trigger logic: `app/test/elevenlabs/coachTriggers.ts` (tuning constants at the t
 | 4 | get two triggers 5 s apart | only the first shows; max 3 a minute (0/15/30 shown, 45 dropped, 60 shown) | pass (unit + browser: monologue 1.5 s after silence dropped) | pass | 2026-12-10 |
 | 5 | switch Coach off, then take a call | no whispers, log says "Coach was off"; at 375px the Coach card stays at the same top/height (623px/88px) the whole call, no sideways scroll | n/a | pass | 2026-12-10 |
 | 5b | tap a whisper | it disappears at once; untouched whispers fade after 4 s (measured 4.0 s) | n/a | pass | 2026-12-10 |
-| 6 | make one real ~1 min call on /test/elevenlabs | all three whispers appear; Dave stays in character | | | pending: needs Freddie's voice |
+| 6 | make one real ~1 min call on /test/elevenlabs | all three whispers appear; Dave stays in character | pass (call 3: price 0:08, silence 0:29, monologue 0:45; Dave stayed a sceptical plumber; `docs/screenshots/v0.7-real-call-whisper-log.png`) | n/a | 2026-12-10 |
+
+Real-call findings (3 calls, Freddie, Chrome, localhost):
+- Call 1 (50 s): only a false silence whisper. Cause: Dave's agent did not send `vad_score` to the client (it isn't in the default client events), so the page never knew the caller was talking. Fixed by adding `vad_score` to Dave's client events in ElevenLabs (agent config, not code). Any new persona agent needs `vad_score` turned on too.
+- Call 2 (48 s): silence 6 s after Dave stopped, monologue 15 s into a long pitch. Both correct. No price whisper because Dave said no price word.
+- Call 3 (80 s): all three. Dave only says price words when asked straight out ("What's your budget?"), so the price whisper is rarer in real calls than the other two.
 
 Hostile-user review notes:
 - Whispers stop the moment the call ends (tick cleared, late triggers ignored), so nothing fires on the "Scoring" screen.
