@@ -80,6 +80,20 @@ Format: `### vX.Y | YYYY-MM-DD HH:MM UK | shipped by NAME` then what changed, an
 - F6: final persona prompts for Priya, Dave and Margaret in `lib/personas/prompts.ts` (`PERSONA_PROMPTS`: prompt + first message each, engine-neutral, ready for the test-off winner). Brief 1.2 restored word for word, with the v0.8 hang-up rule kept as an extra paragraph. Check script `lib/personas/check-prompts.mjs` passes 3/3. Priya and Margaret are not wired to any page (F11). No visual change.
 - Freddie pasted the new prompt into Dave's live agent; checked through the ElevenLabs API, it matches the repo. The ~1 min Dave test call is deferred (not run yet). Test minutes used for F6: 0.
 
+### v1.0 | 2026-12-10 | shipped by Freddie (overnight run)
+- F7: scoring route `POST /api/score` and the scorecard design. The route validates the call (persona, timed transcript, whisper log, talk seconds, who ended, Coach on/off; max 300 lines / 30k chars / 64 KB, clean 400 otherwise), asks the model ONLY for the 5 checks (pass/fail, exact quote, rewrite) and the "lost them at"/"kept them" moment, checks every quote is really in the transcript (retry once, then nearest real caller line), and computes the score, survival time, talk ratio and coach lines (follow rate, help needed, recovery time, brief 4.2 "acted on" rules) in code. Never logs the transcript.
+- Scorecard component `components/scorecard/Scorecard.tsx` in the exact 4.2 order, mobile first; buttons are inert until F10. 3 realistic Dave fixtures (good call, bad opener + hang-up, discount cave) and a dev-only preview at `/api/score/preview` (404 on the live site).
+- Model: `openai/gpt-6-luna` through the Vercel AI Gateway with Vercel OIDC (no API key), fallback `anthropic/claude-haiku-5.5`. New dependency: `ai` (Vercel AI SDK, v7), the package the AI Gateway docs require. Estimated cost per score ~$0.001 (~0.08p); real cost pending (below).
+- Tests: 5/5 test cases pass with the model stubbed; unit tests 7/7; build and lint pass. Real-model eval BLOCKED until the Gateway step below (EVALS.md).
+- Screenshots: `docs/screenshots/v1.0-scorecard-lost-phone.png` (375px, "YOU LOST THEM AT 0:06"), `docs/screenshots/v1.0-scorecard-kept-phone.png`, `docs/screenshots/v1.0-scorecard-discount-desktop.png`.
+
+#### FREDDIE: turn on the AI Gateway (needed before any scorecard works)
+The Gateway refused the first real request: "To use free AI Gateway credit, add a credit card in the Vercel dashboard". Adding the card unlocks the free monthly credit; nothing is charged unless you buy credit.
+1. Open https://vercel.com/bowman-studios/~/ai-gateway (log in as yourself).
+2. Click "Add credit card" (or the banner asking for a payment method), enter your card, Save.
+3. Set a budget so it can never run away: in the same AI Gateway page open "Budgets" (or Settings), add a monthly budget of $5 (about £4) for the team, and turn on the hard stop if offered. At ~0.08p a score that is thousands of scorecards.
+4. Tell Claude "Gateway is on". Claude then POSTs the 3 fixtures to the live URL 3 times each, logs cost and time per score in EVALS.md, and you judge whether each "lost them at" moment is the one you would pick.
+
 ## Pre-build checks (10 Dec)
 
 - Claude Code (desktop app) 2.1.335, meets the 2.1.280 minimum for Opus 5.5. Mission control runs on Opus 5.5.

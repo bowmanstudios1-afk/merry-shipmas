@@ -124,8 +124,44 @@ Hostile-user review notes:
 ### AI feature: Scorecard "lost them at" moment (F7, kill criterion 4)
 
 - Agreed pass rate: 3 outsiders agree with the moment in 4 of 5 calls.
-- Model and cost per call: gpt-6-luna ($0.05/$0.25 per 1M tokens, unverified quality).
-- Usage cap / rate limit on live URL: lib/limits.ts (3 calls per visitor per day, 150 per day site-wide).
+- Model and cost per call: `openai/gpt-6-luna` through the Vercel AI Gateway (OIDC, no key), $0.10 in / $0.50 out per 1M tokens (ai-gateway.vercel.sh/v1/models, read 10 Dec 2026; the Gateway price is double the brief's direct-OpenAI price). Fallback if every provider fails: `anthropic/claude-haiku-5.5`, same price. Estimated cost per score ~$0.001 (~0.08p: ~1.5k tokens in, up to ~1.5k out incl. reasoning); the route logs the real tokens and cost per score (numbers only, never the transcript). Measured cost: pending (see below).
+- Usage cap / rate limit on live URL: route burst limit 20 scores per IP per 10 min (per server instance, best effort); lib/limits.ts (X3) for per-visitor limits; Freddie to set a Gateway budget (PROGRESS.md).
+
+Route: `app/api/score/` (`route.ts` POST, `scoring.ts` maths/quote checks/coach lines, `judge.ts` the one model call). Scorecard: `components/scorecard/Scorecard.tsx`. Fixtures (3 Dave calls): `components/scorecard/fixtures.ts`. Dev preview (404 in production): `/api/score/preview?f=good|bad-opener|discount-cave` (add `&live=1` for the real model). Unit tests with the model stubbed: `node --test app/api/score/scoring.test.mjs` (7/7).
+
+#### F7 test cases
+
+| # | As a user I... | Expected | Desktop | Phone | Date run |
+|---|----------------|----------|---------|-------|----------|
+| 1 | POST the good-call fixture | every 4.2 field present; KEPT THEM | pass (stubbed model: 5 checks with real quotes + rewrites, score 100, survival 1:29, talk 55/45, coach 1/1) | n/a | 2026-12-10 |
+| 2 | POST the bad-opener fixture | LOST THEM AT the right line, real quote | pass (stub: 0:06 "Hi Dave, how are you today?", Dave's reaction shown) | n/a | 2026-12-10 |
+| 3 | whisper "ask a question" then a question within 10 s | counted as acted on | pass (unit: acted on, recovery 6 s; non-question = not acted; question at 14 s = acted but not "followed") | n/a | 2026-12-10 |
+| 4 | POST an empty, non-JSON, wrong-shape or 70 KB body | clean 400, no model call | pass (local dev: 400 "Empty body." / "Body must be JSON." / "persona must be..." / "Body too large." / "transcript must be a non-empty array."; no model call logged) | n/a | 2026-12-10 |
+| 5 | open the scorecard at 375px | readable, nothing off-screen | n/a | pass (scrollWidth 375, all 3 fixtures; `docs/screenshots/v1.0-scorecard-lost-phone.png`, `v1.0-scorecard-kept-phone.png`) | 2026-12-10 |
+
+Extra checks: an invented quote triggers one retry, then snaps to the nearest real caller line (unit test). A caller who said nothing gets 0 with no model call. Desktop: `docs/screenshots/v1.0-scorecard-discount-desktop.png`.
+
+Hostile-user review notes:
+- The model never sets numbers: score, times, talk ratio and coach lines are code. The "lost them at" time is taken from the matched caller line, not from the model.
+- Quotes that aren't in the transcript are retried once, then replaced by the nearest real caller line, so the scorecard never shows words the caller didn't say.
+- Gateway errors return a generic 502 to the browser; the server log keeps only the error class, status and Gateway message (no transcript).
+- Burst limit trusts x-forwarded-for (set by Vercel); it is a backstop, not the real visitor limit (X3).
+- "Price" whispers have no moment to time, so recovery time only averages "stop" and "ask a question" whispers.
+- Brief 4.2 order kept exactly (score and checks first, then the big "lost them at"). On a phone the big moment is below the fold; F10 could scroll to it. Not changed: the brief calls the order exact.
+- Input adds an optional `durationSeconds` (the call timer) for survival time; without it, the last line's time is used. F10/X8 should send it.
+
+#### Eval run log ("lost them at" set)
+
+Each fixture 3 times. Real model runs are BLOCKED: the Gateway returned 403 "To use free AI Gateway credit, add a credit card in the Vercel dashboard" (10 Dec, local, and see PROGRESS.md for production). Freddie's step is in PROGRESS.md.
+
+| Date | Fixture | Model | Runs | All fields | Quotes real | Moment a human would pick (Freddie judges) | Cost/score | Time/score |
+|------|---------|-------|------|------------|-------------|---------------------------------------------|------------|------------|
+| 2026-12-10 | good | stub (hand judgement) | 3 | 3/3 | 3/3 | expected KEPT, got KEPT | $0 | ≤1.5 ms |
+| 2026-12-10 | bad-opener | stub | 3 | 3/3 | 3/3 | expected 0:06, got 0:06 | $0 | ≤1.5 ms |
+| 2026-12-10 | discount-cave | stub | 3 | 3/3 | 3/3 | expected 0:41, got 0:41 | $0 | ≤1.5 ms |
+| 2026-12-10 | all 3 | openai/gpt-6-luna | 0 | n/a | n/a | BLOCKED: Gateway needs a card on file | n/a | n/a |
+
+Stub runs prove the pipeline only (fields, quote checks, maths), not the model's judgement. Pass rate for the model: not measured yet. After Freddie adds the card: run each fixture 3 times with `curl -X POST https://merry-shipmas-ten.vercel.app/api/score` (fixture bodies in `components/scorecard/fixtures.ts`), log `meta.costUsd`, `meta.ms`, the moment, and whether the quotes are real; then 3 outsiders judge 5 real calls (agreed pass mark 4/5).
 
 ### AI feature: Persona character stability (F6, F11, kill criterion 6)
 

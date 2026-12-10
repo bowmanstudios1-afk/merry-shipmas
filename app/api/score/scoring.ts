@@ -1,0 +1,426 @@
+// F7 scoring logic (brief 4.1 and 4.2). Pure functions, no model call, no network.
+// The model only judges (judge.ts). Everything countable is computed here:
+// score, survival time, talk ratio and the coach lines.
+// Only type imports here, so `node --test` can run this file directly.
+import type { CallLine, EndReason, PersonaId, Whisper } from "../../../lib/call-hooks";
+
+// ---------- Input (brief 4.1) ----------
+
+export type ScoreInput = {
+  persona: PersonaId;
+  transcript: CallLine[];
+  whispers: Whisper[];
+  callerTalkSeconds: number;
+  personaTalkSeconds: number;
+  endedBy: EndReason["reason"];
+  coachOn: boolean;
+  /** Call length in seconds (the phone screen's timer). Optional: falls back to the last line. */
+  durationSeconds?: number;
+};
+
+export const LIMITS = {
+  maxBodyBytes: 64_000,
+  maxLines: 300,
+  maxLineChars: 1_500,
+  maxTotalChars: 30_000,
+  maxWhispers: 60,
+  /** Calls are capped at 5:00; allow a little slack. */
+  maxSeconds: 360,
+};
+
+const PERSONA_IDS: PersonaId[] = ["priya", "dave", "margaret"];
+const END_REASONS: EndReason["reason"][] = ["persona", "caller", "timeout"];
+const WHISPER_TYPES: Whisper["type"][] = ["monologue", "silence", "price"];
+
+export type Validation = { ok: true; input: ScoreInput } | { ok: false; error: string };
+
+const isObj = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+const isSec = (v: unknown): v is number =>
+  typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= LIMITS.maxSeconds;
+
+/** Checks shape and size. Never echoes transcript text back in the error. */
+export function validateInput(body: unknown): Validation {
+  if (!isObj(body)) return { ok: false, error: "Body must be a JSON object." };
+  const { persona, transcript, whispers, callerTalkSeconds, personaTalkSeconds, endedBy, coachOn, durationSeconds } =
+    body;
+  if (typeof persona !== "string" || !PERSONA_IDS.includes(persona as PersonaId))
+    return { ok: false, error: "persona must be priya, dave or margaret." };
+  if (!Array.isArray(transcript) || transcript.length === 0)
+    return { ok: false, error: "transcript must be a non-empty array." };
+  if (transcript.length > LIMITS.maxLines)
+    return { ok: false, error: `transcript is too long (max ${LIMITS.maxLines} lines).` };
+  let total = 0;
+  const lines: CallLine[] = [];
+  for (const l of transcript) {
+    if (!isObj(l) || (l.who !== "caller" && l.who !== "persona") || typeof l.text !== "string" || !isSec(l.t))
+      return { ok: false, error: "Each transcript line needs who (caller|persona), text and t (seconds)." };
+    if (l.text.length > LIMITS.maxLineChars) return { ok: false, error: "A transcript line is too long." };
+    total += l.text.length;
+    lines.push({ who: l.who, text: l.text, t: l.t });
+  }
+  if (total > LIMITS.maxTotalChars) return { ok: false, error: "transcript is too long." };
+  if (lines.every((l) => l.text.trim() === "")) return { ok: false, error: "transcript has no words." };
+  const ws = whispers ?? [];
+  if (!Array.isArray(ws) || ws.length > LIMITS.maxWhispers) return { ok: false, error: "whispers must be an array." };
+  const wl: Whisper[] = [];
+  for (const w of ws) {
+    if (!isObj(w) || !WHISPER_TYPES.includes(w.type as Whisper["type"]) || !isSec(w.t))
+      return { ok: false, error: "Each whisper needs type (monologue|silence|price) and t." };
+    wl.push({ type: w.type as Whisper["type"], t: w.t });
+  }
+  if (!isSec(callerTalkSeconds) || !isSec(personaTalkSeconds))
+    return { ok: false, error: "callerTalkSeconds and personaTalkSeconds must be seconds." };
+  if (typeof endedBy !== "string" || !END_REASONS.includes(endedBy as EndReason["reason"]))
+    return { ok: false, error: "endedBy must be persona, caller or timeout." };
+  if (typeof coachOn !== "boolean") return { ok: false, error: "coachOn must be true or false." };
+  if (durationSeconds !== undefined && !isSec(durationSeconds))
+    return { ok: false, error: "durationSeconds must be seconds." };
+  return {
+    ok: true,
+    input: {
+      persona: persona as PersonaId,
+      transcript: [...lines].sort((a, b) => a.t - b.t),
+      whispers: [...wl].sort((a, b) => a.t - b.t),
+      callerTalkSeconds,
+      personaTalkSeconds,
+      endedBy: endedBy as EndReason["reason"],
+      coachOn,
+      durationSeconds: durationSeconds as number | undefined,
+    },
+  };
+}
+
+// ---------- What the model returns (judgement only) ----------
+
+export const CHECK_IDS = ["hook", "relevance", "objection", "question", "ask"] as const;
+export type CheckId = (typeof CHECK_IDS)[number];
+
+export const CHECK_LABELS: Record<CheckId, string> = {
+  hook: "Hook or permission in the first 15\u00a0s",
+  relevance: "A reason relevant to their business",
+  objection: "Handled the first objection without caving",
+  question: "Asked at least one real question",
+  ask: "Made a clear ask for a next step",
+};
+
+export type JudgedCheck = { pass: boolean; quote: string; rewrite: string };
+export type Judgement = {
+  checks: Record<CheckId, JudgedCheck>;
+  outcome: { kept: boolean; t: number; quote: string; rewrite: string };
+};
+
+/** JSON Schema for the model's structured output (strict: every field required). */
+export const JUDGEMENT_SCHEMA = (() => {
+  const check = {
+    type: "object",
+    additionalProperties: false,
+    required: ["pass", "quote", "rewrite"],
+    properties: {
+      pass: { type: "boolean" },
+      quote: { type: "string", description: "The caller's exact words, copied character for character from one CALLER line." },
+      rewrite: { type: "string", description: "A better line the caller could have said instead. One or two sentences." },
+    },
+  };
+  return {
+    type: "object",
+    additionalProperties: false,
+    required: ["checks", "outcome"],
+    properties: {
+      checks: {
+        type: "object",
+        additionalProperties: false,
+        required: [...CHECK_IDS],
+        properties: Object.fromEntries(CHECK_IDS.map((id) => [id, check])),
+      },
+      outcome: {
+        type: "object",
+        additionalProperties: false,
+        required: ["kept", "t", "quote", "rewrite"],
+        properties: {
+          kept: { type: "boolean", description: "true only if the business owner agreed to a next step." },
+          t: { type: "number", description: "Seconds: the time of the CALLER line where they lost the owner. 0 if kept." },
+          quote: { type: "string", description: "Exact words of that CALLER line (or the line that won the next step, if kept)." },
+          rewrite: { type: "string", description: "What the caller should have said at that moment." },
+        },
+      },
+    },
+  } as const;
+})();
+
+/** Loose runtime check of the model's output, in case structured output is ignored. */
+export function isJudgement(v: unknown): v is Judgement {
+  if (!isObj(v) || !isObj(v.checks) || !isObj(v.outcome)) return false;
+  const c = v.checks;
+  for (const id of CHECK_IDS) {
+    const x = c[id];
+    if (!isObj(x) || typeof x.pass !== "boolean" || typeof x.quote !== "string" || typeof x.rewrite !== "string")
+      return false;
+  }
+  const o = v.outcome;
+  return typeof o.kept === "boolean" && typeof o.t === "number" && typeof o.quote === "string" && typeof o.rewrite === "string";
+}
+
+// ---------- Quote checking ----------
+
+export const normalise = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[‘’]/g, "'")
+    .replace(/[^a-z0-9' ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const callerLines = (lines: CallLine[]) => lines.filter((l) => l.who === "caller" && l.text.trim() !== "");
+
+/** The caller line this quote comes from, or undefined if it isn't really in the transcript. */
+export function findQuote(quote: string, lines: CallLine[]): CallLine | undefined {
+  const q = normalise(quote);
+  if (q.length < 2) return undefined;
+  return callerLines(lines).find((l) => normalise(l.text).includes(q));
+}
+
+/** Every quote the model gave that is not a real caller quote. */
+export function badQuotes(j: Judgement, lines: CallLine[]): string[] {
+  const bad: string[] = [];
+  for (const id of CHECK_IDS) if (!findQuote(j.checks[id].quote, lines)) bad.push(id);
+  if (!findQuote(j.outcome.quote, lines)) bad.push("outcome");
+  return bad;
+}
+
+/** Fallback: the caller line sharing the most words with the quote; ties go to the closest time. */
+export function nearestCallerLine(quote: string, lines: CallLine[], t?: number): CallLine | undefined {
+  const cl = callerLines(lines);
+  if (cl.length === 0) return undefined;
+  const words = new Set(normalise(quote).split(" ").filter((w) => w.length > 2));
+  let best = cl[0];
+  let bestScore = -Infinity;
+  for (const l of cl) {
+    const lw = normalise(l.text).split(" ");
+    const overlap = lw.filter((w) => words.has(w)).length;
+    const timePenalty = t === undefined ? 0 : Math.abs(l.t - t) / 1000;
+    const score = overlap - timePenalty;
+    if (score > bestScore) {
+      bestScore = score;
+      best = l;
+    }
+  }
+  return best;
+}
+
+// ---------- Coach lines (brief 4.2, item 5) ----------
+
+const QUESTION_START =
+  /^(what|how|who|when|where|why|which|do|does|did|are|is|was|were|would|could|can|will|have|has|should|shall|may|any|mind if)\b/;
+
+/** "Contains a question": a question mark, or a sentence that opens like a question. */
+export function isQuestion(text: string): boolean {
+  if (text.includes("?")) return true;
+  return text
+    .split(/[.!]+/)
+    .map((s) => normalise(s))
+    .some((s) => QUESTION_START.test(s));
+}
+
+const DISCOUNT =
+  /\b(discount\w*|(\d+|\w+)\s*(%|percent|per cent)\s*off|half (price|off)|money off|knock\w*\s+(it\s+|that\s+)?(down|off)|cheaper|lower (the )?price|reduce (the )?price|price match|free (month|trial|first)|special (deal|offer|price)|deal for you|mates rates)\b/i;
+
+export function mentionsDiscount(text: string): boolean {
+  return DISCOUNT.test(text);
+}
+
+export const COACH_WINDOWS = {
+  /** Follow rate counts whispers acted on within this many seconds. */
+  followWithin: 10,
+  /** After "stop", the caller must stop within this many seconds. */
+  stopWithin: 5,
+  /** After "don't discount", no discount talk for this many seconds. */
+  noDiscountFor: 30,
+};
+
+export type WhisperResult = Whisper & {
+  /** Acted on at all, by the 4.2 rule for its type. */
+  actedOn: boolean;
+  /** Seconds from showing to acting on it. null for price (nothing to time) or not acted on. */
+  recoverySeconds: number | null;
+  /** Acted on within 10 s (what the follow rate counts). */
+  followed: boolean;
+};
+
+/**
+ * 4.2 "acted on" rules. Whisper type to coach text (brief 3.2):
+ * silence = "ask a question"; monologue = "stop"; price = "don't discount".
+ * Line times are when each transcript line arrived, which for the caller is
+ * when they finished speaking.
+ */
+export function judgeWhisper(w: Whisper, lines: CallLine[]): WhisperResult {
+  const after = lines.filter((l) => l.t >= w.t);
+  if (w.type === "silence") {
+    const next = after.find((l) => l.who === "caller" && l.text.trim() !== "");
+    if (next && isQuestion(next.text)) {
+      const dt = round1(next.t - w.t);
+      return { ...w, actedOn: true, recoverySeconds: dt, followed: dt <= COACH_WINDOWS.followWithin };
+    }
+    return { ...w, actedOn: false, recoverySeconds: null, followed: false };
+  }
+  if (w.type === "monologue") {
+    // The caller stopped when their line landed (or the persona got the turn).
+    const stop = after.find((l) => l.t - w.t <= COACH_WINDOWS.stopWithin);
+    if (stop) {
+      const dt = round1(stop.t - w.t);
+      return { ...w, actedOn: true, recoverySeconds: dt, followed: true };
+    }
+    return { ...w, actedOn: false, recoverySeconds: null, followed: false };
+  }
+  // price: "don't discount"
+  const caved = after.some(
+    (l) => l.who === "caller" && l.t - w.t <= COACH_WINDOWS.noDiscountFor && mentionsDiscount(l.text),
+  );
+  return { ...w, actedOn: !caved, recoverySeconds: null, followed: !caved };
+}
+
+export type CoachSummary = {
+  shown: number;
+  followed: number;
+  /** followed / shown as a whole percent; null if no whispers were shown. */
+  followRate: number | null;
+  helpNeeded: number;
+  /** Average seconds to act; null if nothing timeable was acted on. */
+  recoverySeconds: number | null;
+  whispers: WhisperResult[];
+};
+
+export function coachSummary(whispers: Whisper[], lines: CallLine[]): CoachSummary {
+  const results = whispers.map((w) => judgeWhisper(w, lines));
+  const followed = results.filter((r) => r.followed).length;
+  const timed = results.filter((r) => r.recoverySeconds !== null).map((r) => r.recoverySeconds as number);
+  return {
+    shown: results.length,
+    followed,
+    followRate: results.length ? Math.round((followed / results.length) * 100) : null,
+    helpNeeded: results.length,
+    recoverySeconds: timed.length ? round1(timed.reduce((a, b) => a + b, 0) / timed.length) : null,
+    whispers: results,
+  };
+}
+
+// ---------- Final scorecard (brief 4.2) ----------
+
+export type ScorecardCheck = JudgedCheck & { id: CheckId; label: string; t: number | null };
+
+export type Scorecard = {
+  persona: PersonaId;
+  score: number;
+  checks: ScorecardCheck[];
+  outcome:
+    | { kept: true; t: number | null; quote: string; rewrite: string }
+    | { kept: false; t: number; quote: string; rewrite: string; reaction: string | null };
+  survivalSeconds: number;
+  talkRatio: { caller: number; persona: number };
+  endedBy: EndReason["reason"];
+  coach: CoachSummary | null;
+};
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+export function formatTime(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+/**
+ * Snaps every model quote to a real caller line (falling back to the nearest
+ * one), then adds the maths. The model's times are never trusted: the line's own t is used.
+ */
+export function buildScorecard(input: ScoreInput, j: Judgement): Scorecard {
+  const lines = input.transcript;
+  const snap = (quote: string, t?: number) => {
+    const line = findQuote(quote, lines) ?? nearestCallerLine(quote, lines, t);
+    if (!line) return { quote: "", t: null as number | null };
+    // Keep the model's exact excerpt when it is real; otherwise show the whole line.
+    return { quote: findQuote(quote, lines) ? quote.trim() : line.text.trim(), t: line.t };
+  };
+
+  const checks: ScorecardCheck[] = CHECK_IDS.map((id) => {
+    const c = j.checks[id];
+    const s = snap(c.quote);
+    return { id, label: CHECK_LABELS[id], pass: c.pass, quote: s.quote, rewrite: c.rewrite.trim(), t: s.t };
+  });
+  const score = checks.filter((c) => c.pass).length * 20;
+
+  let outcome: Scorecard["outcome"];
+  const o = snap(j.outcome.quote, j.outcome.t);
+  if (j.outcome.kept) {
+    outcome = { kept: true, t: o.t, quote: o.quote, rewrite: j.outcome.rewrite.trim() };
+  } else {
+    const t = o.t ?? 0;
+    const reply = lines.find((l) => l.who === "persona" && l.t > t);
+    outcome = { kept: false, t, quote: o.quote, rewrite: j.outcome.rewrite.trim(), reaction: reply?.text.trim() ?? null };
+  }
+
+  const lastT = lines.length ? lines[lines.length - 1].t : 0;
+  const survivalSeconds = Math.round(input.durationSeconds ?? lastT);
+  const talkTotal = input.callerTalkSeconds + input.personaTalkSeconds;
+  const callerPct = talkTotal > 0 ? Math.round((input.callerTalkSeconds / talkTotal) * 100) : 0;
+
+  return {
+    persona: input.persona,
+    score,
+    checks,
+    outcome,
+    survivalSeconds,
+    talkRatio: { caller: callerPct, persona: talkTotal > 0 ? 100 - callerPct : 0 },
+    endedBy: input.endedBy,
+    coach: input.coachOn ? coachSummary(input.whispers, lines) : null,
+  };
+}
+
+/** A caller who said nothing gets a zero without a model call. */
+export function silentCallJudgement(): Judgement {
+  const fail = (rewrite: string): JudgedCheck => ({ pass: false, quote: "", rewrite });
+  return {
+    checks: {
+      hook: fail("Hi, it's Sam. I'll be 20 seconds, then you can tell me to go away. OK?"),
+      relevance: fail("Name one problem their kind of business has, in one sentence."),
+      objection: fail("Fair enough. Can I ask one question before you go?"),
+      question: fail("Ask how they handle that problem today."),
+      ask: fail("Can I send you a two-line email and call you Friday to see if it's worth 10 minutes?"),
+    },
+    outcome: { kept: false, t: 0, quote: "", rewrite: "Say who you are and why you're calling in your first sentence." },
+  };
+}
+
+// ---------- Pipeline (the model call is injected, so tests can stub it) ----------
+
+export type JudgeFn<M> = (input: ScoreInput, retryNote?: string) => Promise<{ judgement: Judgement; meta: M }>;
+
+export type ScoreRun<M> = { scorecard: Scorecard; attempts: number; quoteFallbacks: string[]; meta: M[] };
+
+/**
+ * Judge, check every quote is real, retry once if not, then build the scorecard
+ * (any quote still not real falls back to the nearest caller line).
+ */
+export async function runScoring<M>(input: ScoreInput, judge: JudgeFn<M>): Promise<ScoreRun<M>> {
+  if (callerLines(input.transcript).length === 0) {
+    return { scorecard: buildScorecard(input, silentCallJudgement()), attempts: 0, quoteFallbacks: [], meta: [] };
+  }
+  const first = await judge(input);
+  const meta = [first.meta];
+  let judgement = first.judgement;
+  let bad = badQuotes(judgement, input.transcript);
+  let attempts = 1;
+  if (bad.length > 0) {
+    const second = await judge(
+      input,
+      `Your last answer had quotes that are not the caller's exact words (${bad.join(", ")}). Copy every quote character for character from a CALLER line.`,
+    );
+    meta.push(second.meta);
+    attempts = 2;
+    const bad2 = badQuotes(second.judgement, input.transcript);
+    if (bad2.length <= bad.length) {
+      judgement = second.judgement;
+      bad = bad2;
+    }
+  }
+  return { scorecard: buildScorecard(input, judgement), attempts, quoteFallbacks: bad, meta };
+}
