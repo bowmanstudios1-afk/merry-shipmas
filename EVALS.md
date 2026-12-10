@@ -28,9 +28,9 @@ Hostile-user review notes:
 
 | # | As a user I... | Expected | Desktop | Phone | Date run |
 |---|----------------|----------|---------|-------|----------|
-| 1 | open the live URL with no account | page loads, no login prompt | | | |
-| 2 | open it on my phone | text readable, no sideways scroll | | | |
-| 3 | open it in a private window | same page, nothing cached-only | | | |
+| 1 | open the live URL with no account | page loads, no login prompt | pass | pass | 2026-12-10 |
+| 2 | open it on my phone | text readable, no sideways scroll | n/a | pass (375px, scrollWidth 375) | 2026-12-10 |
+| 3 | open it in a private window | same page, nothing cached-only | pass (fresh cookieless fetch) | n/a | 2026-12-10 |
 
 ## Test-off: Mon 14 Dec 16:00 (brief section 6)
 

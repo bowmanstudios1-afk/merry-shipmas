@@ -24,7 +24,7 @@ Until the idea slot is filled, do not build product features.
 ## Stack and commands
 
 - Stack: Next.js + TypeScript on Vercel (brief section 0). Voice test-off until Mon 14 Dec 16:00: ElevenLabs Agents (@elevenlabs/react, Fred) vs OpenAI Realtime (@openai/agents, Xavi); loser deleted by 20:00. Scoring: OpenAI via app/api/score. No new language, framework or major dependency without asking Fred and Xavi.
-- Build/run: `npm install`, `npm run dev` (local, http://localhost:3000), `npm run build` (must pass before every push). Exact commands confirmed by task F1.
+- Build/run (confirmed F1, 10 Dec): `npm install`, `npm run dev` (local, http://localhost:3000), `npm run build` (must pass before every push), `npm run lint`, `npm start` (serve a build). Next.js 16.5.1, React 19.3, TypeScript, App Router in `app/`, no Tailwind. Node >=24 locally (Vercel runs 26.x). `vercel.json` sets framework to nextjs. SDKs installed: `@elevenlabs/react`, `@openai/agents`.
 - Deploy: Vercel auto-deploys on every push to `main`. Deploys to the live URL come from `main` only.
 - The live URL must open for anyone, no login wall. If accounts are needed, the landing page carries demo mode or test credentials.
 

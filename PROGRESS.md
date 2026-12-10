@@ -50,6 +50,9 @@ Format: `### vX.Y | YYYY-MM-DD HH:MM UK | shipped by NAME` then what changed, an
 ### v0.2 | 2026-12-10 | shipped by Xavi (merged by Freddie)
 - First collaborator change live via pull request #1 (`docs/xavi-test.md`). Proves the two-person deploy flow on Vercel Hobby.
 
+### v0.3 | 2026-12-10 | shipped by Freddie
+- F1: Next.js 16.5 + TypeScript app replaces the static placeholder (PR #2, merge commit a959682). Placeholder page with the AI notice. `@elevenlabs/react` and `@openai/agents` installed. Vercel framework preset set to Next.js via `vercel.json`. Production deploy live; checked at desktop and 375px phone width.
+
 ## Pre-build checks (10 Dec)
 
 - Claude Code (desktop app) 2.1.335, meets the 2.1.280 minimum for Opus 5.5. Mission control runs on Opus 5.5.
