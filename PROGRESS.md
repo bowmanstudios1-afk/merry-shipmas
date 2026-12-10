@@ -60,6 +60,10 @@ Format: `### vX.Y | YYYY-MM-DD HH:MM UK | shipped by NAME` then what changed, an
 - F3: shared phone screen at /call/priya, /call/dave, /call/margaret (any other id is a 404). Incoming call with Answer/Decline, mic check before any session starts, mic-denied screen with fix text, Try again and Chrome/Safari/Edge help links, live screen with timer, Hang up and 5:00 auto end, reserved Coach slot, "Scoring your call..." end screen, AI and privacy notices always shown. Runs on a fake wire until the voice wire lands. Display-only persona data in lib/personas/index.ts.
 - Screenshots: docs/screenshots/v0.5-{incoming,mic-denied,live,ended}-{desktop,phone}.png (before: v0.1-placeholder-phone.png, no call screen existed).
 
+### v0.6 | 2026-12-10 | shipped by Freddie
+- F4: /test/elevenlabs, the shared phone screen on a real ElevenLabs voice wire with Dave v0 (private agent, British voice, `end_call` client tool). `/api/session/elevenlabs` swaps the server-side key for a short-lived conversation token; no key reaches the browser. Dave's v0 prompt kept in `lib/personas/prompts.ts`. Page not linked anywhere (F4b adds rate limits and the public link).
+- ElevenLabs Free plan: 10,000 credits/month (~800 credits per call minute, ~12 minutes). Test minutes used: 38 s over 2 calls (~532 credits). Balance after F4 tests: ~8,300 credits. 1,249 credits were already gone before any call, cause unknown.
+
 ## Pre-build checks (10 Dec)
 
 - Claude Code (desktop app) 2.1.335, meets the 2.1.280 minimum for Opus 5.5. Mission control runs on Opus 5.5.

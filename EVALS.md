@@ -51,6 +51,26 @@ Hostile-user review notes:
 - Help links checked 10 Dec: Chrome and Safari pages are mic/site-permission help; Microsoft has no Edge-only page, so Edge links to Microsoft's "Windows camera, microphone, and privacy" page, which covers Edge.
 - Landing page has no link to the calls yet (menu is F11). Reach them by URL for now.
 
+### Feature: ElevenLabs test page + Dave v0, F4 (owner: Freddie)
+
+/test/elevenlabs on the real ElevenLabs wire (`app/test/elevenlabs/`), agent "Dave" (private, end_call client tool). Calls 1–3 made by Freddie in Chrome on localhost; ElevenLabs' conversation log confirms them (2 conversations, 38 s total, ~532 credits).
+
+| # | As a user I... | Expected | Desktop | Phone | Date run |
+|---|----------------|----------|---------|-------|----------|
+| 1 | press Answer | Dave speaks first, in character ("Yeah, Dave. Make it quick, I'm under a sink.") | pass | see 4 | 2026-12-10 |
+| 2 | press Hang up mid-call | call ends, "Scoring your call...", Dave stops | pass (31 s call, client disconnect) | see 4 | 2026-12-10 |
+| 3 | open with "Hi, how are you today?" | Dave says goodbye and hangs up himself via end_call | pass (7 s call, end_call in ElevenLabs log) | see 4 | 2026-12-10 |
+| 4 | open the page at 375px | whole flow on screen, nothing off-screen | n/a | incoming screen pass (375px, scrollWidth 375); live call on a real phone: after deploy | 2026-12-10 |
+| 5 | view page source and the network tab | no API key anywhere; route returns only a short-lived token | pass: key's last 8 chars not in page HTML; POST /api/session/elevenlabs returns only `{token}` | n/a | 2026-12-10 |
+
+Hostile-user review notes:
+- Hang up while still connecting: the call is marked ended and a token that arrives late does not start a session.
+- Token request fails (bad key, ElevenLabs down): "The call dropped" screen; the route never passes ElevenLabs' error text to the browser.
+- After end_call, the page waits for Dave's goodbye to finish playing (max 4 s) before closing the session.
+- The API key needs ElevenLabs Agents **Write** (convai_write) to mint a conversation token; Read gets a 401.
+- The route has no rate limit yet (F4b). Free plan means nothing can be charged; worst case is minutes running out. Agent daily cap set to 50 calls.
+- Cost measured: ~800 credits per call minute on the Free plan (10,000 credits a month, ~12 minutes).
+
 ## Test-off: Mon 14 Dec 16:00 (brief section 6)
 
 Dave only. A stack passes only if it passes every line. F7b fills the ElevenLabs column, X5b the OpenAI column.
