@@ -107,6 +107,13 @@ The Gateway refused the first real request: "To use free AI Gateway credit, add 
 4. Let Dave hang up on you; check the whisper log appears after the call.
 5. Tell Claude "Dave call passed" (or what went wrong), and how many seconds it took, so EVALS.md row 6 gets filled in.
 
+### v1.2 | 2026-12-10 | shipped by Freddie (overnight run)
+- F9 + F12: one design pass so the whole site reads as one product. Shared colour, type and spacing tokens in `app/globals.css`; Bricolage Grotesque (headlines) and Instrument Sans (text) through `next/font`, no new dependency.
+- Landing page: leads with the one-sentence identity under the headline, one "Call Dave" button (shows "Opening soon" and links nowhere until F4b flips `CALLS_OPEN`), the AI notice and the "don't use real names" note above the fold, the 3 callers as a call list (Easy Priya, Medium Dave, Hard Margaret), how it works in 3 steps, a link to this build log and the roadmap line.
+- New /log page: every entry in this deploy log, newest first, read from PROGRESS.md at build time, so each new entry appears on the next deploy.
+- Call screen: polished incoming, connecting, live, ended and error states; a live talk-time bar (your share vs the persona's, from the speaking state the wire already sends); mic-blocked screen with fix steps for your own browser first, then Chrome, Android, iPhone, Safari, Edge and Firefox, plus Try again. Coach card and scorecard restyled to match. All motion is off under reduced motion.
+- Screenshots: `docs/screenshots/v1.2-landing-phone.png`, `docs/screenshots/v1.2-landing-desktop.png`, `docs/screenshots/v1.2-log-phone.png`, `docs/screenshots/v1.2-live-phone.png`, `docs/screenshots/v1.2-mic-denied-phone.png` (before: `v1.2-before-landing-phone.png`).
+
 ## Pre-build checks (10 Dec)
 
 - Claude Code (desktop app) 2.1.335, meets the 2.1.280 minimum for Opus 5.5. Mission control runs on Opus 5.5.

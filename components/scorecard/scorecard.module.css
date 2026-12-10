@@ -24,6 +24,8 @@
 }
 
 .scoreNum {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
   font-size: 4.5rem;
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -54,12 +56,12 @@
 .check {
   padding: 0.75rem 0.85rem;
   border-radius: 12px;
-  background: #171b22;
-  border-left: 4px solid #e5484d;
+  background: var(--surface);
+  border: 1px solid rgba(229, 72, 77, 0.35);
 }
 
 .check[data-pass="true"] {
-  border-left-color: #30a46c;
+  border-color: rgba(47, 180, 90, 0.35);
 }
 
 .checkHead {
@@ -70,11 +72,11 @@
 
 .mark {
   font-weight: 800;
-  color: #e5484d;
+  color: var(--stop-soft);
 }
 
 .check[data-pass="true"] .mark {
-  color: #30a46c;
+  color: var(--go-soft);
 }
 
 .checkLabel {
@@ -108,7 +110,7 @@
 }
 
 .rewrite {
-  color: #8fd6ad;
+  color: var(--go-soft);
 }
 
 .tag {
@@ -117,7 +119,7 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
   opacity: 0.6;
-  color: #f2f2f2;
+  color: var(--text);
   font-style: normal;
   margin-bottom: 0.1rem;
 }
@@ -136,15 +138,16 @@
 
 .momentTitle {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 1.6rem;
   font-weight: 800;
   line-height: 1.15;
-  letter-spacing: 0.01em;
-  color: #ff6b70;
+  letter-spacing: -0.01em;
+  color: var(--stop-soft);
 }
 
 .moment[data-kept="true"] .momentTitle {
-  color: #4cc38a;
+  color: var(--go-soft);
 }
 
 .time {
@@ -167,7 +170,8 @@
 .coachGrid > div {
   padding: 0.7rem 0.8rem;
   border-radius: 12px;
-  background: #171b22;
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
 
 .stats dt,
@@ -198,14 +202,14 @@
   height: 6px;
   margin-top: 0.4rem;
   border-radius: 3px;
-  background: #3a4252;
+  background: var(--line-strong);
   overflow: hidden;
 }
 
 .ratioBar > span {
   display: block;
   height: 100%;
-  background: #f2f2f2;
+  background: var(--hot);
 }
 
 .coach {
@@ -254,12 +258,12 @@
 
 .primary {
   border: none;
-  background: #30a46c;
+  background: var(--go);
   color: #fff;
 }
 
 .secondary {
-  border: 1px solid #3a4252;
+  border: 1px solid var(--line-strong);
   background: transparent;
 }
 

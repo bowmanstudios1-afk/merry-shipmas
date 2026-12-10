@@ -93,6 +93,25 @@ Hostile-user review notes:
 - Locally `npm start` returns HTTP 200 with the 404 page for `/call/bob` (partial prerender); the live site returns a real 404. Unchanged by F8.
 - One comment in `lib/personas/prompts.ts` (Fred's) still said "used only by /test/elevenlabs"; updated to /call/dave so test 5 passes.
 
+### Feature: One design pass, F9 + F12 (owner: Freddie)
+
+Landing page, /log, call screen, coach card and scorecard on shared tokens (`app/globals.css`) and `next/font`. Run on `npm start`, Playwright Chromium, 375x667 first, then 1366x800. No live call: on `/call/dave` the mic was simulated as denied and `/api/session/**` was blocked in the browser (0 requests seen). `/call/priya` (fake wire) was used for the live state.
+
+| # | As a user I... | Expected | Desktop | Phone | Date run |
+|---|----------------|----------|---------|-------|----------|
+| 1 | open the landing page | identity sentence, "Call Dave" (Opening soon), AI notice and "don't say your real name" note all inside the first screen; no sideways scroll; no link to /call/* | pass | pass (375x667: all 4 fully visible, scrollWidth 375, 0 `/call` links; `v1.2-landing-phone.png`) | 2026-12-10 |
+| 2 | look at the landing page on a laptop, click Build log | one product look, exactly 3 callers (Priya Easy, Dave Medium, Margaret Hard), /log opens | pass (`v1.2-landing-desktop.png`) | pass | 2026-12-10 |
+| 3 | open /log | every PROGRESS.md deploy entry, newest first: 13 entries v1.2 → v0.0 (13 `### v` headings in the deploy log) | pass | pass (no sideways scroll; `v1.2-log-phone.png`) | 2026-12-10 |
+| 4 | /call/priya: Answer, wait, Hang up; /call/dave with the mic blocked | live state shows timer and talk-time bar (e.g. "you 44%, Priya 56%"), Hang up shows "Scoring your call..."; Dave shows "Your microphone is blocked" with Try again and fix steps, own browser open first; Try again keeps the screen while still blocked | pass | pass (`v1.2-live-phone.png`, `v1.2-mic-denied-phone.png`) | 2026-12-10 |
+| 5 | browse with prefers-reduced-motion: reduce | no element has a running animation or transition (computed styles) on /, the incoming screen and the live screen; without it, only Dave's ring animates on / | pass (0 / 0 / 0) | n/a | 2026-12-10 |
+
+Hostile-user review notes:
+- `--font-display`/`--font-body` defaults in `:root` overrode the next/font variables (same specificity, later file), so the fonts never applied; removed the defaults. Caught by checking the computed font.
+- "/log ... each one live the moment it was merged" was not true for v0.0 (CLI deploy); copy changed to "each one live on this site".
+- Talk-time bar is built from the wire's existing speaking state (hook 5); no change to `lib/voice/` or `lib/call-hooks.ts`. On the real wire the caller side comes from `vad_score` >= 0.5, so it is approximate until tuned. Brief 3.3 also describes a bar that "fills while the caller speaks and resets"; this pass follows the F9 brief (caller-vs-persona share) instead.
+- Even when `CALLS_OPEN` flips, Priya and Margaret stay "Coming soon" (they are still on the fake wire until F11); only Dave becomes a link.
+- The mic-blocked steps are written from each browser's current menus; not checked on a real iPhone/Android yet.
+
 ## Test-off: once both test pages are built (brief section 6)
 
 Dave only. A stack passes only if it passes every line. F7b fills the ElevenLabs column, X5b the OpenAI column.
