@@ -83,3 +83,5 @@ Live public URL with the core loop working on phone and desktop, realistic data,
 - Build sessions: ask Freddie for his next unticked F task; never assume board state. Only work on F tasks (Freddie's). X tasks belong to Xavi and his Codex. Every commit message starts with the task ID (e.g. "F1: ..."); mission-control planning commits start with "MC:". When a task's done-when check passes, end the reply with the last line "TICK OFF <ID> ON THE BOARD".
 - Folder ownership: docs/BRIEF.md 10.1. Freddie's sessions edit only Fred's folders; if a change needs Xavi's files, say so and stop.
 - Branches: Freddie works on fred/<task-id>, Xavi on xavi/<task-id>. Both merge to main via PR with "Create a merge commit". Merge windows per brief 10.3.
+- Mission control shares this folder with builder chats, which switch branches. Before any mission-control commit: `git checkout main && git pull`, and never commit onto a fred/ or xavi/ branch.
+- AGENTS.md ends with a Next.js block that `next dev` writes and re-adds by itself. It is committed on purpose; leave it.
