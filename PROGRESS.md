@@ -78,7 +78,7 @@ Format: `### vX.Y | YYYY-MM-DD HH:MM UK | shipped by NAME` then what changed, an
 
 ### v0.9 | 2026-12-10 | shipped by Freddie
 - F6: final persona prompts for Priya, Dave and Margaret in `lib/personas/prompts.ts` (`PERSONA_PROMPTS`: prompt + first message each, engine-neutral, ready for the test-off winner). Brief 1.2 restored word for word, with the v0.8 hang-up rule kept as an extra paragraph. Check script `lib/personas/check-prompts.mjs` passes 3/3. Priya and Margaret are not wired to any page (F11). No visual change.
-- Dave's live agent needs the new prompt pasted in by Freddie, then one ~1 min test call. Test minutes used for F6 so far: 0.
+- Freddie pasted the new prompt into Dave's live agent; checked through the ElevenLabs API, it matches the repo. The ~1 min Dave test call is deferred (not run yet). Test minutes used for F6: 0.
 
 ## Pre-build checks (10 Dec)
 
