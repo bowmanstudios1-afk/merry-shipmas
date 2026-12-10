@@ -60,7 +60,7 @@ Hostile-user review notes:
 | 1 | press Answer | Dave speaks first, in character ("Yeah, Dave. Make it quick, I'm under a sink.") | pass | see 4 | 2026-12-10 |
 | 2 | press Hang up mid-call | call ends, "Scoring your call...", Dave stops | pass (31 s call, client disconnect) | see 4 | 2026-12-10 |
 | 3 | open with "Hi, how are you today?" | Dave says goodbye and hangs up himself via end_call | pass (7 s call, end_call in ElevenLabs log) | see 4 | 2026-12-10 |
-| 4 | open the page at 375px | whole flow on screen, nothing off-screen | n/a | incoming screen pass (375px, scrollWidth 375); live call on a real phone: after deploy | 2026-12-10 |
+| 4 | open the page at 375px | whole flow on screen, nothing off-screen | n/a | pass: 375px incoming screen (scrollWidth 375); real call on Freddie's phone on the live URL (10 s, answered and hung up) | 2026-12-10 |
 | 5 | view page source and the network tab | no API key anywhere; route returns only a short-lived token | pass: key's last 8 chars not in page HTML; POST /api/session/elevenlabs returns only `{token}` | n/a | 2026-12-10 |
 
 Hostile-user review notes:
