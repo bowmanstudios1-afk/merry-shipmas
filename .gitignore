@@ -15,3 +15,10 @@ out/
 CLAUDE.local.md
 # tool output
 .playwright-mcp/
+# next.js / typescript
+*.tsbuildinfo
+next-env.d.ts
+/coverage
+/build
+*.pem
+npm-debug.log*
