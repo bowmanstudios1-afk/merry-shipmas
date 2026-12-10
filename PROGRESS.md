@@ -15,7 +15,7 @@ Each task has one owner. Only the owner edits that feature's files. Nobody start
 | # | Task | Owner | Status | Branch |
 |---|------|-------|--------|--------|
 | 0 | Phase 0 setup (repo, Vercel, planning files) | Freddie | done | main |
-| 0b | Xavi push test: Xavi's own commit to `main` auto-deploys on Hobby | Xavi | Deferred to today ~19:00 UK, needs Xavi's GitHub username | main |
+| 0b | Xavi push test: Xavi's own commit to `main` auto-deploys on Hobby | Xavi | Invite sent 10 Dec to xenoxav (was Xstckz); waiting for him to accept and push | main |
 | 0c | Phone check of live URL | Freddie | pending (laptop check passed 10 Dec) | - |
 | _ | _(feature list written on Sat 12 Dec, after the idea is declared)_ | | | |
 
@@ -42,6 +42,13 @@ Format: `### vX.Y | YYYY-MM-DD HH:MM UK | shipped by NAME` then what changed, an
 
 ### v0.1 | 2026-12-10 | shipped by Freddie
 - GitHub repo created (public) and connected to Vercel. This push (a7d4c81) auto-deployed to production: READY. Auto-deploy from `main` confirmed.
+
+## Pre-build checks (10 Dec)
+
+- Claude Code (desktop app) 2.1.335, meets the 2.1.280 minimum for Opus 5.5. Mission control runs on Opus 5.5.
+- Vercel MCP connected (account and team queries work). Playwright loaded the live URL at 375px phone width: page renders, only error is a missing favicon (harmless). Screenshot: `docs/screenshots/v0.1-placeholder-phone.png`.
+- Event rules: pending, needs event page URL.
+- Feedback list: public template `docs/FEEDBACK_PEOPLE.md` (IDs only); real names go in private `CLAUDE.local.md`.
 
 ## Daily sync (3 lines each)
 

@@ -13,3 +13,5 @@ out/
 *.log
 # private local notes
 CLAUDE.local.md
+# tool output
+.playwright-mcp/
