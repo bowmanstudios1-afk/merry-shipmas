@@ -12,7 +12,8 @@ Each task has one owner. Only the owner edits that feature's files. Nobody start
 
 | # | Task | Owner | Status | Branch |
 |---|------|-------|--------|--------|
-| 0 | Phase 0 setup (repo, Vercel, planning files) | Freddie | in progress | main |
+| 0 | Phase 0 setup (repo, Vercel, planning files) | Freddie | done | main |
+| 0b | Xavi push test: Xavi's own commit to `main` auto-deploys on Hobby | Xavi | waiting for his GitHub username | main |
 | _ | _(feature list written on Sat 12 Dec, after the idea is declared)_ | | | |
 
 ### Non-code jobs (agree in first sync)
@@ -32,7 +33,7 @@ Format: `### vX.Y | YYYY-MM-DD HH:MM UK | shipped by NAME` then what changed, an
 - Planning files created: AGENTS.md, PROGRESS.md, EVALS.md, docs/LANDING_COPY.md, docs/DEMO_SCRIPT.md.
 
 ### v0.1 | 2026-12-10 | shipped by Freddie
-- GitHub repo created (public) and connected to Vercel. This entry is the first push to test auto-deploy from `main`.
+- GitHub repo created (public) and connected to Vercel. This push (a7d4c81) auto-deployed to production: READY. Auto-deploy from `main` confirmed.
 
 ## Daily sync (3 lines each)
 
