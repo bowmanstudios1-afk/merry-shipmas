@@ -112,6 +112,7 @@ The Gateway refused the first real request: "To use free AI Gateway credit, add 
 - Landing page: leads with the one-sentence identity under the headline, one "Call Dave" button (shows "Opening soon" and links nowhere until F4b flips `CALLS_OPEN`), the AI notice and the "don't use real names" note above the fold, the 3 callers as a call list (Easy Priya, Medium Dave, Hard Margaret), how it works in 3 steps, a link to this build log and the roadmap line.
 - New /log page: every entry in this deploy log, newest first, read from PROGRESS.md at build time, so each new entry appears on the next deploy.
 - Call screen: polished incoming, connecting, live, ended and error states; a live talk-time bar (your share vs the persona's, from the speaking state the wire already sends); mic-blocked screen with fix steps for your own browser first, then Chrome, Android, iPhone, Safari, Edge and Firefox, plus Try again. Coach card and scorecard restyled to match. All motion is off under reduced motion.
+- PR #13. Tests 5/5 (EVALS.md, F9 + F12); build and lint pass. No live voice call (0 minutes).
 - Screenshots: `docs/screenshots/v1.2-landing-phone.png`, `docs/screenshots/v1.2-landing-desktop.png`, `docs/screenshots/v1.2-log-phone.png`, `docs/screenshots/v1.2-live-phone.png`, `docs/screenshots/v1.2-mic-denied-phone.png` (before: `v1.2-before-landing-phone.png`).
 
 ## Pre-build checks (10 Dec)
