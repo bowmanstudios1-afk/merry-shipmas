@@ -32,6 +32,25 @@ Hostile-user review notes:
 | 2 | open it on my phone | text readable, no sideways scroll | n/a | pass (375px, scrollWidth 375) | 2026-12-10 |
 | 3 | open it in a private window | same page, nothing cached-only | pass (fresh cookieless fetch) | n/a | 2026-12-10 |
 
+### Feature: Shared phone screen, F3 (owner: Freddie)
+
+Run on the fake wire (`components/phone/useFakeWire.ts`), Playwright Chromium. Mic allow/deny simulated the way browsers report it (getUserMedia resolves, or throws NotAllowedError), because headless Chrome leaves the real prompt open.
+
+| # | As a user I... | Expected | Desktop | Phone | Date run |
+|---|----------------|----------|---------|-------|----------|
+| 1 | open /call/dave and press Decline | back on the menu (/) | pass | pass (375px, scrollWidth 375) | 2026-12-10 |
+| 2 | block the mic and press Answer | exact fix text, Try again (re-checks mic), Chrome/Safari/Edge links; no Connecting or Hang up, so no session | pass | pass | 2026-12-10 |
+| 3 | allow the mic and press Answer | live screen, timer counts up (0:03 after ~4 s), Coach slot does not move, Hang up shows "Scoring your call..." | pass | pass | 2026-12-10 |
+| 4 | stay on the call until the cap (cap set to 5 s in dev, then put back to 300) | call ends itself, "Scoring your call..." at 0:05 | n/a | pass | 2026-12-10 |
+| 5 | open /call/bob | 404 | pass (HTTP 404) | n/a | 2026-12-10 |
+
+Hostile-user review notes:
+- Leaving the page mid-call (back button) now calls endCall(), so no session keeps running.
+- Answer is disabled while the mic check runs, so double taps can't start two sessions.
+- No mediaDevices (old browser or non-HTTPS) is treated as mic denied, not a crash.
+- Help links checked 10 Dec: Chrome and Safari pages are mic/site-permission help; Microsoft has no Edge-only page, so Edge links to Microsoft's "Windows camera, microphone, and privacy" page, which covers Edge.
+- Landing page has no link to the calls yet (menu is F11). Reach them by URL for now.
+
 ## Test-off: Mon 14 Dec 16:00 (brief section 6)
 
 Dave only. A stack passes only if it passes every line. F7b fills the ElevenLabs column, X5b the OpenAI column.
