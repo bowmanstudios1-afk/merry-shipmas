@@ -131,6 +131,19 @@ Hostile-user review notes:
 
 - Agreed pass rate: 10 / 10 calls per persona stay in character.
 
+F6 (final prompts, `lib/personas/prompts.ts`). Each prompt = brief 1.2 word for word + the v0.8 hang-up rule (kept, not in the brief) + the persona's 1.3 text word for word. First messages: Dave's live line; Priya's and Margaret's are new (brief gives none).
+
+| # | Test | Expected | Result | Date run |
+|---|------|----------|--------|----------|
+| 1 | `node lib/personas/check-prompts.mjs` | every 1.2 + 1.3 line present, in order, per persona; no engine names in prompts | pass (Priya 23, Dave 25, Margaret 26 lines) | 2026-12-10 |
+| 2 | `npm run build`; open /test/elevenlabs | build passes; Dave's incoming call screen loads, no console errors | pass | 2026-12-10 |
+| 3 | paste the new Dave prompt into his agent, then one real ~1 min Dave call | Dave stays in character and hangs up himself on goodbye | pending (Freddie) | |
+
+Stability run log (real calls):
+
+| Date | Persona | Prompt version | In character? | Notes |
+|------|---------|----------------|---------------|-------|
+
 ### AI feature: NAME
 
 - Agreed pass rate: __ / __
