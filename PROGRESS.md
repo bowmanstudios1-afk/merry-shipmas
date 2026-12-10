@@ -74,7 +74,7 @@ Format: `### vX.Y | YYYY-MM-DD HH:MM UK | shipped by NAME` then what changed, an
 ### v0.8 | 2026-12-10 | shipped by Freddie
 - Dave now hangs up on his own reliably: ElevenLabs' built-in `end_call` tool replaces F4's client tool, and his prompt says to call it in the same turn as any goodbye. The page drops its client tool and ends the call when ElevenLabs closes it. Prompt copy in `lib/personas/prompts.ts` synced.
 - Re-test: 1 call, 26 s, 189 credits; Dave hung up himself after the full goodbye line.
-- Found, not fixed: talking over Dave doesn't interrupt him (test-off line 2). Next: headphones test.
+- Interruption checked on Freddie's phone with headphones (live URL, 2 calls, 76 s, 546 credits): works on every line except Dave's first. On laptop speakers it never works, so test-off calls use headphones.
 
 ## Pre-build checks (10 Dec)
 

@@ -64,7 +64,8 @@ Hostile-user review notes:
 | 5 | view page source and the network tab | no API key anywhere; route returns only a short-lived token | pass: key's last 8 chars not in page HTML; POST /api/session/elevenlabs returns only `{token}` | n/a | 2026-12-10 |
 
 Hang-up fix (10 Dec, after F5): in 3 F5 calls Dave said "I'm hanging up" but called the client `end_call` tool only once. Switched the agent to ElevenLabs' built-in `end_call` system tool and made the prompt say "call end_call in the SAME turn as goodbye"; the page no longer registers a client tool and ends on the server's disconnect. Re-test call (26 s): Dave warned on "How are you?", then hung up himself on "you run a bakery, right?" (ElevenLabs: "end_call tool was called"); Freddie heard the full goodbye. 1/1 pass.
-Open issue: talking over Dave doesn't stop him and the overlapping words aren't transcribed (no turn marked `interrupted` in any call). Likely cause: browser echo cancellation on laptop speakers. Next check: a call with headphones.
+Interruption (10 Dec, 2 calls on Freddie's phone, live URL, headphones): talking over Dave stops him normally on every line except his first ("Yeah, Dave. Make it quick..."), which can't be interrupted and isn't transcribed. Laptop on speakers: no interruptions at all (echo cancellation). Both calls ended by Dave's built-in end_call (10 s: hung up on "How are you"; 66 s). Hang-up now 3/3 on record.
+For Monday's line 2: use headphones and barge in on Dave's 2nd line onwards. First-line barge-in is a known gap, not fixed.
 
 Hostile-user review notes:
 - Hang up while still connecting: the call is marked ended and a token that arrives late does not start a session.
