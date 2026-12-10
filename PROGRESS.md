@@ -4,7 +4,7 @@ Single source of truth for Freddie and Xavi. Read at the start of every session,
 This file is our evidence for the 40-point progress score, so every deploy is logged.
 
 - Live URL: https://merry-shipmas-ten.vercel.app (Vercel project `merry-shipmas`, Hobby plan)
-- Repo: _(filled in once GitHub is connected)_
+- Repo: https://github.com/bowmanstudios1-afk/merry-shipmas (public; Vercel auto-deploys `main`)
 
 ## Task board
 
@@ -30,6 +30,9 @@ Format: `### vX.Y | YYYY-MM-DD HH:MM UK | shipped by NAME` then what changed, an
 ### v0.0 | 2026-12-10 | shipped by Freddie
 - Placeholder page live at the public URL (no login). Deployed from local via Vercel CLI; GitHub auto-deploy not connected yet.
 - Planning files created: AGENTS.md, PROGRESS.md, EVALS.md, docs/LANDING_COPY.md, docs/DEMO_SCRIPT.md.
+
+### v0.1 | 2026-12-10 | shipped by Freddie
+- GitHub repo created (public) and connected to Vercel. This entry is the first push to test auto-deploy from `main`.
 
 ## Daily sync (3 lines each)
 
