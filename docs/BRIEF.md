@@ -3,7 +3,7 @@
 > Repo copy of Freddie and Xavi's master brief v4, saved 10 Dec. The text is unchanged except the code fences around the persona prompts (section 1.3), which were repaired so the prompts read correctly.
 > Status notes added since the brief was written (see CLAUDE.md for the binding versions):
 > - Section 10.3 is now TESTED (10 Dec): Xavi's direct push to main is NOT deployed by Vercel Hobby. Xavi's branch + PR, merged by Fred with "Create a merge commit", IS deployed (PR #1). Kill criterion 10 is not needed.
-> - Task state lives on the Notion board. Every task in 10.5 and 10.6 must exist there (import file: docs/notion-tasks.csv).
+> - Task state lives on the Notion board "Merry Shipmas task board" (all 36 tasks already on it; statuses: Unticked, In progress, Done). It is the single source of truth for task state. Do NOT import docs/notion-tasks.csv: that would duplicate every task. Claude reads and writes the board through Claude in Chrome (Freddie's logged-in Chrome), verified 10 Dec.
 
 ## CHANGE LOG (v3 → v4)
 1. New section 10.0, "Task board": the shared Notion board is the single source of truth for task state. This brief defines the tasks; the board tracks them. New tasks go on the board, not into this brief.
