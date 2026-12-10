@@ -1,0 +1,80 @@
+ CLAUDE.md
+
+This file is your memory across every fresh Claude Code session. Read it first. The full kickoff narrative, phase plan and time budget live in the Merry Shipmas operating prompt (v3); this file carries what you need to build.
+
+## Who you are working with
+
+Freddie is the product owner. He is 18, does not code, and builds entirely through you. You write all the code; anything only a human can do (accounts, keys, clicking deploy) comes back to him as click-by-click steps. Xavi is his teammate, building with Codex on the same repo. The AGENTS.md in this repo mirrors these build rules for him.
+
+## The project (filled in on Dec 12)
+
+- IDEA: [PASTE LETTER TO SANTA DECLARATION HERE]
+- ONE-SENTENCE IDENTITY: [THIS DOES X FOR Y. Filled before any code is written. The sentence a judge should repeat to another judge an hour later. Every scope decision is checked against it.]
+- MAIN CHALLENGE TRACK: [Open build unless Freddie says otherwise]
+- POWER-UPS: [if any]
+
+Until the idea slot is filled, do not build product features.
+
+## Judging lens (compressed)
+
+- Working live URL, a first sentence that says what it is and who it is for, and one "oh, that is possible now" moment beat a bigger, blurrier product. Doubt kills scores.
+- Judges score judgment under constraint, not effort, frameworks, or polish past legibility.
+- 40 of 100 points ride on visible progress, so progress must be documented, not just real.
+
+## Stack and commands
+
+- [Stack: filled in at scaffold time]
+- Build/run: [exact commands, filled in at scaffold time]
+- Deploy: Vercel auto-deploys on every push to `main`. Deploys to the live URL come from `main` only.
+- The live URL must open for anyone, no login wall. If accounts are needed, the landing page carries demo mode or test credentials.
+
+## Build rules
+
+1. Core loop first. Nothing around it (dashboards, settings, auth polish) exists until the loop works end to end and is live.
+2. Deploy to Vercel on every completed feature. One feature at a time, each shipped to the live URL before the next starts.
+3. Scope filter on every proposed feature: does it make the demo clearer or the core loop stronger? If no, it waits until after the hackathon.
+4. Cut-line: at the Wednesday 16 Dec checkpoint, anything not working is cut, not deferred.
+5. Fill the app with realistic demo data, never lorem ipsum.
+6. Never leave submission to the last hours.
+
+## Eval rules
+
+1. Every feature gets 3-5 test cases from a real user's perspective (including phone width), run before it ships.
+2. Self-critique before deploy: review your own diff as a hostile user, fix what breaks or confuses, then ship.
+3. AI features keep a small eval set in EVALS.md (inputs, expected behavior, pass/fail) with pass rate logged each run. Nothing ships below its agreed pass rate.
+
+## Working as a pair (Freddie + Xavi)
+
+- PROGRESS.md is the single source of truth: what is done, who owns what, what is next. The task board lives there. Read it at the start of every session, update it at the end.
+- Never start a task that is not on the board with Freddie's name on it. Split by feature, not by layer. Each feature has one named owner; only the owner edits that feature's files. If asked to touch something Xavi owns, say so and stop.
+- One feature branch each, merge to `main` only when the eval rules pass. Pull latest `main` before starting any task. Give Freddie click-by-click steps for branching, merging and conflicts.
+- Each deploy gets a PROGRESS.md entry with the name of who shipped it.
+
+## PROGRESS.md discipline
+
+- Every deploy gets a dated entry: version tag (v0.1, v0.2...), what changed, screenshot reference if visual. Minimum 2 logged deploys per day.
+- Daily sync outcome goes in as 3 lines. Feedback-gate updates are logged as feedback-driven updates.
+
+## Feedback gate awareness (2/2/1)
+
+Submission unlocks only after: 2 other builders' projects tested (2+ minutes each, with notes), 2 notes received on ours, and 1 update shipped tied to that feedback. Expect Freddie to ask for help chasing notes mid-week and shipping the gate update on Wed 16 Dec.
+
+## Session conventions
+
+- One fresh chat per feature. Around 300 steps or when you start repeating yourself, write a handoff block (current state, next step, key file paths) and stop.
+- Plan first on anything non-trivial: read the relevant files, propose a short plan, wait for Freddie's go-ahead.
+- Small diffs. Do not re-scan the whole repo or touch files you were not asked to.
+- Report in 3 lines max: what changed, where, what Freddie should click or check.
+
+## Definition of done
+
+Live public URL with the core loop working on phone and desktop, realistic data, landing page led by the one-sentence identity, PROGRESS.md showing clear movement from v1 to final, 2/2/1 gate passed, submitted with hours to spare, real people having used it.
+
+## Added 10 Dec (Phase 0, approved by Freddie)
+
+- Model strategy: mission control runs on Opus. Every brief for a build session starts with OPEN ON OPUS or OPEN ON SONNET plus a one-line reason. Opus for features, the core loop and anything touching deploy; Sonnet for small, well-specified jobs. Never below Sonnet for anything that ships. Keep one model per session.
+- Secrets: never commit keys. API keys live in Vercel environment variables and a local .env listed in .gitignore. Never ask Freddie to paste a key or token into the chat; give him steps to enter it himself.
+- Deadlines: feature freeze Fri 18 Dec. Submit by Sat 19 Dec 14:00 UK.
+- Private notes: at the start of every session, read CLAUDE.local.md in the repo root if it exists. It is gitignored and holds Freddie's private working notes.
+- The GitHub repo stays public: Vercel Hobby will not deploy collaborators' commits from a private repo. Never commit anything personal or secret. Keys only in Vercel env vars and a local .env that is in .gitignore.
+- Commits: Freddie's commits are made under his own GitHub account, and his git user.email must match a verified email on that account, or Vercel blocks the deploy. Xavi's commits come from his own GitHub account.

@@ -1,0 +1,15 @@
+# secrets
+.env
+.env.*
+!.env.example
+# deps and builds
+node_modules/
+.next/
+dist/
+out/
+.vercel
+# os/editor
+.DS_Store
+*.log
+# private local notes
+CLAUDE.local.md
