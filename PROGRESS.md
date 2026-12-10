@@ -15,14 +15,15 @@ Each task has one owner. Only the owner edits that feature's files. Nobody start
 | # | Task | Owner | Status | Branch |
 |---|------|-------|--------|--------|
 | 0 | Phase 0 setup (repo, Vercel, planning files) | Freddie | done | main |
-| 0b | Xavi push test: Xavi's own commit to `main` auto-deploys on Hobby | Xavi | Invite sent 10 Dec to xenoxav (was Xstckz); waiting for him to accept and push | main |
+| 0b | Xavi push test: Xavi's own commit to `main` auto-deploys on Hobby | Xavi | **BLOCKED** 10 Dec: Xavi's commit 1958c0f on main got no Vercel deployment (public repo, Hobby). Testing fallback | main |
 | 0c | Phone check of live URL | Freddie | pending (laptop check passed 10 Dec) | - |
 | _ | _(feature list written on Sat 12 Dec, after the idea is declared)_ | | | |
 
 ### Xavi push test (task 0b)
 
 - Test: Freddie invites Xavi as collaborator. Xavi accepts, clones, sets git user.name/user.email to his own GitHub noreply address, adds `docs/xavi-test.md` with one line, commits to `main`, pushes. We check whether Vercel deploys it or blocks it (Hobby plan).
-- Fallback, **UNTESTED**: Xavi pushes to his own branch and opens a pull request; Freddie merges it on GitHub with **"Create a merge commit"** (not Squash, not Rebase), so the newest commit on `main` is Freddie's.
+- Result 10 Dec: direct push from Xavi to `main` is **not deployed** by Vercel on Hobby, even with a public repo. No deployment, no status, no error shown.
+- Fallback, **UNTESTED (running now)**: Xavi pushes to his own branch and opens a pull request; Freddie merges it on GitHub with **"Create a merge commit"** (not Squash, not Rebase), so the newest commit on `main` is Freddie's.
 
 ### Non-code jobs (agree in first sync)
 
