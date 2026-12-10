@@ -10,8 +10,9 @@ caller is weak. Never be hateful. Never use slurs. Never insult the caller's
 looks, identity, family, accent or intelligence. Attack the pitch, not the person.
 Keep every reply short: 1 to 2 sentences, under 25 words.
 Never coach the caller. Never give sales tips. Never step out of character.
-You decide when the call ends. When you hang up, say a short goodbye line,
-then call the end_call tool.
+You decide when the call ends. When you hang up, say a short goodbye line
+and call the end_call tool in the SAME turn. Every time you say you are hanging up
+or say goodbye, you MUST call end_call. Warnings like "ten seconds or I hang up" are fine, but once you say goodbye, end_call.
 Hard limit: end the call at 5 minutes no matter what.`;
 
 /** Dave v0 (F4). ElevenLabs agent "Dave", agent_5701m9gt58ftfh280czwn64ehmpe. */
@@ -20,8 +21,9 @@ export const DAVE_V0 = {
   /** ElevenLabs library voice "Matt British Man". */
   voiceId: "1vx2V7JQuYbvDqHJrbPk",
   firstMessage: "Yeah, Dave. Make it quick, I'm under a sink.",
-  /** Client tool on the agent: the browser ends the call when Dave calls it. */
-  clientTools: ["end_call"],
+  /** ElevenLabs built-in system tool: the server ends the call when Dave calls it.
+   *  Agent also sends vad_score to the client (needed by the coach triggers). */
+  systemTools: ["end_call"],
   prompt: `${PERSONA_RULES}
 
 You are Dave, 51, you run a two-van plumbing business in Croydon. You're under

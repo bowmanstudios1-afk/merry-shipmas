@@ -63,6 +63,9 @@ Hostile-user review notes:
 | 4 | open the page at 375px | whole flow on screen, nothing off-screen | n/a | pass: 375px incoming screen (scrollWidth 375); real call on Freddie's phone on the live URL (10 s, answered and hung up) | 2026-12-10 |
 | 5 | view page source and the network tab | no API key anywhere; route returns only a short-lived token | pass: key's last 8 chars not in page HTML; POST /api/session/elevenlabs returns only `{token}` | n/a | 2026-12-10 |
 
+Hang-up fix (10 Dec, after F5): in 3 F5 calls Dave said "I'm hanging up" but called the client `end_call` tool only once. Switched the agent to ElevenLabs' built-in `end_call` system tool and made the prompt say "call end_call in the SAME turn as goodbye"; the page no longer registers a client tool and ends on the server's disconnect. Re-test call (26 s): Dave warned on "How are you?", then hung up himself on "you run a bakery, right?" (ElevenLabs: "end_call tool was called"); Freddie heard the full goodbye. 1/1 pass.
+Open issue: talking over Dave doesn't stop him and the overlapping words aren't transcribed (no turn marked `interrupted` in any call). Likely cause: browser echo cancellation on laptop speakers. Next check: a call with headphones.
+
 Hostile-user review notes:
 - Hang up while still connecting: the call is marked ended and a token that arrives late does not start a session.
 - Token request fails (bad key, ElevenLabs down): "The call dropped" screen; the route never passes ElevenLabs' error text to the browser.
