@@ -7,9 +7,10 @@ import { useCallback, useEffect, useRef } from "react";
 import type { EndReason, PersonaId, Speaking } from "@/lib/call-hooks";
 import { MAX_CALL_SECONDS } from "@/components/phone/PhoneScreen";
 import type { CallControls, CallListeners } from "@/components/phone/wire";
+import { COACH, createCoachTriggers } from "./coachTriggers";
 
-/** vad_score at or above this counts as the caller speaking (brief 3.2, tune later). */
-const VAD_SPEAKING = 0.5;
+/** How often the coach timers are checked while live. */
+const COACH_TICK_MS = 250;
 /** After end_call, let Dave's goodbye finish playing, but never wait longer than this. */
 const GOODBYE_MAX_MS = 4000;
 
@@ -27,6 +28,21 @@ export function useElevenLabsWire(listeners: CallListeners): CallControls {
 
   const since = () => (connectedAt.current ? (Date.now() - connectedAt.current) / 1000 : 0);
 
+  // Coach triggers (brief 3.2): fed by vad_score, mode changes and agent_response.
+  // Created on mount (not during render); event handlers read it through the ref.
+  const coach = useRef<ReturnType<typeof createCoachTriggers> | null>(null);
+  useEffect(() => {
+    coach.current = createCoachTriggers((type, now) => {
+      if (finished.current || !connectedAt.current) return;
+      l.current.onWhisper({ type, t: (now - connectedAt.current) / 1000 });
+    });
+  }, []);
+  const tickTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const stopTick = () => {
+    if (tickTimer.current) clearInterval(tickTimer.current);
+    tickTimer.current = null;
+  };
+
   // Both only touch refs, so they are stable for the whole call.
   const setSpeaking = useCallback((next: Speaking) => {
     const cur = speaking.current;
@@ -39,6 +55,7 @@ export function useElevenLabsWire(listeners: CallListeners): CallControls {
     (reason: EndReason["reason"]) => {
       if (finished.current) return;
       finished.current = true;
+      stopTick();
       setSpeaking({ caller: false, persona: false });
       l.current.onStatus("ended");
       l.current.onEnded({ reason });
@@ -50,22 +67,29 @@ export function useElevenLabsWire(listeners: CallListeners): CallControls {
     onConnect: () => {
       connectedAt.current = Date.now();
       l.current.onStatus("live");
+      stopTick();
+      tickTimer.current = setInterval(() => coach.current?.tick(Date.now()), COACH_TICK_MS);
     },
     onMessage: ({ message, source }) => {
       if (!message.trim()) return;
+      // agent_response: check for price words as soon as it arrives, before the line is shown.
+      if (source !== "user") coach.current?.agentResponse(message, Date.now());
       l.current.onLine({ who: source === "user" ? "caller" : "persona", text: message, t: since() });
     },
     onModeChange: ({ mode }) => {
       personaSpeaking.current = mode === "speaking";
+      coach.current?.persona(personaSpeaking.current, Date.now());
       setSpeaking({ caller: speaking.current.caller, persona: personaSpeaking.current });
     },
     onVadScore: ({ vadScore }) => {
-      setSpeaking({ caller: vadScore >= VAD_SPEAKING, persona: speaking.current.persona });
+      coach.current?.vad(vadScore, Date.now());
+      setSpeaking({ caller: vadScore >= COACH.VAD_SPEAKING, persona: speaking.current.persona });
     },
     onDisconnect: (details) => {
       if (finished.current) return;
       if (details.reason === "error" && !endReason.current) {
         finished.current = true;
+        stopTick();
         setSpeaking({ caller: false, persona: false });
         l.current.onStatus("error");
         return;
@@ -84,6 +108,7 @@ export function useElevenLabsWire(listeners: CallListeners): CallControls {
   useEffect(() => {
     l.current.onStatus("ringing");
     return () => {
+      stopTick();
       // Leaving the page always closes the session.
       if (connectedAt.current && !finished.current) endSessionRef.current();
     };

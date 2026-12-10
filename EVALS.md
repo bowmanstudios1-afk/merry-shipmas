@@ -92,6 +92,26 @@ Winner rule: the stack that passes. Both pass → lower median latency; medians 
 
 Template (copy per AI feature):
 
+### Feature: Coach whispers on /test/elevenlabs, F5 (owner: Freddie)
+
+Trigger logic: `app/test/elevenlabs/coachTriggers.ts` (tuning constants at the top). Panel: `components/coach/`. Fake-stream unit tests: `node --test app/test/elevenlabs/coach.test.mjs` (9/9 pass, 2026-12-10). Panel checks ran in the browser at 375px on the fake wire, with a temporary whisper feed (reverted before commit).
+
+| # | As a user I... | Expected | Desktop | Phone | Date run |
+|---|----------------|----------|---------|-------|----------|
+| 1 | (fake stream) talk 16 s non-stop | monologue whisper at 15 s (±1 s), once; 0.8 s pauses don't reset it, 1.5 s pauses do | pass (fired at 15.0 s) | n/a | 2026-12-10 |
+| 2 | (fake stream) say nothing for 6 s after Dave stops | silence whisper at 6 s; none if I speak inside 6 s | pass (fired at 6.0 s) | n/a | 2026-12-10 |
+| 3 | (fake stream) hear Dave say "how much does it cost?" | price whisper the moment agent_response arrives; "Costume", "Who is this?" don't fire | pass | n/a | 2026-12-10 |
+| 4 | get two triggers 5 s apart | only the first shows; max 3 a minute (0/15/30 shown, 45 dropped, 60 shown) | pass (unit + browser: monologue 1.5 s after silence dropped) | pass | 2026-12-10 |
+| 5 | switch Coach off, then take a call | no whispers, log says "Coach was off"; at 375px the Coach card stays at the same top/height (623px/88px) the whole call, no sideways scroll | n/a | pass | 2026-12-10 |
+| 5b | tap a whisper | it disappears at once; untouched whispers fade after 4 s (measured 4.0 s) | n/a | pass | 2026-12-10 |
+| 6 | make one real ~1 min call on /test/elevenlabs | all three whispers appear; Dave stays in character | | | pending: needs Freddie's voice |
+
+Hostile-user review notes:
+- Whispers stop the moment the call ends (tick cleared, late triggers ignored), so nothing fires on the "Scoring" screen.
+- Turning Coach off mid-whisper hides it at once; whispers while off aren't logged and don't use up the 15 s gap.
+- The red whisper says "him" (brief 3.2 text). Fine for Dave; Priya and Margaret will need "her" when the winner's triggers move to lib/voice.
+- Not built (not in the F5 task list): the talk-time bar from brief 3.3.
+
 ### AI feature: Scorecard "lost them at" moment (F7, kill criterion 4)
 
 - Agreed pass rate: 3 outsiders agree with the moment in 4 of 5 calls, by Tue 15 Dec 23:59.

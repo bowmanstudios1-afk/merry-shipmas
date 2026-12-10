@@ -1,0 +1,143 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 0.35rem;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.6;
+}
+
+.toggle {
+  font: inherit;
+  font-size: 0.75rem;
+  min-width: 3rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid #3a4252;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+.toggle[aria-pressed="true"] {
+  background: #1f6f43;
+  border-color: #1f6f43;
+  opacity: 1;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+}
+
+.idle {
+  font-size: 0.85rem;
+  opacity: 0.4;
+}
+
+.whisper {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  font: inherit;
+  font-weight: 600;
+  font-size: 1rem;
+  text-align: left;
+  color: #fff;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  animation: show 4s ease forwards;
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+}
+
+.whisper.red .icon {
+  background: #e5484d;
+  color: #fff;
+}
+.whisper.amber .icon {
+  background: #f5a524;
+  color: #111;
+}
+.whisper.green .icon {
+  background: #30a46c;
+  color: #fff;
+}
+
+/* Text colours in the log. */
+span.red {
+  color: #ff6b6f;
+}
+span.amber {
+  color: #f5a524;
+}
+span.green {
+  color: #3dd68c;
+}
+
+@keyframes show {
+  0% {
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whisper {
+    animation: none;
+  }
+}
+
+.log {
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  text-align: left;
+}
+
+.logTitle {
+  font-weight: 600;
+  margin: 0 0 0.25rem;
+}
+
+.logEmpty {
+  opacity: 0.6;
+  margin: 0;
+}
+
+.log ol {
+  margin: 0;
+  padding-left: 1.2rem;
+}
