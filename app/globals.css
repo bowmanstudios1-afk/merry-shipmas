@@ -1,3 +1,56 @@
+/* Shared tokens for the whole site: landing, /log, call screen, coach, scorecard. */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces: warm near-black, like a phone screen at night. */
+  --bg: #0e0d0c;
+  --surface: #171513;
+  --surface-2: #211e1b;
+  --line: #34302b;
+  --line-strong: #4a443d;
+
+  /* Text. */
+  --text: #f5f0e9;
+  --text-2: #bdb4a8;
+  --text-3: #958c81;
+
+  /* Signals. Green and red are the phone's own Answer and Hang up. */
+  --hot: #ff6b3d; /* brand: the roast */
+  --hot-ink: #1a0c06;
+  --go: #2fb45a;
+  --go-soft: #8fdcaa;
+  --stop: #e5484d;
+  --stop-soft: #ff8a8d;
+  --amber: #f5a524;
+
+  /* Type. --font-display and --font-body come from next/font in app/layout.tsx. */
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: 1.1875rem;
+  --step-2: 1.5rem;
+  --step-3: clamp(1.9rem, 6vw, 2.6rem);
+  --step-4: clamp(2.4rem, 9vw, 4.75rem);
+
+  /* Space and shape. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --radius-s: 10px;
+  --radius-m: 16px;
+  --radius-l: 24px;
+  --page: 1080px;
+
+  /* Motion: exponential ease-out. Every animation is switched off under reduced motion. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 140ms;
+  --dur: 320ms;
+}
+
 *,
 *::before,
 *::after {
@@ -13,8 +66,48 @@ body {
 }
 
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background: #0f1115;
-  color: #f2f2f2;
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  background: var(--bg);
+  color: var(--text);
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+::selection {
+  background: var(--hot);
+  color: var(--hot-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--hot);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
