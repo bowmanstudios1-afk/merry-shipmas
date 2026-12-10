@@ -43,7 +43,8 @@ Instructions for Codex (Xavi's tool). This mirrors CLAUDE.md so both tools follo
 
 ## Shipping
 
-- Vercel deploys automatically on every push to `main`. Only merge to `main` when the eval rules pass.
+- Vercel deploys automatically on every push to `main`, but on our Hobby plan it does NOT deploy commits made by Xavi (tested 10 Dec).
+- So Xavi never pushes to `main`. Push the feature branch, open a pull request into `main`, and tell Freddie. Freddie merges it with "Create a merge commit" (not Squash, not Rebase), which deploys. Only open the pull request when the eval rules pass.
 - Every deploy gets a dated PROGRESS.md entry: version tag, what changed, who shipped it (Xavi), screenshot reference if visual.
 
 ## Secrets

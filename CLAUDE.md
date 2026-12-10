@@ -78,3 +78,4 @@ Live public URL with the core loop working on phone and desktop, realistic data,
 - Private notes: at the start of every session, read CLAUDE.local.md in the repo root if it exists. It is gitignored and holds Freddie's private working notes.
 - The GitHub repo stays public: Vercel Hobby will not deploy collaborators' commits from a private repo. Never commit anything personal or secret. Keys only in Vercel env vars and a local .env that is in .gitignore.
 - Commits: Freddie's commits are made under his own GitHub account, and his git user.email must match a verified email on that account, or Vercel blocks the deploy. Xavi's commits come from his own GitHub account.
+- Xavi's flow (tested 10 Dec): Vercel Hobby does not deploy Xavi's commits. Xavi pushes a branch and opens a pull request; Freddie merges it on GitHub with "Create a merge commit" (never Squash or Rebase), and that deploys.

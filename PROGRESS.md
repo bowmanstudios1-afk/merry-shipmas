@@ -1,6 +1,5 @@
 # PROGRESS.md
 
-> **REMINDER (Thu 10 Dec, ~19:00 UK): run the Xavi push test.** Needs Xavi's GitHub username. Steps are under "Xavi push test" below. Delete this line once it's done.
 
 Single source of truth for Freddie and Xavi. Read at the start of every session, update at the end.
 This file is our evidence for the 40-point progress score, so every deploy is logged.
@@ -15,7 +14,7 @@ Each task has one owner. Only the owner edits that feature's files. Nobody start
 | # | Task | Owner | Status | Branch |
 |---|------|-------|--------|--------|
 | 0 | Phase 0 setup (repo, Vercel, planning files) | Freddie | done | main |
-| 0b | Xavi push test: Xavi's own commit to `main` auto-deploys on Hobby | Xavi | **BLOCKED** 10 Dec: Xavi's commit 1958c0f on main got no Vercel deployment (public repo, Hobby). Testing fallback | main |
+| 0b | Xavi push test: Xavi's own commit to `main` auto-deploys on Hobby | Xavi | done 10 Dec: direct push BLOCKED; pull request + merge commit WORKS | main |
 | 0c | Phone check of live URL | Freddie | pending (laptop check passed 10 Dec) | - |
 | _ | _(feature list written on Sat 12 Dec, after the idea is declared)_ | | | |
 
@@ -23,7 +22,9 @@ Each task has one owner. Only the owner edits that feature's files. Nobody start
 
 - Test: Freddie invites Xavi as collaborator. Xavi accepts, clones, sets git user.name/user.email to his own GitHub noreply address, adds `docs/xavi-test.md` with one line, commits to `main`, pushes. We check whether Vercel deploys it or blocks it (Hobby plan).
 - Result 10 Dec: direct push from Xavi to `main` is **not deployed** by Vercel on Hobby, even with a public repo. No deployment, no status, no error shown.
-- Fallback, **UNTESTED (running now)**: Xavi pushes to his own branch and opens a pull request; Freddie merges it on GitHub with **"Create a merge commit"** (not Squash, not Rebase), so the newest commit on `main` is Freddie's.
+- Fallback, **TESTED 10 Dec, WORKS**: Xavi pushes to his own branch and opens a pull request; Freddie merges it on GitHub with **"Create a merge commit"** (not Squash, not Rebase), so the newest commit on `main` is Freddie's. PR #1 merged as 62f6abd, auto-deployed READY, Xavi's change live.
+- Also proven: Xavi's blocked commit went live with Freddie's next push (4895f89). Backup route only.
+- **Rule from now on:** Xavi never pushes to `main`. He pushes his feature branch and opens a pull request; Freddie merges with "Create a merge commit".
 
 ### Non-code jobs (agree in first sync)
 
@@ -43,6 +44,9 @@ Format: `### vX.Y | YYYY-MM-DD HH:MM UK | shipped by NAME` then what changed, an
 
 ### v0.1 | 2026-12-10 | shipped by Freddie
 - GitHub repo created (public) and connected to Vercel. This push (a7d4c81) auto-deployed to production: READY. Auto-deploy from `main` confirmed.
+
+### v0.2 | 2026-12-10 | shipped by Xavi (merged by Freddie)
+- First collaborator change live via pull request #1 (`docs/xavi-test.md`). Proves the two-person deploy flow on Vercel Hobby.
 
 ## Pre-build checks (10 Dec)
 
