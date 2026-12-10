@@ -91,7 +91,7 @@ export const PERSONA_PROMPTS: Record<PersonaId, PersonaPrompt> = {
   margaret: build("margaret"),
 };
 
-/** Dave's ElevenLabs agent (F4), used only by /test/elevenlabs. Engine config,
+/** Dave's ElevenLabs agent (F4), used by /call/dave. Engine config,
  *  kept apart from the prompts. Client events must include vad_score (coach). */
 export const DAVE_ELEVENLABS = {
   agentId: "agent_5701m9gt58ftfh280czwn64ehmpe",

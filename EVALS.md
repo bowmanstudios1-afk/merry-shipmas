@@ -75,6 +75,24 @@ Hostile-user review notes:
 - The route has no rate limit yet (F4b). Free plan means nothing can be charged; worst case is minutes running out. Agent daily cap set to 50 calls.
 - Cost measured: ~800 credits per call minute on the Free plan (10,000 credits a month, ~12 minutes).
 
+### Feature: One voice wire, F8 (owner: Freddie)
+
+Wire, coach triggers and their tests moved (`git mv`, imports only) from `app/test/elevenlabs/` to `lib/voice/` (Xavi owns it now); the provider wrapper is `components/phone/LivePhone.tsx`; `/call/dave` renders it. Run on `npm start`, Playwright Chromium. No live call: `/api/session/elevenlabs` was blocked in the browser (0 requests seen) and the mic was simulated as denied (getUserMedia throws NotAllowedError) on `/call/dave`.
+
+| # | As a user I... | Expected | Desktop | Phone | Date run |
+|---|----------------|----------|---------|-------|----------|
+| 1 | (dev) build, lint, coach tests | `npm run build`, `npm run lint`, `node --test lib/voice/coach.test.mjs` pass | pass (tests 9/9) | n/a | 2026-12-10 |
+| 2 | open /call/dave | incoming screen shows Dave, Plumber, Croydon; AI notice and "don't say your real name" notice show; no sideways scroll | pass (1280) | pass (375, scrollWidth 375; `docs/screenshots/v1.1-call-dave-phone.png`) | 2026-12-10 |
+| 3 | press Answer with the mic blocked | "Microphone blocked" screen with Try again; no request to /api/session/elevenlabs | pass (0 requests) | pass (0 requests) | 2026-12-10 |
+| 4 | open /call/priya, /call/margaret, /call/bob, /test/elevenlabs | Priya and Margaret ring and run on the fake wire (Priya answered, first line shown); bob shows the 404 page; /test/elevenlabs is 404 | pass | pass | 2026-12-10 |
+| 5 | (dev) `grep -r "@openai/agents\|test/elevenlabs"` in app/, components/, lib/, package.json | nothing found; lockfile has no @openai/agents | pass | n/a | 2026-12-10 |
+| 6 | one real call to Dave on /call/dave (Freddie, at home, headphones) | Dave answers, a whisper shows, Dave hangs up, the whisper log appears | PENDING (Freddie) | PENDING | |
+
+Hostile-user review notes:
+- `/call/dave` now spends real ElevenLabs minutes, so it gets `noindex` (as the test page had) and is still not linked from the landing page until F4b adds limits.
+- Locally `npm start` returns HTTP 200 with the 404 page for `/call/bob` (partial prerender); the live site returns a real 404. Unchanged by F8.
+- One comment in `lib/personas/prompts.ts` (Fred's) still said "used only by /test/elevenlabs"; updated to /call/dave so test 5 passes.
+
 ## Test-off: once both test pages are built (brief section 6)
 
 Dave only. A stack passes only if it passes every line. F7b fills the ElevenLabs column, X5b the OpenAI column.

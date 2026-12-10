@@ -1,7 +1,8 @@
-// Coach triggers for the ElevenLabs test page (brief 3.2, exactly these 3).
+// Owned by Xavi (lib/voice/, brief 10.1) since F8 moved it here from Fred's test page.
+// Coach triggers for the ElevenLabs wire (brief 3.2, exactly these 3).
 // Pure logic: every input carries its own time (ms), so tests can feed a fake signal stream.
 // No runtime imports, so `node --test` can load this file directly.
-import type { Whisper } from "../../../lib/call-hooks";
+import type { Whisper } from "../call-hooks";
 
 // ---- Tuning (Sunday): change one line here. ----
 export const COACH = {
