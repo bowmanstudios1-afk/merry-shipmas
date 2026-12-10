@@ -1,6 +1,7 @@
 "use client";
 
-// Real ElevenLabs wire for the test page, mapped straight onto the frozen hooks
+// Owned by Xavi (lib/voice/, brief 10.1) since F8 moved it here from Fred's test page.
+// Real ElevenLabs wire for /call/dave, mapped straight onto the frozen hooks
 // (lib/call-hooks.ts). Thin on purpose: SDK callbacks in, hook calls out.
 import { useConversation } from "@elevenlabs/react";
 import { useCallback, useEffect, useRef } from "react";

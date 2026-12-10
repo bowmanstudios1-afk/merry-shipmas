@@ -95,6 +95,18 @@ The Gateway refused the first real request: "To use free AI Gateway credit, add 
 3. Set a budget so it can never run away: in the same AI Gateway page open "Budgets" (or Settings), add a monthly budget of $5 (about £4) for the team, and turn on the hard stop if offered. At ~0.08p a score that is thousands of scorecards.
 4. Tell Claude "Gateway is on". Claude then POSTs the 3 fixtures to the live URL 3 times each, logs cost and time per score in EVALS.md, and you judge whether each "lost them at" moment is the one you would pick.
 
+### v1.1 | 2026-12-10 | shipped by Freddie (overnight run)
+- F8: one voice wire. The ElevenLabs wire, coach triggers and their unit tests moved (a move, imports only) from the test page to `lib/voice/`, which Xavi owns from now on. The phone wrapper is now `components/phone/LivePhone.tsx`. `/call/dave` runs on the real ElevenLabs wire; Priya and Margaret stay on the fake wire until F11. `/test/elevenlabs` is deleted (404). `@openai/agents` removed from package.json and the lockfile. `/call/dave` is noindex and not linked from the landing page until F4b adds limits.
+- Tests: 5/5 pass (EVALS.md, F8); coach unit tests 9/9; build and lint pass. No live voice call made (0 minutes); the mic-blocked path was checked with no request to the session route.
+- Screenshot: `docs/screenshots/v1.1-call-dave-phone.png` (375px).
+
+#### FREDDIE: one real call to Dave (at home, not on school Wi-Fi)
+1. On your phone, with headphones, open https://merry-shipmas-ten.vercel.app/call/dave
+2. Press Answer and allow the microphone.
+3. Pitch Dave badly (talk non-stop for 15+ s, or go quiet for 6 s) and check a coach whisper appears.
+4. Let Dave hang up on you; check the whisper log appears after the call.
+5. Tell Claude "Dave call passed" (or what went wrong), and how many seconds it took, so EVALS.md row 6 gets filled in.
+
 ## Pre-build checks (10 Dec)
 
 - Claude Code (desktop app) 2.1.335, meets the 2.1.280 minimum for Opus 5.5. Mission control runs on Opus 5.5.
