@@ -11,8 +11,6 @@ import { COACH, createCoachTriggers } from "./coachTriggers";
 
 /** How often the coach timers are checked while live. */
 const COACH_TICK_MS = 250;
-/** After end_call, let Dave's goodbye finish playing, but never wait longer than this. */
-const GOODBYE_MAX_MS = 4000;
 
 export function useElevenLabsWire(listeners: CallListeners): CallControls {
   const l = useRef(listeners);
@@ -126,27 +124,15 @@ export function useElevenLabsWire(listeners: CallListeners): CallControls {
         startSession({
           conversationToken: token,
           connectionType: "webrtc",
-          clientTools: {
-            // Dave hangs up himself (brief 1.2). Fires after his goodbye line.
-            end_call: () => {
-              endReason.current = "persona";
-              const started = Date.now();
-              const wait = () => {
-                if (!personaSpeaking.current || Date.now() - started > GOODBYE_MAX_MS) {
-                  endSessionRef.current();
-                  finish("persona");
-                } else setTimeout(wait, 200);
-              };
-              setTimeout(wait, 300);
-            },
-          },
+          // Dave hangs up himself (brief 1.2) with ElevenLabs' built-in end_call tool:
+          // the server closes the session, and onDisconnect reports reason "agent".
         });
       } catch {
         finished.current = true;
         l.current.onStatus("error");
       }
     },
-    [startSession, finish],
+    [startSession],
   );
 
   const endCall = useCallback(() => {
