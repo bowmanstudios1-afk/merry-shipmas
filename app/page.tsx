@@ -10,8 +10,8 @@ const CALLS_OPEN = false;
 const IDENTITY =
   "A website where you cold-call an AI small-business owner, it pushes back like a real one, and you get a brutally specific scorecard.";
 
-// Only Dave is on the real voice wire. Priya and Margaret stay "coming soon" until F11 wires them.
-const READY: Record<PersonaDisplay["id"], boolean> = { priya: false, dave: true, margaret: false };
+// All three are on the real voice wire (F11). Still nothing links to a call until CALLS_OPEN.
+const READY: Record<PersonaDisplay["id"], boolean> = { priya: true, dave: true, margaret: true };
 
 const ORDER = [PERSONAS.priya, PERSONAS.dave, PERSONAS.margaret];
 
