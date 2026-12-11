@@ -161,7 +161,7 @@ Hostile-user review notes:
 ### AI feature: Scorecard "lost them at" moment (F7, kill criterion 4)
 
 - Agreed pass rate: 3 outsiders agree with the moment in 4 of 5 calls.
-- Model and cost per call: `openai/gpt-6-luna` through the Vercel AI Gateway (OIDC, no key), $0.10 in / $0.50 out per 1M tokens (ai-gateway.vercel.sh/v1/models, read 10 Dec 2026; the Gateway price is double the brief's direct-OpenAI price). Fallback if every provider fails: `anthropic/claude-haiku-5.5`, same price. Estimated cost per score ~$0.001 (~0.08p: ~1.5k tokens in, up to ~1.5k out incl. reasoning); the route logs the real tokens and cost per score (numbers only, never the transcript). Measured cost: pending (see below).
+- Model in production since 11 Dec: `google/gemini-2.5-flash-lite` via env `SCORE_MODEL` (free-tier credit; see PROGRESS v1.5). Original pick: `openai/gpt-6-luna` through the Vercel AI Gateway (OIDC, no key), $0.10 in / $0.50 out per 1M tokens (ai-gateway.vercel.sh/v1/models, read 10 Dec 2026; the Gateway price is double the brief's direct-OpenAI price). Fallback if every provider fails: `anthropic/claude-haiku-5.5`, same price. Estimated cost per score ~$0.001 (~0.08p: ~1.5k tokens in, up to ~1.5k out incl. reasoning); the route logs the real tokens and cost per score (numbers only, never the transcript). Measured cost: pending (see below).
 - Usage cap / rate limit on live URL: route burst limit 20 scores per IP per 10 min (per server instance, best effort); lib/limits.ts (X3) for per-visitor limits; Freddie to set a Gateway budget (PROGRESS.md).
 
 Route: `app/api/score/` (`route.ts` POST, `scoring.ts` maths/quote checks/coach lines, `judge.ts` the one model call). Scorecard: `components/scorecard/Scorecard.tsx`. Fixtures (3 Dave calls): `components/scorecard/fixtures.ts`. Dev preview (404 in production): `/api/score/preview?f=good|bad-opener|discount-cave` (add `&live=1` for the real model). Unit tests with the model stubbed: `node --test app/api/score/scoring.test.mjs` (7/7).
@@ -197,6 +197,10 @@ Each fixture 3 times. Real model runs are BLOCKED: the Gateway returned 403 "To 
 | 2026-12-10 | bad-opener | stub | 3 | 3/3 | 3/3 | expected 0:06, got 0:06 | $0 | ≤1.5 ms |
 | 2026-12-10 | discount-cave | stub | 3 | 3/3 | 3/3 | expected 0:41, got 0:41 | $0 | ≤1.5 ms |
 | 2026-12-10 | all 3 | openai/gpt-6-luna | 0 | n/a | n/a | BLOCKED: Gateway needs a card on file | n/a | n/a |
+| 2026-12-11 | all 3 | openai/gpt-6-luna | 1 | n/a | n/a | BLOCKED: free-tier credit does not cover this model | n/a | n/a |
+| 2026-12-11 | good | google/gemini-2.5-flash-lite (live) | 4 | 4/4 | 4/4 | expected KEPT, got KEPT (0:74) | ~$0.0005 | 2.0-3.4 s |
+| 2026-12-11 | bad-opener | google/gemini-2.5-flash-lite (live) | 4 | 4/4 | 4/4 after quote snap (1-2 fallbacks per run) | expected 0:06 or 0:26, got 0:26; Freddie to judge | ~$0.0005 | 3.5-6.6 s |
+| 2026-12-11 | discount-cave | google/gemini-2.5-flash-lite (live) | 4 | 4/4 | 4/4 | expected 0:41 (the discount), got 0:50 ("I'll send you an email"); Freddie to judge | ~$0.0005 | 1.7-4.3 s |
 
 Stub runs prove the pipeline only (fields, quote checks, maths), not the model's judgement. Pass rate for the model: not measured yet. After Freddie adds the card: run each fixture 3 times with `curl -X POST https://merry-shipmas-ten.vercel.app/api/score` (fixture bodies in `components/scorecard/fixtures.ts`), log `meta.costUsd`, `meta.ms`, the moment, and whether the quotes are real; then 3 outsiders judge 5 real calls (agreed pass mark 4/5).
 

@@ -130,6 +130,11 @@ The Gateway refused the first real request: "To use free AI Gateway credit, add 
 - PR #16. Tests 5/5: landing at 375px and 1280px (no sideways scroll, 0 call links, 2 "Opening soon"); /log at 375px; scorecard at 375px (count-up 60 → 100); reduced motion (still orb, score shows its final number at once). Build and lint pass.
 - Screenshots: `docs/screenshots/v1.4-landing-{phone,desktop}.png`, `docs/screenshots/v1.4-landing-phone-full.png`, `docs/screenshots/v1.4-log-phone.png`, `docs/screenshots/v1.4-scorecard-phone.png` (before: `v1.2-landing-phone.png`).
 
+### v1.5 | 2026-12-11 | shipped by Freddie (mission control)
+- Live scoring works. The free AI Gateway credit ($5/month) does not cover `openai/gpt-6-luna`, so the Vercel env var `SCORE_MODEL` is now `google/gemini-2.5-flash-lite` in Production (no code change; redeployed). Freddie chose this over buying paid credit.
+- Probed free-tier access: allowed `gpt-5-mini`, `gpt-5-nano`, `gemini-2.5-flash`, `gemini-2.5-flash-lite`, `mistral-small`; refused `gpt-6-luna`, `claude-haiku-5.5`, `claude-haiku-4.5`, `gemini-3-flash`, `deepseek-v3.2`. `gpt-5-mini` returned no output; `gemini-2.5-flash` failed 4/9 (reasoning cut the JSON off). `gemini-2.5-flash-lite`: 9/9 local, 12/12 live.
+- Live: 2-4 s per scorecard; roughly $0.0005 each, paid from the free credit. Risk: free-tier rate limits under a burst of users. Fallback `claude-haiku-5.5` is not free-tier, so it only helps after paid credit. Results in EVALS.md (F7 run log).
+
 ## Pre-build checks (10 Dec)
 
 - Claude Code (desktop app) 2.1.335, meets the 2.1.280 minimum for Opus 5.5. Mission control runs on Opus 5.5.
