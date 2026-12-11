@@ -20,6 +20,8 @@ type Props = {
   /** Persona loudness 0..1 from the wire; null until lib/voice exposes it (faked meanwhile). */
   personaLevel?: () => number | null;
   onDissolved?: () => void;
+  /** Overrides the default size (orb.module.css .wrap). */
+  className?: string;
 };
 
 /** cubic-bezier(0.22, 1, 0.36, 1), the site's ease. */
@@ -343,7 +345,7 @@ export default function Orb(props: Props) {
   }, [mode, speaking.caller, speaking.persona]);
 
   return (
-    <div className={styles.wrap} aria-hidden="true">
+    <div className={props.className ?? styles.wrap} aria-hidden="true">
       <canvas ref={canvasRef} className={styles.canvas} />
     </div>
   );

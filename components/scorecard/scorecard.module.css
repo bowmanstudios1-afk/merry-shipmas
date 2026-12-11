@@ -1,5 +1,6 @@
+/* F9b: scorecard in the bowman-studios style (tokens from components/phone/frame.module.css .theme). */
 .card {
-  max-width: 480px;
+  max-width: 520px;
   margin: 0 auto;
   padding: 1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
   display: flex;
@@ -14,8 +15,11 @@
 
 .who {
   margin: 0;
-  font-size: 0.85rem;
-  opacity: 0.65;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
 }
 
 .score {
@@ -26,9 +30,10 @@
 .scoreNum {
   font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
-  font-size: 4.5rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-size: 5.5rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: -0.04em;
 }
 
 .scoreOf {
@@ -39,9 +44,12 @@
 }
 
 .sub {
-  margin: 0.4rem 0 0;
-  font-size: 0.85rem;
-  opacity: 0.65;
+  margin: 0.5rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
 }
 
 .checks {
@@ -50,18 +58,19 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
 }
 
 .check {
   padding: 0.75rem 0.85rem;
-  border-radius: 12px;
-  background: var(--surface);
-  border: 1px solid rgba(229, 72, 77, 0.35);
+  background: var(--bg);
+  border-left: 2px solid var(--stop-soft);
 }
 
 .check[data-pass="true"] {
-  border-color: rgba(47, 180, 90, 0.35);
+  border-left-color: var(--go-soft);
 }
 
 .checkHead {
@@ -86,6 +95,7 @@
 }
 
 .verdict {
+  font-family: var(--font-mono);
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -115,7 +125,8 @@
 
 .tag {
   display: block;
-  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   opacity: 0.6;
@@ -126,23 +137,23 @@
 
 .moment {
   padding: 1rem;
-  border-radius: 14px;
-  background: #2a1416;
-  border: 1px solid #5c2226;
+  background: rgba(229, 72, 77, 0.08);
+  border: 1px solid rgba(255, 138, 141, 0.45);
 }
 
 .moment[data-kept="true"] {
-  background: #102318;
-  border-color: #1f5236;
+  background: rgba(47, 180, 90, 0.08);
+  border-color: rgba(143, 220, 170, 0.45);
 }
 
 .momentTitle {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.6rem;
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  font-size: 1.75rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   color: var(--stop-soft);
 }
 
@@ -163,20 +174,21 @@
   margin: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.6rem;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
 }
 
 .stat,
 .coachGrid > div {
-  padding: 0.7rem 0.8rem;
-  border-radius: 12px;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  padding: 0.8rem 0.9rem;
+  background: var(--bg);
 }
 
 .stats dt,
 .coachGrid dt {
-  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   opacity: 0.6;
@@ -185,8 +197,9 @@
 .stats dd,
 .coachGrid dd {
   margin: 0.25rem 0 0;
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .statNote {
@@ -201,15 +214,15 @@
   display: block;
   height: 6px;
   margin-top: 0.4rem;
-  border-radius: 3px;
-  background: var(--line-strong);
+  border: 1px solid var(--line-strong);
+  background: rgba(242, 242, 240, 0.12);
   overflow: hidden;
 }
 
 .ratioBar > span {
   display: block;
   height: 100%;
-  background: var(--hot);
+  background: var(--text);
 }
 
 .coach {
@@ -220,7 +233,8 @@
 
 .coachTitle {
   margin: 0;
-  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   opacity: 0.6;
@@ -230,7 +244,9 @@
   margin: 0;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 0.5rem;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
 }
 
 .coachNone {
@@ -248,19 +264,25 @@
 .primary,
 .secondary {
   font: inherit;
-  font-weight: 600;
-  min-height: 48px;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  min-height: 52px;
   padding: 0.7rem 1rem;
-  border-radius: 999px;
   cursor: pointer;
   color: inherit;
+  touch-action: manipulation;
 }
 
 .primary {
-  border: none;
-  background: var(--go);
-  color: #fff;
+  border: 1px solid var(--text);
+  background: var(--text);
+  color: var(--ink);
 }
+
+.secondary:hover { border-color: var(--text); }
 
 .secondary {
   border: 1px solid var(--line-strong);
@@ -269,7 +291,10 @@
 
 .footer {
   text-align: center;
-  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   opacity: 0.6;
 }
 

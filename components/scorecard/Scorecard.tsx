@@ -3,6 +3,9 @@
 import { PERSONAS } from "@/lib/personas";
 import { formatTime, type Scorecard as ScorecardData } from "@/app/api/score/scoring";
 import styles from "./scorecard.module.css";
+import frame from "@/components/phone/frame.module.css";
+import { fontVars } from "@/components/phone/theme";
+import CountUp from "./CountUp";
 
 type Props = {
   data: ScorecardData;
@@ -20,13 +23,15 @@ export function Scorecard({ data, onCallAgain, onHarder, onCopyLink }: Props) {
   const ended = data.endedBy === "persona" ? `${p.name} ${ENDED.persona}` : ENDED[data.endedBy];
 
   return (
-    <article className={styles.card} aria-label="Your call scorecard">
+    <article className={`${fontVars} ${frame.theme} ${styles.card}`} aria-label="Your call scorecard">
       <header className={styles.head}>
         <p className={styles.who}>
           {p.name} · {p.business}
         </p>
         <p className={styles.score}>
-          <span className={styles.scoreNum}>{data.score}</span>
+          <span className={styles.scoreNum}>
+            <CountUp value={data.score} />
+          </span>
           <span className={styles.scoreOf}>/100</span>
         </p>
         <p className={styles.sub}>
@@ -126,7 +131,7 @@ export function Scorecard({ data, onCallAgain, onHarder, onCopyLink }: Props) {
               <div>
                 <dt>Coach-follow rate</dt>
                 <dd>
-                  {data.coach.followRate}%
+                  {data.coach.followRate === null ? "–" : <><CountUp value={data.coach.followRate} />%</>}
                   <span className={styles.statNote}>
                     {data.coach.followed} of {data.coach.shown} acted on
                   </span>

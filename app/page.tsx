@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { PERSONAS, type PersonaDisplay } from "@/lib/personas";
 import { readDeployLog } from "./log/entries";
+import Frame from "@/components/phone/Frame";
+import HeroOrb from "@/components/phone/HeroOrb";
 import styles from "./home.module.css";
 
 // Calls are not public yet: F4b adds rate limits first, to protect the ElevenLabs minutes.
@@ -30,60 +32,68 @@ const STEPS = [
 export default function Home() {
   const updates = readDeployLog().length;
   return (
-    <main className={styles.page}>
-      <nav className={styles.nav}>
-        <span className={styles.mark}>Cold-Call Sparring Partner</span>
+    <Frame
+      index="Cold-call practice"
+      right={
         <Link href="/log" className={styles.navLink}>
           Build log
         </Link>
-      </nav>
-
-      <div className={styles.top}>
+      }
+    >
+      <main className={styles.page}>
         <section className={styles.hero} aria-labelledby="headline">
-          <h1 id="headline" className={styles.headline}>
-            <span>Cold-call an AI.</span> <span className={styles.hot}>Get roasted.</span> <span>Get better.</span>
-          </h1>
-          <p className={styles.identity}>{IDENTITY}</p>
+          <div className={styles.heroText}>
+            <p className={styles.kicker}>01 / 04 · Cold-call practice</p>
+            <h1 id="headline" className={styles.headline}>
+              <span>Cold-call an AI.</span> <span className={styles.dim}>Get roasted.</span> <span>Get better.</span>
+            </h1>
+            <p className={styles.identity}>{IDENTITY}</p>
 
-          <CallDave />
+            <CallDave />
 
-          <div className={styles.notices}>
-            <p>You are talking to an AI. This is practice.</p>
-            <p>Don&apos;t say your real name or company details. Scorecards can be shared by link.</p>
+            <div className={styles.notices}>
+              <p>You are talking to an AI. This is practice.</p>
+              <p>Don&apos;t say your real name or company details. Scorecards can be shared by link.</p>
+            </div>
+          </div>
+          <div className={styles.heroArt}>
+            <HeroOrb />
           </div>
         </section>
 
-        <section className={styles.callers} aria-labelledby="callers">
-          <h2 id="callers" className={styles.callersTitle}>
+        <section className={styles.section} aria-labelledby="callers">
+          <p className={styles.kicker}>02 / 04</p>
+          <h2 id="callers" className={styles.sectionTitle}>
             Who you can call
           </h2>
-          <ul className={styles.list}>
-            {ORDER.map((p) => (
-              <PersonaRow key={p.id} persona={p} />
+          <ul className={styles.grid}>
+            {ORDER.map((p, i) => (
+              <PersonaCard key={p.id} persona={p} n={i + 1} />
             ))}
           </ul>
           <p className={styles.forWho}>
             For students, young founders doing outreach and junior salespeople who can&apos;t pay for sales coaching.
           </p>
         </section>
-      </div>
 
-      <section className={styles.how} aria-labelledby="how">
-        <h2 id="how" className={styles.sectionTitle}>
-          How it works
-        </h2>
-        <ol className={styles.steps}>
-          {STEPS.map((s) => (
-            <li key={s.title} className={styles.step}>
-              <h3 className={styles.stepTitle}>{s.title}</h3>
-              <p>{s.text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+        <section className={styles.section} aria-labelledby="how">
+          <p className={styles.kicker}>03 / 04</p>
+          <h2 id="how" className={styles.sectionTitle}>
+            How it works
+          </h2>
+          <ol className={styles.grid}>
+            {STEPS.map((s, i) => (
+              <li key={s.title} className={styles.cell}>
+                <span className={styles.cellIndex}>{String(i + 1).padStart(2, "0")}</span>
+                <h3 className={styles.cellTitle}>{s.title}</h3>
+                <p className={styles.cellText}>{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-      <section className={styles.public} aria-labelledby="public">
-        <div>
+        <section className={styles.section} aria-labelledby="public">
+          <p className={styles.kicker}>04 / 04</p>
           <h2 id="public" className={styles.sectionTitle}>
             Built in public
           </h2>
@@ -91,16 +101,16 @@ export default function Home() {
             {updates} updates shipped to this site so far, every one logged.{" "}
             <Link href="/log">Read the build log</Link>
           </p>
-        </div>
-        <p className={styles.roadmap} aria-label="Roadmap">
-          <span className={styles.now}>Practice now</span>
-          <span aria-hidden="true">→</span>
-          <span>live assist on real calls</span>
-          <span aria-hidden="true">→</span>
-          <span>team analytics</span>
-        </p>
-      </section>
-    </main>
+          <p className={styles.roadmap} aria-label="Roadmap">
+            <span className={styles.now}>Practice now</span>
+            <span aria-hidden="true">→</span>
+            <span>live assist on real calls</span>
+            <span aria-hidden="true">→</span>
+            <span>team analytics</span>
+          </p>
+        </section>
+      </main>
+    </Frame>
   );
 }
 
@@ -127,34 +137,30 @@ function CallDave() {
   );
 }
 
-function PersonaRow({ persona: p }: { persona: PersonaDisplay }) {
+function PersonaCard({ persona: p, n }: { persona: PersonaDisplay; n: number }) {
   const open = CALLS_OPEN && READY[p.id];
   const body = (
     <>
-      <span className={styles.avatar} data-level={p.difficulty} aria-hidden="true">
-        {p.name[0]}
-      </span>
-      <span className={styles.who}>
-        <span className={styles.nameLine}>
-          <span className={styles.name}>{p.name}</span>
-          <span className={styles.level} data-level={p.difficulty}>
-            {p.difficulty}
-          </span>
+      <span className={styles.cardTop}>
+        <span className={styles.cellIndex}>{String(n).padStart(2, "0")}</span>
+        <span className={styles.level} data-level={p.difficulty}>
+          {p.difficulty}
         </span>
-        <span className={styles.business}>{p.business}</span>
-        <span className={styles.desc}>{p.description}</span>
       </span>
-      <span className={styles.state}>{open ? "Call" : READY[p.id] ? "Opening soon" : "Coming soon"}</span>
+      <span className={styles.name}>{p.name}</span>
+      <span className={styles.business}>{p.business}</span>
+      <span className={styles.desc}>{p.description}</span>
+      <span className={styles.state}>{open ? "Call →" : READY[p.id] ? "Opening soon" : "Coming soon"}</span>
     </>
   );
   return (
-    <li>
+    <li className={styles.cellWrap}>
       {open ? (
-        <Link href={`/call/${p.id}`} className={styles.row} data-open="true">
+        <Link href={`/call/${p.id}`} className={styles.card} data-open="true">
           {body}
         </Link>
       ) : (
-        <div className={styles.row} aria-disabled="true">
+        <div className={styles.card} aria-disabled="true">
           {body}
         </div>
       )}

@@ -123,6 +123,13 @@ The Gateway refused the first real request: "To use free AI Gateway credit, add 
 - PR #15. Tests 5/5 on the fake wire: incoming/answer/live/hang-up at 375px and 1280px; mic blocked; reduced motion (still orb, hang-up goes straight to scoring); 375x667 small phone (Answer and Hang up above the fold); 61fps headless. Build and lint pass. No live voice call (0 minutes).
 - Screenshots: `docs/screenshots/v1.3-{incoming,live,dust}-{phone,desktop}.png` (before: `v1.2-live-phone.png`).
 
+### v1.4 | 2026-12-11 | shipped by Freddie
+- F9b deploy 2: the rest of the site matches the call screen. Landing, /log and the scorecard now share the black hairline frame, Archivo + IBM Plex Mono, mono index labels ("02 / 04") and square buttons.
+- Landing still leads with the one-sentence identity, the AI notice and the "don't use real names" note. The hero dot-field assembles into the call orb and previews a call (you pitch: it tightens; Dave pushes back: it swells). Callers are now cards in a hairline grid. "Call Dave" still says "Opening soon" and nothing links to a call while `CALLS_OPEN` is false.
+- Scorecard: the score and coach-follow rate count up once on load; everything else stays still. Pass/fail keep their green/red.
+- PR #16. Tests 5/5: landing at 375px and 1280px (no sideways scroll, 0 call links, 2 "Opening soon"); /log at 375px; scorecard at 375px (count-up 60 → 100); reduced motion (still orb, score shows its final number at once). Build and lint pass.
+- Screenshots: `docs/screenshots/v1.4-landing-{phone,desktop}.png`, `docs/screenshots/v1.4-landing-phone-full.png`, `docs/screenshots/v1.4-log-phone.png`, `docs/screenshots/v1.4-scorecard-phone.png` (before: `v1.2-landing-phone.png`).
+
 ## Pre-build checks (10 Dec)
 
 - Claude Code (desktop app) 2.1.335, meets the 2.1.280 minimum for Opus 5.5. Mission control runs on Opus 5.5.
