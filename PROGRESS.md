@@ -130,7 +130,7 @@ The Gateway refused the first real request: "To use free AI Gateway credit, add 
 - PR #16. Tests 5/5: landing at 375px and 1280px (no sideways scroll, 0 call links, 2 "Opening soon"); /log at 375px; scorecard at 375px (count-up 60 → 100); reduced motion (still orb, score shows its final number at once). Build and lint pass.
 - Screenshots: `docs/screenshots/v1.4-landing-{phone,desktop}.png`, `docs/screenshots/v1.4-landing-phone-full.png`, `docs/screenshots/v1.4-log-phone.png`, `docs/screenshots/v1.4-scorecard-phone.png` (before: `v1.2-landing-phone.png`).
 
-### v1.6 | 2026-12-11 | shipped by Freddie (F7-fix, PR pending)
+### v1.6 | 2026-12-11 | shipped by Freddie (F7-fix, PR #17)
 - Scorecard judgement fixed on `gemini-2.5-flash-lite` (no model change). `app/api/score/judge.ts`: each of the 5 checks defined precisely (e.g. "Got a sec?" in the first 15 s counts as a hook); "lost them at" is now the caller line that CAUSED the owner to disengage; the model writes that turning point first in its output (stripped before scoring); temperature 0; cost uses flash-lite's real Gateway price ($0.10 / $0.40 per 1M).
 - Local eval, 9 runs: moment 9/9 (discount-cave now 0:41, was 0:50), check flags 9/9, discount-cave score 20. Unit tests 7/7. Details in EVALS.md (F7 run log).
 
