@@ -198,7 +198,7 @@ Each fixture 3 times. Real model runs are BLOCKED: the Gateway returned 403 "To 
 | 2026-12-10 | discount-cave | stub | 3 | 3/3 | 3/3 | expected 0:41, got 0:41 | $0 | ≤1.5 ms |
 | 2026-12-10 | all 3 | openai/gpt-6-luna | 0 | n/a | n/a | BLOCKED: Gateway needs a card on file | n/a | n/a |
 | 2026-12-11 | all 3 | openai/gpt-6-luna | 1 | n/a | n/a | BLOCKED: free-tier credit does not cover this model | n/a | n/a |
-| 2026-12-11 | good | google/gemini-2.5-flash-lite (live) | 4 | 4/4 | 4/4 | expected KEPT, got KEPT (0:74) | ~$0.0005 | 2.0-3.4 s |
+| 2026-12-11 | good | google/gemini-2.5-flash-lite (live) | 4 | 4/4 | 4/4 | expected KEPT, got KEPT (1:14) | ~$0.0005 | 2.0-3.4 s |
 | 2026-12-11 | bad-opener | google/gemini-2.5-flash-lite (live) | 4 | 4/4 | 4/4 after quote snap (1-2 fallbacks per run) | expected 0:06 or 0:26, got 0:26; Freddie to judge | ~$0.0005 | 3.5-6.6 s |
 | 2026-12-11 | discount-cave | google/gemini-2.5-flash-lite (live) | 4 | 4/4 | 4/4 | expected 0:41 (the discount), got 0:50 ("I'll send you an email"); Freddie to judge | ~$0.0005 | 1.7-4.3 s |
 
