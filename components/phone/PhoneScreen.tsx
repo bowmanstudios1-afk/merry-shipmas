@@ -8,6 +8,9 @@ import type { CallListeners, UseWire } from "./wire";
 import CoachPanel, { WhisperLog } from "@/components/coach/CoachPanel";
 import { useCoach } from "@/components/coach/useCoach";
 import styles from "./phone.module.css";
+import Frame from "./Frame";
+import Orb, { type OrbMode } from "./Orb";
+import { useMicLevel } from "./useMicLevel";
 
 /** Hard cap on call length (brief 2.1 step 6, guardrail 9.1). */
 export const MAX_CALL_SECONDS = 300;
@@ -202,128 +205,151 @@ export default function PhoneScreen({ persona, useWire }: Props) {
     };
   }, [inCall]);
 
+  // F9b: orb state. The sphere forms when the call goes live and blows away on hang-up.
+  const [dissolved, setDissolved] = useState(false);
+  const micLevel = useMicLevel(phase === "live");
+  // The orb pauses off-screen or in a hidden tab; never let that hold back the scoring panel.
+  useEffect(() => {
+    if (phase !== "ended") return;
+    const id = setTimeout(() => setDissolved(true), 2500);
+    return () => clearTimeout(id);
+  }, [phase]);
+  const orbMode: OrbMode =
+    phase === "live" ? "sphere" : phase === "connecting" ? "gather" : phase === "ended" ? "dust" : "scatter";
+  const showOrb =
+    phase === "incoming" || phase === "checking-mic" || inCall || (phase === "ended" && !dissolved);
+  const index =
+    phase === "incoming" || phase === "checking-mic"
+      ? "01 / 03  Incoming"
+      : phase === "mic-denied"
+        ? "01 / 03  Mic blocked"
+        : inCall
+          ? "02 / 03  On call"
+          : phase === "ended"
+            ? "03 / 03  Scoring"
+            : "-- / 03  Dropped";
+  const who = speaking.persona ? `${persona.name} is talking` : speaking.caller ? "You're talking" : "Listening";
+
   return (
-    <main className={styles.screen}>
-      <section className={styles.call} aria-live="polite" data-phase={phase}>
-        {(phase === "incoming" || phase === "checking-mic") && (
-          <>
-            <Avatar persona={persona} ringing={phase === "incoming"} />
-            <h1 className={styles.name}>{persona.name}</h1>
-            <p className={styles.business}>{persona.business}</p>
-            <p className={styles.status}>
-              {phase === "checking-mic" ? "Checking your microphone..." : "is calling..."}
-            </p>
-            <p className={styles.difficulty} data-level={persona.difficulty}>
-              {persona.difficulty}: {persona.description}
-            </p>
-            <div className={styles.actions}>
-              <div className={styles.action}>
-                <Link href="/" className={`${styles.round} ${styles.decline}`} aria-label="Decline">
+    <Frame index={index} right={<span>{index.replace(/^\S+ \/ \S+\s+/, "")}</span>}>
+      <main className={styles.screen}>
+        <section className={styles.call} aria-live="polite" data-phase={phase}>
+          {showOrb && (
+            <div className={styles.stage}>
+              <Orb
+                mode={orbMode}
+                speaking={speaking}
+                callerLevel={micLevel}
+                onDissolved={() => setDissolved(true)}
+              />
+            </div>
+          )}
+
+          {(phase === "incoming" || phase === "checking-mic") && (
+            <>
+              <p className={styles.kicker}>
+                {phase === "checking-mic" ? "Checking your microphone" : "Incoming call"}
+              </p>
+              <h1 className={styles.name}>{persona.name}</h1>
+              <p className={styles.business}>{persona.business}</p>
+              <p className={styles.difficulty} data-level={persona.difficulty}>
+                <span className={styles.level}>{persona.difficulty}</span> {persona.description}
+              </p>
+              <div className={styles.actions}>
+                <Link href="/" className={`${styles.btn} ${styles.ghost}`} aria-label="Decline">
                   <PhoneGlyph down />
+                  Decline
                 </Link>
-                <span aria-hidden="true">Decline</span>
-              </div>
-              <div className={styles.action}>
                 <button
                   type="button"
-                  className={`${styles.round} ${styles.answer}`}
+                  className={`${styles.btn} ${styles.solid}`}
                   onClick={answer}
                   disabled={phase === "checking-mic"}
                   aria-label="Answer"
                 >
                   <PhoneGlyph />
+                  Answer
                 </button>
-                <span aria-hidden="true">Answer</span>
               </div>
-            </div>
-          </>
-        )}
+            </>
+          )}
 
-        {phase === "mic-denied" && <MicDenied persona={persona} onRetry={answer} />}
+          {phase === "mic-denied" && <MicDenied persona={persona} onRetry={answer} />}
 
-        {(phase === "connecting" || phase === "live") && (
-          <>
-            <Avatar persona={persona} speaking={speaking.persona} />
-            <h1 className={styles.name}>{persona.name}</h1>
-            <p className={styles.timer} aria-label="Call time">
-              {phase === "connecting" ? <span className={styles.connecting}>Connecting</span> : formatTime(seconds)}
-            </p>
-            <TalkBar talk={talk} persona={persona.name} speaking={speaking} />
-            <p className={styles.line}>
-              {lastLine ? (
-                <>
-                  <span className={styles.lineWho}>{lastLine.who === "persona" ? persona.name : "You"}</span>{" "}
-                  {lastLine.text}
-                </>
-              ) : (
-                " "
-              )}
-            </p>
-            <div className={styles.actions}>
-              <div className={styles.action}>
+          {inCall && (
+            <>
+              <p className={styles.kicker} aria-hidden="true">
+                {phase === "connecting" ? "Connecting" : who}
+              </p>
+              <h1 className={styles.name}>{persona.name}</h1>
+              <p className={styles.timer} aria-label="Call time">
+                {phase === "connecting" ? <span className={styles.connecting}>--:--</span> : formatTime(seconds)}
+              </p>
+              <TalkBar talk={talk} persona={persona.name} speaking={speaking} />
+              <p className={styles.line}>
+                {lastLine ? (
+                  <>
+                    <span className={styles.lineWho}>{lastLine.who === "persona" ? persona.name : "You"}</span>{" "}
+                    {lastLine.text}
+                  </>
+                ) : (
+                  " "
+                )}
+              </p>
+              <div className={styles.actions}>
                 <button
                   type="button"
-                  className={`${styles.round} ${styles.decline}`}
+                  className={`${styles.btn} ${styles.solid} ${styles.end}`}
                   onClick={hangUp}
                   aria-label="Hang up"
                 >
                   <PhoneGlyph down />
+                  Hang up
                 </button>
-                <span aria-hidden="true">Hang up</span>
               </div>
+            </>
+          )}
+
+          {phase === "ended" && !dissolved && (
+            <>
+              <p className={styles.kicker}>Call ended</p>
+              <h1 className={styles.name}>{persona.name}</h1>
+              <p className={styles.timer}>{formatTime(seconds)}</p>
+            </>
+          )}
+
+          {phase === "ended" && dissolved && (
+            <div className={styles.panel}>
+              <p className={styles.kicker}>Call with {persona.name}, {formatTime(seconds)}</p>
+              <h1 className={styles.panelTitle}>Scoring your call...</h1>
+              <TalkBar talk={talk} persona={persona.name} />
+              <WhisperLog log={coach.log} enabled={coach.enabled} />
             </div>
-          </>
-        )}
+          )}
 
-        {phase === "ended" && (
-          <div className={styles.panel}>
-            <h1 className={styles.panelTitle}>Scoring your call...</h1>
-            <p className={styles.muted}>
-              Call with {persona.name}, {formatTime(seconds)}
-            </p>
-            <TalkBar talk={talk} persona={persona.name} />
-            <WhisperLog log={coach.log} enabled={coach.enabled} />
-          </div>
-        )}
+          {phase === "error" && (
+            <div className={styles.panel}>
+              <p className={styles.kicker}>Error</p>
+              <h1 className={styles.panelTitle}>The call dropped</h1>
+              <p className={styles.muted}>Something went wrong on our side. Nothing was saved.</p>
+              <Link href="/" className={`${styles.btn} ${styles.ghost}`}>
+                Back to the menu
+              </Link>
+            </div>
+          )}
+        </section>
 
-        {phase === "error" && (
-          <div className={styles.panel}>
-            <h1 className={styles.panelTitle}>The call dropped</h1>
-            <p className={styles.muted}>Something went wrong on our side. Nothing was saved.</p>
-            <Link href="/" className={styles.back}>
-              Back to the menu
-            </Link>
-          </div>
-        )}
-      </section>
+        {/* Fixed Coach slot (brief 3.3); its size is reserved so the layout never moves. */}
+        <section className={styles.coach} aria-label="Coach">
+          <CoachPanel coach={coach} />
+        </section>
 
-      {/* Fixed Coach slot (brief 3.3); its size is reserved so the layout never moves. */}
-      <section className={styles.coach} aria-label="Coach">
-        <CoachPanel coach={coach} />
-      </section>
-
-      <footer className={styles.notice}>
-        <p>You are talking to an AI. This is practice.</p>
-        <p>Don&apos;t say your real name or company details. Scorecards can be shared by link.</p>
-      </footer>
-    </main>
-  );
-}
-
-function Avatar({
-  persona,
-  ringing,
-  speaking,
-}: {
-  persona: PersonaDisplay;
-  ringing?: boolean;
-  speaking?: boolean;
-}) {
-  const cls = [styles.avatar, ringing && styles.ringing, speaking && styles.speaking].filter(Boolean).join(" ");
-  return (
-    <div className={cls} aria-hidden="true">
-      {persona.name[0]}
-    </div>
+        <footer className={styles.notice}>
+          <p>You are talking to an AI. This is practice.</p>
+          <p>Don&apos;t say your real name or company details. Scorecards can be shared by link.</p>
+        </footer>
+      </main>
+    </Frame>
   );
 }
 
@@ -358,7 +384,7 @@ function TalkBar({
         aria-valuemax={100}
         aria-valuenow={you}
       >
-        <span className={styles.talkYou} style={{ width: `${you}%` }} />
+        <span className={styles.talkYou} style={{ width: empty ? 0 : `${you}%` }} />
       </div>
     </div>
   );
@@ -381,7 +407,7 @@ function MicDenied({ persona, onRetry }: { persona: PersonaDisplay; onRetry: () 
         {persona.name} can&apos;t hear you yet. Allow the microphone for this site, then try again. Nothing is
         recorded until you answer.
       </p>
-      <button type="button" className={styles.wide} onClick={onRetry}>
+      <button type="button" className={`${styles.btn} ${styles.solid} ${styles.wide}`} onClick={onRetry}>
         Try again
       </button>
       <div className={styles.fixes}>
@@ -402,7 +428,7 @@ function MicDenied({ persona, onRetry }: { persona: PersonaDisplay; onRetry: () 
           </details>
         ))}
       </div>
-      <Link href="/" className={styles.back}>
+      <Link href="/" className={`${styles.btn} ${styles.ghost}`}>
         Back to the menu
       </Link>
     </div>
@@ -412,8 +438,8 @@ function MicDenied({ persona, onRetry }: { persona: PersonaDisplay; onRetry: () 
 function PhoneGlyph({ down }: { down?: boolean }) {
   return (
     <svg
-      width="30"
-      height="30"
+      width="18"
+      height="18"
       viewBox="0 0 24 24"
       fill="currentColor"
       aria-hidden="true"

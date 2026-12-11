@@ -1,0 +1,128 @@
+/* F9b: dark theme tokens (bowman-studios look) + the hairline frame. Every page wrapper uses .theme. */
+.theme {
+  --bg: #000;
+  --surface: #000;
+  --surface-2: #0d0d0d;
+  --line: rgba(242, 242, 240, 0.16);
+  --line-strong: rgba(242, 242, 240, 0.32);
+  --text: rgb(242, 242, 240);
+  --text-2: rgba(242, 242, 240, 0.74);
+  --text-3: rgba(242, 242, 240, 0.58);
+  --ink: #000;
+  --radius-s: 0;
+  --radius-m: 0;
+  --radius-l: 0;
+  --font-display: var(--font-archivo), system-ui, sans-serif;
+  --font-body: var(--font-archivo), system-ui, sans-serif;
+  --font-mono: var(--font-plex), ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --inset: 16px;
+
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+}
+
+.theme ::selection {
+  background: var(--text);
+  color: var(--ink);
+}
+
+.theme :focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+.frame {
+  position: relative;
+  min-height: 100dvh;
+  padding: var(--inset);
+  display: flex;
+  flex-direction: column;
+}
+
+/* The 1px frame with "+" ticks at each corner, fixed to the viewport like the reference site. */
+.border {
+  position: fixed;
+  inset: var(--inset);
+  border: 1px solid var(--line);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tl, .tr, .bl, .br {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+}
+
+.tl::before, .tr::before, .bl::before, .br::before,
+.tl::after, .tr::after, .bl::after, .br::after {
+  content: "";
+  position: absolute;
+  background: var(--text-2);
+}
+
+.tl::before, .tr::before, .bl::before, .br::before { left: 5px; top: 0; width: 1px; height: 11px; }
+.tl::after, .tr::after, .bl::after, .br::after { top: 5px; left: 0; height: 1px; width: 11px; }
+
+.tl { top: -6px; left: -6px; }
+.tr { top: -6px; right: -6px; }
+.bl { bottom: -6px; left: -6px; }
+.br { bottom: -6px; right: -6px; }
+
+.bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mark {
+  display: flex;
+  align-items: center;
+  padding: 0 1.25rem;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.mark span {
+  margin: 0 0.35em;
+  color: var(--text-3);
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  padding: 0 1.25rem;
+  color: var(--text-2);
+  border-left: 1px solid var(--line);
+}
+
+.rail {
+  position: fixed;
+  left: calc(var(--inset) + 10px);
+  bottom: calc(var(--inset) + 14px);
+  margin: 0;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  z-index: 2;
+}
+
+@media (max-width: 600px) {
+  .theme { --inset: 8px; }
+  .mark, .right { padding: 0 0.875rem; }
+  .bar { font-size: 0.6875rem; }
+  .rail { display: none; }
+}

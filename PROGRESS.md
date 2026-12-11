@@ -115,6 +115,14 @@ The Gateway refused the first real request: "To use free AI Gateway credit, add 
 - PR #13. Tests 5/5 (EVALS.md, F9 + F12); build and lint pass. No live voice call (0 minutes).
 - Screenshots: `docs/screenshots/v1.2-landing-phone.png`, `docs/screenshots/v1.2-landing-desktop.png`, `docs/screenshots/v1.2-log-phone.png`, `docs/screenshots/v1.2-live-phone.png`, `docs/screenshots/v1.2-mic-denied-phone.png` (before: `v1.2-before-landing-phone.png`).
 
+### v1.3 | 2026-12-11 | shipped by Freddie
+- F9b deploy 1: the call screen gets the dark BOWMAN look (black, off-white text, hairline frame with corner ticks, mono labels, square buttons). Archivo + IBM Plex Mono via `next/font`, loaded inside `components/phone/` so `app/layout.tsx` is untouched. No new dependency.
+- The centrepiece is a particle orb (canvas, no library). Ringing: a dot-field with ring-tone waves. Connecting: dots drift in. Live: they assemble into a sphere. Persona talking: it swells, rings run outward, the surface wobbles. You talking: it tightens and spins, with spikes pulled inward. Hang up: it blows away into dust, then the scoring panel shows.
+- Your loudness comes from the mic (AnalyserNode; skipped on Safari/iPhone so the call's own mic is never muted). Persona loudness is faked until lib/voice exposes it (asked Xavi). Dots capped by screen size; pauses off-screen and in hidden tabs; reduced motion shows still frames.
+- Kept: transcript line, coach slot, talk-time bar, hang up, mic-blocked screen, fake wire for Priya/Margaret.
+- Tests 5/5 on the fake wire: incoming/answer/live/hang-up at 375px and 1280px; mic blocked; reduced motion (still orb, hang-up goes straight to scoring); 375x667 small phone (Answer and Hang up above the fold); 61fps headless. Build and lint pass. No live voice call (0 minutes).
+- Screenshots: `docs/screenshots/v1.3-{incoming,live,dust}-{phone,desktop}.png` (before: `v1.2-live-phone.png`).
+
 ## Pre-build checks (10 Dec)
 
 - Claude Code (desktop app) 2.1.335, meets the 2.1.280 minimum for Opus 5.5. Mission control runs on Opus 5.5.

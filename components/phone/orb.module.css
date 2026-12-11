@@ -1,0 +1,11 @@
+.wrap {
+  width: min(100%, 460px);
+  height: min(300px, 32dvh);
+  flex-shrink: 0;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
