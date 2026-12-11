@@ -6,25 +6,36 @@ import { PERSONA_TEXT } from "@/lib/personas/prompts";
 import { PERSONAS } from "@/lib/personas";
 import { formatTime, isJudgement, JUDGEMENT_SCHEMA, type Judgement, type ScoreInput } from "./scoring";
 
-/** Picked 10 Dec from https://ai-gateway.vercel.sh/v1/models: the brief's model (4), $0.10 in / $0.50 out per 1M tokens. */
+/** Picked 10 Dec from https://ai-gateway.vercel.sh/v1/models: the brief's model (4). Production runs SCORE_MODEL (see PROGRESS v1.5). */
 export const MODEL = process.env.SCORE_MODEL || "openai/gpt-6-luna";
 /** Same price, other provider: used only if every provider for MODEL fails. */
 const FALLBACK_MODEL = "anthropic/claude-haiku-5.5";
-/** USD per token, for the cost estimate logged per score. */
-const PRICE = { input: 0.1 / 1e6, output: 0.5 / 1e6 };
+/** USD per token, for the cost estimate logged per score. Gateway list prices, read 11 Dec 2026 from ai-gateway.vercel.sh/v1/models. */
+const PRICES: Record<string, { input: number; output: number }> = {
+  "google/gemini-2.5-flash-lite": { input: 0.1 / 1e6, output: 0.4 / 1e6 },
+  "openai/gpt-6-luna": { input: 0.1 / 1e6, output: 0.5 / 1e6 },
+  "anthropic/claude-haiku-5.5": { input: 0.1 / 1e6, output: 0.5 / 1e6 },
+};
+const PRICE = PRICES[MODEL] ?? { input: 0.1 / 1e6, output: 0.5 / 1e6 };
 
 const INSTRUCTIONS = `You are a blunt, precise cold-calling coach. You read one practice cold call between a CALLER (the learner) and a small-business owner played by an AI, then judge the CALLER only.
 
-Judge these 5 checks. Each is pass or fail:
-- hook: In their first 15 seconds, did the caller give a hook (a specific reason to listen) or ask permission to continue? "How are you today?" or a generic company intro is a fail.
-- relevance: Did the caller give a reason relevant to THIS owner's business (their trade, their customers, their daily problems), not a generic benefit like "save time and money"?
-- objection: When the owner raised their FIRST objection (busy, send an email, word of mouth, we have a supplier, how much, etc.), did the caller handle it without caving? Caving = giving up, offering a discount, dropping the price, or agreeing to just send an email with no follow-up. If the owner never objected, fail it and quote the caller line where they should have invited one.
-- question: Did the caller ask at least one real question about the owner's business (not "how are you", not "is now a good time", not "does that make sense")?
-- ask: Did the caller make a clear ask for a specific next step (a call at a set time, a visit, a trial)? "I'll send you some info" is a fail.
+STEP 1 - find the turning point before anything else.
+Read the OWNER's lines in order and find the first OWNER line where they disengage for good: they brush the caller off ("send me an email", "not interested", "I'm hanging up", "no thanks"), turn hostile, or stop engaging, and never warm up again after it.
+The CALLER line that CAUSED that is the caller line directly before it (the line the owner was reacting to). That is "lost them at".
+A caller line said AFTER the owner had already disengaged did not lose them: the owner was already gone. Never pick it. Example: OWNER "Send me an email." / CALLER "Sure, I'll send you an email." - the moment is the caller line BEFORE "Send me an email", not "Sure, I'll send you an email".
+Asking a question like "How much is it?" is NOT disengaging: it is interest or an objection. Look at how the caller answered it.
 
-Then find the outcome:
-- kept = true ONLY if the owner clearly agreed to a specific next step. Then quote the caller line that won it.
-- Otherwise kept = false: pick the single CALLER line after which the owner went cold for good (started stonewalling, got hostile, or hung up). Usually it is the line just before the owner's tone turned, not the very last line. Give that line's time in seconds as t.
+STEP 2 - the outcome.
+- kept = true ONLY if the owner clearly agreed to a specific next step (a set day/time, a visit, a trial). Quote the caller ask the owner said yes to (not a later thank-you or goodbye) and give its time.
+- Otherwise kept = false: quote the caller line from STEP 1 (the same words as turningPoint.callerLineBefore) and give its time in seconds as t (the number after "=" in that line's [time]).
+
+STEP 3 - judge these 5 checks. Each is pass or fail. Judge each on its own; one bad moment does not fail the others.
+- hook: PASS if, in a CALLER line that starts within the first 15 seconds of the call, the caller gives a specific reason to listen OR asks permission to keep going. A short permission question counts as a pass on its own: "Got a sec?", "Fair?", "Is that OK?", "Can I have 20 seconds?". FAIL only if the opening is just a greeting or small talk ("Hi, how are you today?") or a company intro with no reason and no permission ask, or if the caller's first words come after 15 seconds.
+- relevance: PASS only if the caller ties the product to THIS owner's actual day or customers in concrete terms (e.g. missing calls while their hands are busy on a job). FAIL for generic benefits ("save time and money", "loads of businesses like yours use it", "you're not on the phone all day").
+- objection: Take the owner's FIRST objection or pushback (busy, send an email, word of mouth, we have someone, how much is it, not interested). PASS if the caller answered it and kept the conversation going without caving. FAIL if the caller caved: offered a discount, cut the price, gave up, or agreed to "just send an email" with no booked follow-up. If the owner never objected, FAIL and quote the caller line where they should have invited one.
+- question: PASS only if the caller asked at least one real question about the owner's business (how they get work, how many calls they miss, how customers book). FAIL if the only questions were "how are you", "got a sec?", "is now a good time", or "does that make sense".
+- ask: PASS only if the caller asked for a specific next step with a time or form (a call on Thursday at 5:30, a visit, a trial). FAIL for "I'll send you some info", "I'll send you an email", or no ask at all.
 
 Rules for every quote:
 - Copy the CALLER's words EXACTLY, character for character, from one CALLER line. You may shorten it to a contiguous part of that line. Never quote the owner. Never paraphrase. Never invent words.
@@ -33,7 +44,34 @@ Rules for every quote:
 Rules for every rewrite:
 - One or two short sentences the caller could actually say out loud on this call, specific to this owner's business. No generic sales jargon. For a pass, give an even sharper version.
 
-Be strict. A score should feel earned.`;
+Be strict, but apply the definitions above exactly as written. A score should feel earned.`;
+
+/**
+ * The model's output schema: the scoring schema plus a `turningPoint` field written FIRST, so the model
+ * picks the moment the owner disengaged before it judges anything else. Stripped before scoring sees it.
+ */
+const MODEL_SCHEMA = {
+  ...JUDGEMENT_SCHEMA,
+  required: ["turningPoint", ...JUDGEMENT_SCHEMA.required],
+  properties: {
+    turningPoint: {
+      type: "object",
+      additionalProperties: false,
+      required: ["ownerLine", "callerLineBefore"],
+      properties: {
+        ownerLine: {
+          type: "string",
+          description: "STEP 1: the first OWNER line where they disengaged for good (or agreed to a next step). Exact words.",
+        },
+        callerLineBefore: {
+          type: "string",
+          description: "The CALLER line directly BEFORE that owner line: the one that caused it. Exact words.",
+        },
+      },
+    },
+    ...JUDGEMENT_SCHEMA.properties,
+  },
+};
 
 function renderPrompt(input: ScoreInput): string {
   const p = PERSONAS[input.persona];
@@ -66,13 +104,16 @@ export async function judgeCall(input: ScoreInput, retryNote?: string): Promise<
     model: MODEL,
     instructions: INSTRUCTIONS,
     prompt,
-    output: Output.object({ name: "call_judgement", schema: jsonSchema<Judgement>(JUDGEMENT_SCHEMA as never) }),
+    output: Output.object({ name: "call_judgement", schema: jsonSchema<Judgement>(MODEL_SCHEMA as never) }),
     maxOutputTokens: 2_000,
+    temperature: 0,
     maxRetries: 1,
     abortSignal: AbortSignal.timeout(45_000),
     providerOptions: { gateway: { models: [FALLBACK_MODEL] } },
   });
-  const judgement = result.output as unknown;
+  const raw = result.output as unknown;
+  // Keep only the scoring fields; turningPoint was the model's scratch work.
+  const judgement = raw && typeof raw === "object" ? { checks: (raw as Judgement).checks, outcome: (raw as Judgement).outcome } : raw;
   if (!isJudgement(judgement)) throw new Error("Model returned an unexpected shape.");
   const inputTokens = result.usage.inputTokens ?? 0;
   const outputTokens = result.usage.outputTokens ?? 0;
