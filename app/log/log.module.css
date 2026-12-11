@@ -1,17 +1,20 @@
+/* F9b: /log in the bowman-studios style. Tokens come from components/phone/frame.module.css .theme. */
 .page {
-  max-width: 760px;
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 980px;
   margin: 0 auto;
-  padding: var(--space-5) var(--space-4) calc(var(--space-7) + env(safe-area-inset-bottom));
+  padding: var(--space-7) clamp(1rem, 4vw, 3rem) calc(var(--space-7) + env(safe-area-inset-bottom));
 }
 
-.nav {
-  padding-bottom: var(--space-6);
-}
-
-.home {
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-decoration: none;
+.kicker {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
 }
 
 .head {
@@ -21,16 +24,18 @@
 
 .title {
   margin: 0;
-  font-size: var(--step-4);
+  font-size: clamp(2.6rem, 7vw, 4.75rem);
+  font-weight: 600;
+  font-stretch: 112%;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
 }
 
 .lead {
   margin: var(--space-4) 0 0;
   max-width: 60ch;
   color: var(--text-2);
-  font-size: var(--step-1);
+  font-size: 1.125rem;
 }
 
 .list {
@@ -51,25 +56,25 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-1) var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .version {
   font-family: var(--font-display);
-  font-size: var(--step-2);
-  font-weight: 800;
-  color: var(--hot);
-  font-variant-numeric: tabular-nums;
+  font-size: 1.75rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: var(--text);
 }
 
-.date {
-  font-variant-numeric: tabular-nums;
-  color: var(--text-2);
-}
+.date { color: var(--text-2); }
 
-.by {
-  color: var(--text-3);
-  font-size: var(--step--1);
-}
+.by { color: var(--text-3); }
 
 .changes {
   margin: 0;
@@ -81,32 +86,38 @@
   overflow-wrap: anywhere;
 }
 
-.changes li::marker {
-  color: var(--text-3);
-}
+.changes li::marker { color: var(--text-3); content: "– "; }
 
-.changes strong {
-  color: var(--text);
-}
+.changes strong { color: var(--text); }
 
 .changes code {
-  font-size: 0.875em;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
   padding: 0.05em 0.35em;
-  border-radius: 6px;
-  background: var(--surface-2);
+  border: 1px solid var(--line);
   color: var(--text);
 }
 
-.foot {
-  padding-top: var(--space-6);
+.foot { padding-top: var(--space-6); }
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
 }
 
+.back:hover { border-color: var(--text); }
+
 @media (min-width: 760px) {
-  .page {
-    padding-top: var(--space-6);
-  }
   .entry {
-    grid-template-columns: 9rem 1fr;
+    grid-template-columns: 10rem 1fr;
     gap: var(--space-5);
   }
   .meta {
