@@ -120,7 +120,7 @@ The Gateway refused the first real request: "To use free AI Gateway credit, add 
 - The centrepiece is a particle orb (canvas, no library). Ringing: a dot-field with ring-tone waves. Connecting: dots drift in. Live: they assemble into a sphere. Persona talking: it swells, rings run outward, the surface wobbles. You talking: it tightens and spins, with spikes pulled inward. Hang up: it blows away into dust, then the scoring panel shows.
 - Your loudness comes from the mic (AnalyserNode; skipped on Safari/iPhone so the call's own mic is never muted). Persona loudness is faked until lib/voice exposes it (asked Xavi). Dots capped by screen size; pauses off-screen and in hidden tabs; reduced motion shows still frames.
 - Kept: transcript line, coach slot, talk-time bar, hang up, mic-blocked screen, fake wire for Priya/Margaret.
-- Tests 5/5 on the fake wire: incoming/answer/live/hang-up at 375px and 1280px; mic blocked; reduced motion (still orb, hang-up goes straight to scoring); 375x667 small phone (Answer and Hang up above the fold); 61fps headless. Build and lint pass. No live voice call (0 minutes).
+- PR #15. Tests 5/5 on the fake wire: incoming/answer/live/hang-up at 375px and 1280px; mic blocked; reduced motion (still orb, hang-up goes straight to scoring); 375x667 small phone (Answer and Hang up above the fold); 61fps headless. Build and lint pass. No live voice call (0 minutes).
 - Screenshots: `docs/screenshots/v1.3-{incoming,live,dust}-{phone,desktop}.png` (before: `v1.2-live-phone.png`).
 
 ## Pre-build checks (10 Dec)
