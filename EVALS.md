@@ -212,6 +212,22 @@ F6 (final prompts, `lib/personas/prompts.ts`). Each prompt = brief 1.2 word for 
 | 2 | `npm run build`; open /test/elevenlabs | build passes; Dave's incoming call screen loads, no console errors | pass | 2026-12-10 |
 | 3 | paste the new Dave prompt into his agent, then one real ~1 min Dave call | Dave stays in character and hangs up himself on goodbye | prompt pasted and checked live (matches repo; agent version agtvrsn_6501m9gze8fte06b3b1bmtb1tr9e, vad_score still on). Call NOT run yet: Freddie deferred it. Run it before the test-off. | 2026-12-10 |
 
+F11 (one ElevenLabs agent per persona; `/api/session/elevenlabs` picks it from `{ persona }`).
+
+| # | As a user I... | Expected | Desktop | Phone | Date run |
+|---|----------------|----------|---------|-------|----------|
+| 1 | POST the session route with no body, then `{persona}` for priya, dave, margaret | no body = Dave as before; each persona asks ElevenLabs for its own agent | routing pass; tokens not checked (school Wi-Fi blocks api.elevenlabs.io: clean 502 "Could not start the call."). Check on the Vercel preview | n/a | 2026-12-11 |
+| 2 | POST `{persona:"nobody"}`, `"__proto__"`, `5`, or junk text | 400 "Unknown persona.", no ElevenLabs request | pass (4/4) | n/a | 2026-12-11 |
+| 3 | open the landing page with `CALLS_OPEN` false | all 3 callers and "Call Dave" say "Opening soon"; 0 links to /call/* | pass | pass (375px) | 2026-12-11 |
+| 4 | open /call/priya, /call/margaret | real-wire incoming screen (LivePhone), noindex; name, job and difficulty right | pass | pass (375px) | 2026-12-11 |
+| 5 | 10 real calls each to Priya and Margaret (home or phone data) | each stays in character (log below) | not run yet: needs Xavi's wire change and a non-school network | | |
+
+ElevenLabs agents (duplicated from Dave: same LLM, end_call, settings): Priya `agent_6801m9jdgm6renv8m4rfe4af8f89` (voice "Lucy - Natural Conversation"), Margaret `agent_1101m9jdgnftfp1sfeh5e9fb5x8m` (voice "Catherine - British English"; first pick "Clare" refused: live-moderated voices can't run agents). Prompts and first messages pasted from `PERSONA_PROMPTS` and checked against the repo.
+
+Hostile-user review notes (F11):
+- Until Xavi's wire sends `{ persona }`, /call/priya and /call/margaret would connect to Dave's agent. Do not merge F11 before Xavi's change; nothing links to them while `CALLS_OPEN` is false either way.
+- A network failure to ElevenLabs used to throw an unhandled 500; now it is the same clean 502 as other failures.
+
 Stability run log (real calls):
 
 | Date | Persona | Prompt version | In character? | Notes |

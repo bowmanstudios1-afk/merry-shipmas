@@ -4,9 +4,9 @@ import FakePhone from "@/components/phone/FakePhone";
 import LivePhone from "@/components/phone/LivePhone";
 import { PERSONA_IDS, getPersona } from "@/lib/personas";
 
-// Personas on the real ElevenLabs wire. Priya and Margaret stay on the fake wire until F11.
+// All three personas are on the real ElevenLabs wire (F11). FakePhone stays for a quick UI check.
 // Not linked from the landing page until F4b adds rate limits.
-const LIVE = new Set(["dave"]);
+const LIVE = new Set(["priya", "dave", "margaret"]);
 
 export function generateStaticParams() {
   return PERSONA_IDS.map((persona) => ({ persona }));
