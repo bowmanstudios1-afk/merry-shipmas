@@ -202,6 +202,13 @@ Each fixture 3 times. Real model runs are BLOCKED: the Gateway returned 403 "To 
 | 2026-12-11 | bad-opener | google/gemini-2.5-flash-lite (live) | 4 | 4/4 | 4/4 after quote snap (1-2 fallbacks per run) | expected 0:06 or 0:26, got 0:26; Freddie to judge | ~$0.0005 | 3.5-6.6 s |
 | 2026-12-11 | discount-cave | google/gemini-2.5-flash-lite (live) | 4 | 4/4 | 4/4 | expected 0:41 (the discount), got 0:50 ("I'll send you an email"); Freddie to judge | ~$0.0005 | 1.7-4.3 s |
 
+| 2026-12-11 | discount-cave | google/gemini-2.5-flash-lite, F7-fix prompt v1 (sharper check definitions, temperature 0) | 4 (1 Gateway error) | 4/4 | 4/4 | expected 0:41, got 0:50 in 4/4; checks right (score 20) in 4/4: FAIL, prompt alone not enough | ~$0.0004-0.0008 | 2.3-4.6 s |
+| 2026-12-11 | good | google/gemini-2.5-flash-lite, F7-fix final (v1 + `turningPoint` written first in the output, stripped before scoring) | 3 | 3/3 | 3/3, 0 fallbacks | expected KEPT, got KEPT (1:14, the Thursday ask) 3/3; checks 3/3 | $0.00048 | 2.4-2.6 s |
+| 2026-12-11 | bad-opener | same, final | 3 | 3/3 | 3/3, 0 fallbacks | expected 0:06 or 0:26, got 0:26 3/3; checks 3/3 (all fail, score 0) | $0.00048 | 2.5-3.1 s |
+| 2026-12-11 | discount-cave | same, final | 6 (3 tuning + 3 final) | 6/6 | 6/6 | expected 0:41, got 0:41 6/6; checks 6/6 (hook pass, rest fail, score 20) | $0.00086-0.00089 | 4.9-6.1 s |
+
+F7-fix result (final code, 9 runs, 12-15 s apart): moment 9/9 (target 3/3 per fixture), check flags 9/9 (target 8/9). PASS. Cost uses flash-lite's Gateway price ($0.10 in / $0.40 out per 1M). Discount-cave runs use 2 attempts (the first has one invented quote, retried), hence ~2x cost and time. Honest limit: 3 fixtures only, all Dave; the agreed mark (3 outsiders, 4/5 real calls) is still to run. Gateway errors (3 of 21 calls): the fallback model `anthropic/claude-haiku-5.5` is 403 on free-tier credit, so a flash-lite error shows "Scoring is unavailable right now".
+
 Stub runs prove the pipeline only (fields, quote checks, maths), not the model's judgement. Pass rate for the model: not measured yet. After Freddie adds the card: run each fixture 3 times with `curl -X POST https://merry-shipmas-ten.vercel.app/api/score` (fixture bodies in `components/scorecard/fixtures.ts`), log `meta.costUsd`, `meta.ms`, the moment, and whether the quotes are real; then 3 outsiders judge 5 real calls (agreed pass mark 4/5).
 
 ### AI feature: Persona character stability (F6, F11, kill criterion 6)
