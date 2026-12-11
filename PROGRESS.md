@@ -111,7 +111,7 @@ The Gateway refused the first real request: "To use free AI Gateway credit, add 
 - F11: Priya and Margaret on the real ElevenLabs engine. One agent per persona, copied from Dave's (same LLM, end_call tool and settings), with their own prompt, first line and British voice (Priya "Lucy", Margaret "Catherine"). Agent IDs in `lib/personas/prompts.ts`.
 - `/api/session/elevenlabs` takes `{ persona }` and fetches that persona's token; no body still means Dave, so Dave is unchanged. Unknown persona: 400. Network failure: clean 502.
 - /call/priya and /call/margaret use the live phone screen. The difficulty menu marks all 3 ready, but every row still says "Opening soon" and links nowhere until F4b flips `CALLS_OPEN`.
-- Needs Xavi's one-line wire change (send the persona) merged first. Tests 4/5 (EVALS.md, F11); the 10-calls-per-persona run waits for a home network. Build and lint pass.
+- PR #14. Needs Xavi's one-line wire change (send the persona) merged first. Tests 4/5 (EVALS.md, F11); the 10-calls-per-persona run waits for a home network. Build and lint pass.
 
 ### v1.2 | 2026-12-10 | shipped by Freddie (overnight run)
 - F9 + F12: one design pass so the whole site reads as one product. Shared colour, type and spacing tokens in `app/globals.css`; Bricolage Grotesque (headlines) and Instrument Sans (text) through `next/font`, no new dependency.
