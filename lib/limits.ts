@@ -1,4 +1,5 @@
-export const CALL_CAP_SECONDS = 180;
+export { CALL_CAP_SECONDS } from "./voice/callConfig.js";
+import { CALL_CAP_SECONDS } from "./voice/callConfig.js";
 export const CALLS_PER_VISITOR_PER_DAY = 3;
 
 const VISITOR_COOKIE = "ccsp_visitor";

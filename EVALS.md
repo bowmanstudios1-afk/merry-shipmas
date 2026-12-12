@@ -318,6 +318,18 @@ Stability run log (real calls):
 | Date | Persona | Prompt version | In character? | Notes |
 |------|---------|----------------|---------------|-------|
 
+### X6: winning ElevenLabs wire hardening
+
+| # | User case | Expected behaviour | Result (2026-12-12) |
+|---|-----------|--------------------|---------------------|
+| 1 | Start Priya, Dave or Margaret | the selected persona id is sent to the session route | pass (typed production build) |
+| 2 | ElevenLabs rejects session startup asynchronously | the call enters the error state instead of leaving an unhandled promise | pass (startup is awaited and caught) |
+| 3 | A call reaches the public three-minute cap | the wire ends the ElevenLabs session with reason `timeout`, independently of the screen timer | pass (cap timer wired; real call deferred) |
+| 4 | Leave the page or end early | all coach and cap timers are cleared | pass (cleanup path; lint/build pass) |
+| 5 | Complete a real call and reach its scorecard | saved scorecard opens after the call | blocked until F10 is merged and X8 can receive the accepted Coach log |
+
+Automated result: build + lint + 19/19 relevant unit tests passed. Hostile-user review fixed two failure modes: the SDK startup promise was previously not awaited, and the wire depended only on Freddie's UI timer for its cost cap. No live ElevenLabs minutes were used.
+
 ### AI feature: NAME
 
 - Agreed pass rate: __ / __
