@@ -129,6 +129,25 @@ Dave only. A stack passes only if it passes every line. F7b fills the ElevenLabs
 
 Winner rule: the stack that passes. Both pass → lower median latency; medians within 0.2 s → lower cost per minute. Both fail 1–3 → text-chat Dave.
 
+### Feature: Call limits, X3b (owner: Xavi)
+
+| # | As a user I... | Expected | Result | Date run |
+|---|----------------|----------|--------|----------|
+| 1 | start my first three calls today | all three are accepted | pass | 2026-12-12 |
+| 2 | try a fourth call from the same visitor/IP | friendly “come back tomorrow” refusal | pass | 2026-12-12 |
+| 3 | try a call after the daily reserved-minute budget is full | friendly “reopen tomorrow” refusal | pass | 2026-12-12 |
+| 4 | visit for the first time | anonymous HttpOnly visitor cookie is returned | pass | 2026-12-12 |
+| 5 | try while the shared limit store is unavailable | call fails closed, protecting paid minutes | pass | 2026-12-12 |
+
+Run: `node --experimental-strip-types --test lib/voice/limits.test.mjs` — 5/5 pass. `npm run lint` and `npm run build` pass.
+
+Hostile-user review notes:
+- The Redis operation is one atomic Lua script, so simultaneous Vercel instances cannot both spend the last available call.
+- Each accepted call reserves the full 180-second cap at start. This intentionally underuses the daily allowance rather than risking an ElevenLabs overage.
+- Visitor cookies and IP addresses are salted and SHA-256 hashed before storage; Redis never receives the raw values.
+- Missing credentials or a store outage fail closed with a friendly temporary-unavailable message; no paid call token is issued.
+- The ElevenLabs route must forward `visitorCookie` as `Set-Cookie`; Freddie owns that route and integrates the exported function in F4b.
+
 ## AI eval sets
 
 Template (copy per AI feature):
