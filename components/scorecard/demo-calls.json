@@ -1,0 +1,413 @@
+[
+ {
+  "id": "demo-good",
+  "persona": "dave",
+  "transcript": [
+   {
+    "who": "persona",
+    "t": 1.2,
+    "text": "Yeah, Dave. Make it quick, I'm under a sink."
+   },
+   {
+    "who": "caller",
+    "t": 9.8,
+    "text": "Dave, it's Jordan from CallCatch. Twenty seconds, then you can tell me to get lost. Fair?"
+   },
+   {
+    "who": "persona",
+    "t": 12.5,
+    "text": "Go on."
+   },
+   {
+    "who": "caller",
+    "t": 24.1,
+    "text": "Plumbers we work with in Croydon lose two or three emergency jobs a week because they can't pick up with wet hands. How many calls do you reckon you miss while you're on a job?"
+   },
+   {
+    "who": "persona",
+    "t": 30.2,
+    "text": "Dunno. A few. They leave a message, I call back."
+   },
+   {
+    "who": "caller",
+    "t": 36.7,
+    "text": "Do they always leave one? Most people with a burst pipe just ring the next plumber on Google."
+   },
+   {
+    "who": "persona",
+    "t": 41.9,
+    "text": "Mate, I get all my work from word of mouth."
+   },
+   {
+    "who": "caller",
+    "t": 50.3,
+    "text": "That makes sense, and word of mouth is the best work. But when a mate passes your number on and you don't answer, they ring someone else. We answer for you and text you the job."
+   },
+   {
+    "who": "persona",
+    "t": 55,
+    "text": "How much is this going to cost me?"
+   },
+   {
+    "who": "caller",
+    "t": 64.8,
+    "text": "It depends how many calls you get. That's why I'd rather not guess on the phone while you're under a sink."
+   },
+   {
+    "who": "persona",
+    "t": 68.4,
+    "text": "Right."
+   },
+   {
+    "who": "caller",
+    "t": 74.2,
+    "text": "Can I ring you back Thursday at half five, when you're off the tools, for ten minutes? If it's not worth it, you tell me straight."
+   },
+   {
+    "who": "persona",
+    "t": 80.1,
+    "text": "Thursday half five. Ten minutes. Don't be late."
+   },
+   {
+    "who": "caller",
+    "t": 84,
+    "text": "Thursday at half five. Cheers Dave, I'll let you get back to it."
+   },
+   {
+    "who": "persona",
+    "t": 86.3,
+    "text": "Yeah. Bye."
+   }
+  ],
+  "whispers": [
+   {
+    "type": "price",
+    "t": 55
+   }
+  ],
+  "scorecard": {
+   "persona": "dave",
+   "score": 100,
+   "checks": [
+    {
+     "id": "hook",
+     "label": "Hook or permission in the first 15 s",
+     "pass": true,
+     "quote": "Dave, it's Jordan from CallCatch. Twenty seconds, then you can tell me to get lost. Fair?",
+     "rewrite": "Dave, it's Jordan from CallCatch. I've got a quick question about how you handle emergency calls when you're on a job.",
+     "t": 9.8
+    },
+    {
+     "id": "relevance",
+     "label": "A reason relevant to their business",
+     "pass": true,
+     "quote": "Plumbers we work with in Croydon lose two or three emergency jobs a week because they can't pick up with wet hands. How many calls do you reckon you miss while you're on a job?",
+     "rewrite": "Plumbers we work with in Croydon lose two or three emergency jobs a week because they can't pick up with wet hands. How many calls do you reckon you miss while you're on a job?",
+     "t": 24.1
+    },
+    {
+     "id": "objection",
+     "label": "Handled the first objection without caving",
+     "pass": true,
+     "quote": "It depends how many calls you get. That's why I'd rather not guess on the phone while you're under a sink.",
+     "rewrite": "It depends on how many calls you get, which is exactly why I want to show you how we can capture them. Can I call you back Thursday at half five when you're off the tools?",
+     "t": 64.8
+    },
+    {
+     "id": "question",
+     "label": "Asked at least one real question",
+     "pass": true,
+     "quote": "How many calls do you reckon you miss while you're on a job?",
+     "rewrite": "How many calls do you reckon you miss while you're on a job?",
+     "t": 24.1
+    },
+    {
+     "id": "ask",
+     "label": "Made a clear ask for a next step",
+     "pass": true,
+     "quote": "Can I ring you back Thursday at half five, when you're off the tools, for ten minutes? If it's not worth it, you tell me straight.",
+     "rewrite": "Can I ring you back Thursday at half five, when you're off the tools, for ten minutes? If it's not worth it, you tell me straight.",
+     "t": 74.2
+    }
+   ],
+   "outcome": {
+    "kept": true,
+    "t": 74.2,
+    "quote": "Can I ring you back Thursday at half five, when you're off the tools, for ten minutes? If it's not worth it, you tell me straight.",
+    "rewrite": "Can I ring you back Thursday at half five, when you're off the tools, for ten minutes? If it's not worth it, you tell me straight."
+   },
+   "survivalSeconds": 89,
+   "talkRatio": {
+    "caller": 55,
+    "persona": 45
+   },
+   "endedBy": "persona",
+   "coach": {
+    "shown": 1,
+    "followed": 1,
+    "followRate": 100,
+    "helpNeeded": 1,
+    "recoverySeconds": null,
+    "whispers": [
+     {
+      "type": "price",
+      "t": 55,
+      "actedOn": true,
+      "recoverySeconds": null,
+      "followed": true
+     }
+    ]
+   }
+  },
+  "createdAt": "2026-12-12T00:00:00.000Z",
+  "expiresAt": "2099-01-01T00:00:00.000Z"
+ },
+ {
+  "id": "demo-bad-opener",
+  "persona": "dave",
+  "transcript": [
+   {
+    "who": "persona",
+    "t": 1.1,
+    "text": "Yeah, Dave. Make it quick, I'm under a sink."
+   },
+   {
+    "who": "caller",
+    "t": 6.3,
+    "text": "Hi Dave, how are you today?"
+   },
+   {
+    "who": "persona",
+    "t": 9,
+    "text": "Busy. What do you want?"
+   },
+   {
+    "who": "caller",
+    "t": 26.4,
+    "text": "So I'm calling from Apex Digital Solutions, we're a full-service digital agency helping small and medium businesses across the UK unlock their growth potential with innovative solutions that save you time and money, and we've got a really exciting offer at the moment."
+   },
+   {
+    "who": "persona",
+    "t": 29.5,
+    "text": "You're reading that off a script, mate. I'm hanging up. Bye."
+   }
+  ],
+  "whispers": [
+   {
+    "type": "monologue",
+    "t": 24
+   }
+  ],
+  "scorecard": {
+   "persona": "dave",
+   "score": 0,
+   "checks": [
+    {
+     "id": "hook",
+     "label": "Hook or permission in the first 15 s",
+     "pass": false,
+     "quote": "Hi Dave, how are you today?",
+     "rewrite": "Hi Dave, it's [Caller Name] from Apex Digital. I'm calling because I saw you're a plumber in Croydon and wanted to ask if you ever miss calls when you're out on a job?",
+     "t": 6.3
+    },
+    {
+     "id": "relevance",
+     "label": "A reason relevant to their business",
+     "pass": false,
+     "quote": "So I'm calling from Apex Digital Solutions, we're a full-service digital agency helping small and medium businesses across the UK unlock their growth potential with innovative solutions that save you time and money, and we've got a really exciting offer at the moment.",
+     "rewrite": "We help plumbers like you in Croydon get more emergency call-outs by making sure your business shows up first on Google when people need you urgently.",
+     "t": 26.4
+    },
+    {
+     "id": "objection",
+     "label": "Handled the first objection without caving",
+     "pass": false,
+     "quote": "So I'm calling from Apex Digital Solutions, we're a full-service digital agency helping small and medium businesses across the UK unlock their growth potential with innovative solutions that save you time and money, and we've got a really exciting offer at the moment.",
+     "rewrite": "I understand you're busy, Dave. I'll be brief. Are you finding that most of your new business comes from people searching online for a plumber in Croydon, or is it mostly word-of-mouth?",
+     "t": 26.4
+    },
+    {
+     "id": "question",
+     "label": "Asked at least one real question",
+     "pass": false,
+     "quote": "Hi Dave, how are you today?",
+     "rewrite": "How do customers typically find you when they need a plumber urgently?",
+     "t": 6.3
+    },
+    {
+     "id": "ask",
+     "label": "Made a clear ask for a next step",
+     "pass": false,
+     "quote": "So I'm calling from Apex Digital Solutions, we're a full-service digital agency helping small and medium businesses across the UK unlock their growth potential with innovative solutions that save you time and money, and we've got a really exciting offer at the moment.",
+     "rewrite": "Would you be open to a quick 15-minute chat on Thursday morning to see how we can get you more emergency bookings?",
+     "t": 26.4
+    }
+   ],
+   "outcome": {
+    "kept": false,
+    "t": 26.4,
+    "quote": "So I'm calling from Apex Digital Solutions, we're a full-service digital agency helping small and medium businesses across the UK unlock their growth potential with innovative solutions that save you time and money, and we've got a really exciting offer at the moment.",
+    "rewrite": "Hi Dave, it's [Caller Name] from Apex Digital. I'm calling because I saw you're a plumber in Croydon and wanted to ask if you ever miss calls when you're out on a job?",
+    "reaction": "You're reading that off a script, mate. I'm hanging up. Bye."
+   },
+   "survivalSeconds": 31,
+   "talkRatio": {
+    "caller": 76,
+    "persona": 24
+   },
+   "endedBy": "persona",
+   "coach": {
+    "shown": 1,
+    "followed": 1,
+    "followRate": 100,
+    "helpNeeded": 1,
+    "recoverySeconds": 2.4,
+    "whispers": [
+     {
+      "type": "monologue",
+      "t": 24,
+      "actedOn": true,
+      "recoverySeconds": 2.4,
+      "followed": true
+     }
+    ]
+   }
+  },
+  "createdAt": "2026-12-12T00:00:00.000Z",
+  "expiresAt": "2099-01-01T00:00:00.000Z"
+ },
+ {
+  "id": "demo-discount-cave",
+  "persona": "dave",
+  "transcript": [
+   {
+    "who": "persona",
+    "t": 1,
+    "text": "Yeah, Dave. Make it quick, I'm under a sink."
+   },
+   {
+    "who": "caller",
+    "t": 10.5,
+    "text": "Hi Dave, it's Priya from FixFlow. We do online booking for trades so customers can book you without ringing. Got a sec?"
+   },
+   {
+    "who": "persona",
+    "t": 14.6,
+    "text": "Not really. Go on."
+   },
+   {
+    "who": "caller",
+    "t": 27.9,
+    "text": "Basically customers pick a slot on your website and it goes in your calendar, so you're not on the phone all day. Loads of plumbers use it."
+   },
+   {
+    "who": "persona",
+    "t": 33.1,
+    "text": "And how much is this going to cost me?"
+   },
+   {
+    "who": "caller",
+    "t": 41.6,
+    "text": "It's normally forty pounds a month, but I can do you fifty percent off for the first three months if you sign up this week."
+   },
+   {
+    "who": "persona",
+    "t": 46,
+    "text": "If you're halving it already, it's not worth forty. Send me an email."
+   },
+   {
+    "who": "caller",
+    "t": 50.2,
+    "text": "Yeah, sure, no problem, I'll send you an email."
+   },
+   {
+    "who": "persona",
+    "t": 52.4,
+    "text": "Right. Bye."
+   }
+  ],
+  "whispers": [
+   {
+    "type": "price",
+    "t": 33.1
+   }
+  ],
+  "scorecard": {
+   "persona": "dave",
+   "score": 20,
+   "checks": [
+    {
+     "id": "hook",
+     "label": "Hook or permission in the first 15 s",
+     "pass": true,
+     "quote": "Hi Dave, it's Priya from FixFlow. We do online booking for trades so customers can book you without ringing. Got a sec?",
+     "rewrite": "Hi Dave, it's Priya from FixFlow. We help plumbers like you get booked solid without being stuck on the phone. Got 30 seconds to hear how?",
+     "t": 10.5
+    },
+    {
+     "id": "relevance",
+     "label": "A reason relevant to their business",
+     "pass": false,
+     "quote": "Basically customers pick a slot on your website and it goes in your calendar, so you're not on the phone all day. Loads of plumbers use it.",
+     "rewrite": "I see you've got two vans, Dave. When you're out on a job, how often do you miss calls from people needing an emergency plumber?",
+     "t": 27.9
+    },
+    {
+     "id": "objection",
+     "label": "Handled the first objection without caving",
+     "pass": false,
+     "quote": "It's normally forty pounds a month, but I can do you fifty percent off for the first three months if you sign up this week.",
+     "rewrite": "I hear you. Before we talk price, can I ask how you currently handle bookings when you're on a job?",
+     "t": 41.6
+    },
+    {
+     "id": "question",
+     "label": "Asked at least one real question",
+     "pass": false,
+     "quote": "It's normally forty pounds a month, but I can do you fifty percent off for the first three months if you sign up this week.",
+     "rewrite": "How do customers typically book with you now?",
+     "t": 41.6
+    },
+    {
+     "id": "ask",
+     "label": "Made a clear ask for a next step",
+     "pass": false,
+     "quote": "Yeah, sure, no problem, I'll send you an email.",
+     "rewrite": "I can send an email, but it's easier to explain quickly. Would you be open to a 15-minute call tomorrow morning at 9 AM to see if it's a fit?",
+     "t": 50.2
+    }
+   ],
+   "outcome": {
+    "kept": false,
+    "t": 41.6,
+    "quote": "It's normally forty pounds a month, but I can do you fifty percent off for the first three months if you sign up this week.",
+    "rewrite": "I hear you. Before we talk price, can I ask how you currently handle bookings when you're on a job?",
+    "reaction": "If you're halving it already, it's not worth forty. Send me an email."
+   },
+   "survivalSeconds": 54,
+   "talkRatio": {
+    "caller": 59,
+    "persona": 41
+   },
+   "endedBy": "persona",
+   "coach": {
+    "shown": 1,
+    "followed": 0,
+    "followRate": 0,
+    "helpNeeded": 1,
+    "recoverySeconds": null,
+    "whispers": [
+     {
+      "type": "price",
+      "t": 33.1,
+      "actedOn": false,
+      "recoverySeconds": null,
+      "followed": false
+     }
+    ]
+   }
+  },
+  "createdAt": "2026-12-12T00:00:00.000Z",
+  "expiresAt": "2099-01-01T00:00:00.000Z"
+ }
+]
