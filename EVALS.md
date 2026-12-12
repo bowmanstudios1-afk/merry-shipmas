@@ -158,6 +158,24 @@ Hostile-user review notes:
 - The red whisper says "him" (brief 3.2 text). Fine for Dave; Priya and Margaret will need "her" when the winner's triggers move to lib/voice.
 - Not built (not in the F5 task list): the talk-time bar from brief 3.3.
 
+### Feature: Expiring call storage, X5 (owner: Xavi)
+
+| # | As a user I... | Expected | Result | Date run |
+|---|----------------|----------|--------|----------|
+| 1 | finish a scored call | transcript, scorecard and whisper log save together | pass | 2026-12-12 |
+| 2 | open its random share id | the same saved record loads | pass | 2026-12-12 |
+| 3 | open a 60-second test record after 61 seconds | record is gone | pass | 2026-12-12 |
+| 4 | finish two calls | each gets a different UUID | pass | 2026-12-12 |
+| 5 | request a malformed/missing id or payload | clean 404/400, no internal details | pass | 2026-12-12 |
+
+Run: `node --experimental-strip-types --test lib/store/calls.test.mjs` — 4/4 pass. Route smoke tests pass; `npm run lint` and `npm run build` pass.
+
+Hostile-user review notes:
+- Records expire in Redis after 30 days; expiry is enforced by the store, not a best-effort cleanup job.
+- GET accepts only UUID v4 ids, and responses are private/no-store so shared call data is not cached by browsers or proxies.
+- POST reuses F7's strict transcript/whisper validator, caps the request at 128 KB and requires the scorecard persona to match the call.
+- Upstash failures return a generic 503 and log no transcript, whisper text, API token or stored record.
+
 ### AI feature: Scorecard "lost them at" moment (F7, kill criterion 4)
 
 - Agreed pass rate: 3 outsiders agree with the moment in 4 of 5 calls.
