@@ -6,17 +6,20 @@ import styles from "./scorecard.module.css";
 import frame from "@/components/phone/frame.module.css";
 import { fontVars } from "@/components/phone/theme";
 import CountUp from "./CountUp";
+import type { ReactNode } from "react";
 
 type Props = {
   data: ScorecardData;
   onCallAgain?: () => void;
   onHarder?: () => void;
   onCopyLink?: () => void;
+  /** F10: replaces the 3 end-of-call buttons (the share page shows its own). */
+  actions?: ReactNode;
 };
 
 const ENDED = { persona: "hung up", caller: "You hung up", timeout: "5:00 limit" } as const;
 
-export function Scorecard({ data, onCallAgain, onHarder, onCopyLink }: Props) {
+export function Scorecard({ data, onCallAgain, onHarder, onCopyLink, actions }: Props) {
   const p = PERSONAS[data.persona];
   const o = data.outcome;
   const passed = data.checks.filter((c) => c.pass).length;
@@ -158,6 +161,7 @@ export function Scorecard({ data, onCallAgain, onHarder, onCopyLink }: Props) {
         </section>
       )}
 
+      {actions ?? (
       <div className={styles.buttons}>
         <button type="button" className={styles.primary} onClick={onCallAgain}>
           Call again
@@ -169,6 +173,7 @@ export function Scorecard({ data, onCallAgain, onHarder, onCopyLink }: Props) {
           Copy share link
         </button>
       </div>
+      )}
 
       <footer className={styles.footer}>You spoke to an AI. This is practice.</footer>
     </article>
