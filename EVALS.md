@@ -195,6 +195,23 @@ Hostile-user review notes:
 - POST reuses F7's strict transcript/whisper validator, caps the request at 128 KB and requires the scorecard persona to match the call.
 - Upstash failures return a generic 503 and log no transcript, whisper text, API token or stored record.
 
+### Feature: Completed-call counter, X10 (owner: Xavi)
+
+| # | As a user I... | Expected | Result | Date run |
+|---|----------------|----------|--------|----------|
+| 1 | view the counter before any saved calls | count is 0 | pass | 2026-12-12 |
+| 2 | complete one saved call | count rises to 1 | pass | 2026-12-12 |
+| 3 | complete another saved call | count rises to 2 | pass | 2026-12-12 |
+| 4 | let a share record expire | all-time completed count remains | pass (counter stored separately) | 2026-12-12 |
+| 5 | load `/api/calls/count` without store configuration | clean 503; no credentials or internals exposed | pass (build route check) | 2026-12-12 |
+
+Run: `node --experimental-strip-types --test lib/store/calls.test.mjs` — 5/5 pass. `npm run lint` and `npm run build` pass.
+
+Hostile-user review notes:
+- Saving the record and incrementing the counter happen in one atomic Redis script, so a partial save cannot inflate the number.
+- The counter is all-time completed calls and does not fall when a 30-day share record expires.
+- The public endpoint caches for 60 seconds with stale-while-revalidate, avoiding one Redis read per landing-page visitor.
+
 ### AI feature: Scorecard "lost them at" moment (F7, kill criterion 4)
 
 - Agreed pass rate: 3 outsiders agree with the moment in 4 of 5 calls.
