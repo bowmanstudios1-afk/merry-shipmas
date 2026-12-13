@@ -2,8 +2,9 @@
 // for one persona's private agent (brief 2.4, F11). The browser only ever sees the token.
 // Endpoint: GET /v1/convai/conversation/token (same one @elevenlabs/client uses for WebRTC).
 // F4b: every token request first reserves one call against Xavi's daily limits (lib/limits.ts).
-import { checkCallLimits } from "@/lib/limits";
+import { checkCallLimits, type CallLimitDecision } from "@/lib/limits";
 import { ELEVENLABS_AGENT_IDS } from "@/lib/personas/prompts";
+import { isTester } from "./tester";
 
 export async function POST(req: Request) {
   const apiKey = process.env.ELEVENLABS_API_KEY;
@@ -18,7 +19,10 @@ export async function POST(req: Request) {
   }
 
   // Reserve the call before spending anything at ElevenLabs. Always forward the visitor cookie.
-  const decision = await checkCallLimits(req);
+  // Freddie and Xavi's hidden tester pass skips the daily limits (see ./tester.ts).
+  const decision: CallLimitDecision = (await isTester(req))
+    ? { allowed: true, reservedSeconds: 0, remainingDailySeconds: 0 }
+    : await checkCallLimits(req);
   const headers = new Headers(noStore);
   if (decision.visitorCookie) headers.append("Set-Cookie", decision.visitorCookie);
   if (!decision.allowed) {
