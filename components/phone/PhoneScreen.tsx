@@ -1,16 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { CallLine, CallStatus, Speaking } from "@/lib/call-hooks";
+import type { CallLine, CallStatus, EndReason, Speaking } from "@/lib/call-hooks";
 import type { PersonaDisplay } from "@/lib/personas";
 import type { CallListeners, UseWire } from "./wire";
-import CoachPanel, { WhisperLog } from "@/components/coach/CoachPanel";
+import CoachPanel from "@/components/coach/CoachPanel";
+import type { ScoreInput, Scorecard } from "@/app/api/score/scoring";
 import { useCoach } from "@/components/coach/useCoach";
 import styles from "./phone.module.css";
 import Frame from "./Frame";
 import Orb, { type OrbMode } from "./Orb";
 import { useMicLevel } from "./useMicLevel";
+import { buildInput, saveCall, scoreCall, StepError } from "./submitCall";
 
 /** Hard cap on call length (brief 2.1 step 6, guardrail 9.1). */
 // 3:00 since F4b, to match the 180 s each call reserves in lib/limits.ts (CALL_CAP_SECONDS).
@@ -174,6 +177,13 @@ async function requestMic(): Promise<"granted" | MicProblem> {
 
 type Props = { persona: PersonaDisplay; useWire: UseWire };
 
+// F10: after the call, score it and save it, then open the share page.
+type Submit =
+  | { state: "working"; step: "score" | "save" }
+  | { state: "failed"; message: string }
+  | { state: "too-short" }
+  | { state: "done" };
+
 export default function PhoneScreen({ persona, useWire }: Props) {
   const [phase, setPhase] = useState<Phase>("incoming");
   const [lastLine, setLastLine] = useState<CallLine | null>(null);
@@ -189,6 +199,11 @@ export default function PhoneScreen({ persona, useWire }: Props) {
   const endedRef = useRef(false);
   const coach = useCoach();
   const pushWhisper = coach.push;
+  const noteSpeaking = coach.observe;
+  // F10: everything the scorecard needs, kept for the whole page so a retry never loses it.
+  const linesRef = useRef<CallLine[]>([]);
+  const endReasonRef = useRef<EndReason["reason"] | null>(null);
+  const inputRef = useRef<ScoreInput | null>(null);
 
   const listeners = useMemo<CallListeners>(
     () => ({
@@ -199,17 +214,25 @@ export default function PhoneScreen({ persona, useWire }: Props) {
         if (status === "error") setRefusal(takeRefusal());
         setPhase(status === "ringing" ? "incoming" : status);
       },
-      onLine: (line) => setLastLine(line),
-      onSpeaking: (s) => setSpeaking(s),
+      onLine: (line) => {
+        // The last line can land just after hang-up: keep it until the scorecard input is built.
+        if (!inputRef.current) linesRef.current.push(line);
+        setLastLine(line);
+      },
+      onSpeaking: (s) => {
+        setSpeaking(s);
+        noteSpeaking(s);
+      },
       onWhisper: (w) => {
         if (!endedRef.current) pushWhisper(w);
       },
-      onEnded: () => {
+      onEnded: ({ reason }) => {
         endedRef.current = true;
+        endReasonRef.current ??= reason;
         setPhase("ended");
       },
     }),
-    [pushWhisper],
+    [pushWhisper, noteSpeaking],
   );
 
   const { startCall, endCall } = useWire(listeners);
@@ -280,9 +303,10 @@ export default function PhoneScreen({ persona, useWire }: Props) {
     }
   }, []);
 
-  const hangUp = useCallback(() => {
+  const hangUp = useCallback((reason: EndReason["reason"] = "caller") => {
     if (endedRef.current) return;
     endedRef.current = true;
+    endReasonRef.current ??= reason;
     endCall();
     setPhase("ended");
   }, [endCall]);
@@ -306,7 +330,7 @@ export default function PhoneScreen({ persona, useWire }: Props) {
       }
       const elapsed = Math.floor((now - startedAt) / 1000);
       setSeconds(Math.min(elapsed, MAX_CALL_SECONDS));
-      if (elapsed >= MAX_CALL_SECONDS) hangUp();
+      if (elapsed >= MAX_CALL_SECONDS) hangUp("timeout");
     }, 250);
     return () => clearInterval(id);
   }, [live, hangUp]);
@@ -329,6 +353,67 @@ export default function PhoneScreen({ persona, useWire }: Props) {
     },
     [],
   );
+
+  // F10: score and save once the call has ended. The input and any scorecard are kept in refs, so
+  // "Try again" resumes from the step that failed and never re-sends a changed transcript.
+  const router = useRouter();
+  const [submit, setSubmit] = useState<Submit>({ state: "working", step: "score" });
+  const scorecardRef = useRef<Scorecard | null>(null);
+  const runningRef = useRef(false);
+  const facts = useRef({ talk, seconds, log: coach.log, coachOn: coach.enabled });
+  useEffect(() => {
+    facts.current = { talk, seconds, log: coach.log, coachOn: coach.enabled };
+  });
+  const runSubmit = useCallback(async () => {
+    if (runningRef.current) return;
+    runningRef.current = true;
+    try {
+      if (!inputRef.current) {
+        const f = facts.current;
+        const input = buildInput({
+          persona: persona.id,
+          lines: linesRef.current,
+          whispers: f.log,
+          talk: f.talk,
+          endedBy: endReasonRef.current ?? "caller",
+          coachOn: f.coachOn,
+          durationSeconds: f.seconds,
+        });
+        if (!input) {
+          setSubmit({ state: "too-short" });
+          return;
+        }
+        inputRef.current = input;
+      }
+      const input = inputRef.current;
+      if (!scorecardRef.current) {
+        setSubmit({ state: "working", step: "score" });
+        scorecardRef.current = await scoreCall(input);
+      }
+      setSubmit({ state: "working", step: "save" });
+      const sharePath = await saveCall(input, scorecardRef.current);
+      setSubmit({ state: "done" });
+      router.replace(sharePath);
+    } catch (e) {
+      setSubmit({
+        state: "failed",
+        message: e instanceof StepError ? e.message : "Something went wrong on our side.",
+      });
+    } finally {
+      runningRef.current = false;
+    }
+  }, [persona.id, router]);
+  const submitted = useRef(false);
+  useEffect(() => {
+    if (phase !== "ended") return;
+    // Let the last transcript line and talk-time tick land before the input is built.
+    const id = setTimeout(() => {
+      if (submitted.current) return;
+      submitted.current = true;
+      runSubmit();
+    }, 600);
+    return () => clearTimeout(id);
+  }, [phase, runSubmit]);
 
   // F9b: orb state. The sphere forms when the call goes live and blows away on hang-up.
   const [dissolved, setDissolved] = useState(false);
@@ -438,7 +523,7 @@ export default function PhoneScreen({ persona, useWire }: Props) {
                 <button
                   type="button"
                   className={`${styles.btn} ${styles.solid} ${styles.end}`}
-                  onClick={hangUp}
+                  onClick={() => hangUp("caller")}
                   aria-label="Hang up"
                 >
                   <PhoneGlyph down />
@@ -459,9 +544,47 @@ export default function PhoneScreen({ persona, useWire }: Props) {
           {phase === "ended" && dissolved && (
             <div className={styles.panel}>
               <p className={styles.kicker}>Call with {persona.name}, {formatTime(seconds)}</p>
-              <h1 className={styles.panelTitle}>Scoring your call...</h1>
-              <TalkBar talk={talk} persona={persona.name} />
-              <WhisperLog log={coach.log} enabled={coach.enabled} />
+              {submit.state === "too-short" ? (
+                <>
+                  <h1 className={styles.panelTitle}>That call was too short to score</h1>
+                  <p className={styles.muted}>
+                    We didn&apos;t catch any words, so there&apos;s nothing to judge yet. Give {persona.name} a
+                    proper pitch and you&apos;ll get a full scorecard.
+                  </p>
+                  <a href={`/call/${persona.id}`} className={`${styles.btn} ${styles.solid} ${styles.wide}`}>
+                    Call again
+                  </a>
+                  <Link href="/" className={`${styles.btn} ${styles.ghost}`}>
+                    Back to the menu
+                  </Link>
+                </>
+              ) : submit.state === "failed" ? (
+                <>
+                  <h1 className={styles.panelTitle}>We couldn&apos;t finish your scorecard</h1>
+                  <p className={styles.muted} role="alert">
+                    {submit.message} Your call is still here, so nothing is lost.
+                  </p>
+                  <button
+                    type="button"
+                    className={`${styles.btn} ${styles.solid} ${styles.wide}`}
+                    onClick={runSubmit}
+                  >
+                    Try again
+                  </button>
+                  <TalkBar talk={talk} persona={persona.name} />
+                </>
+              ) : (
+                <>
+                  <h1 className={styles.panelTitle}>
+                    {submit.state === "working" && submit.step === "save"
+                      ? "Saving your scorecard..."
+                      : submit.state === "done"
+                        ? "Opening your scorecard..."
+                        : "Scoring your call..."}
+                  </h1>
+                  <TalkBar talk={talk} persona={persona.name} />
+                </>
+              )}
             </div>
           )}
 

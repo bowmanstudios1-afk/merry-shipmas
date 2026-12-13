@@ -5,8 +5,10 @@
 export const COACH_LIMITS = {
   MIN_GAP_S: 15,
   MAX_PER_MINUTE: 3,
-  /** How long a whisper stays on screen. */
-  SHOW_MS: 4_000,
+  /** Longest a whisper stays on screen if the caller doesn't act on it (F10: 4 s read as broken). */
+  SHOW_MS: 8_000,
+  /** Shortest time on screen before acting on it can clear it, so it never just flickers. */
+  MIN_SHOW_MS: 2_500,
 } as const;
 
 /** Returns accept(t): true if a whisper at t (seconds) may be shown. Remembers the ones it accepts. */

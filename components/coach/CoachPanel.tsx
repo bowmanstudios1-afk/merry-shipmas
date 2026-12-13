@@ -7,15 +7,10 @@ import styles from "./coach.module.css";
 
 /** Whisper text and colour per trigger (brief 3.2). red = stop, amber = ask, green = good. */
 export const WHISPERS: Record<Whisper["type"], { text: string; tone: "red" | "amber" | "green"; icon: string }> = {
-  monologue: { text: "Stop. Ask him a question.", tone: "red", icon: "■" },
+  monologue: { text: "Stop. Ask a question.", tone: "red", icon: "■" },
   silence: { text: "Say something. Ask a question.", tone: "amber", icon: "?" },
   price: { text: "Buying signal. Don't discount.", tone: "green", icon: "✓" },
 };
-
-function formatT(t: number) {
-  const s = Math.floor(t);
-  return `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
-}
 
 export default function CoachPanel({ coach }: { coach: Coach }) {
   const w = coach.current;
@@ -48,30 +43,11 @@ export default function CoachPanel({ coach }: { coach: Coach }) {
             {spec.text}
           </button>
         ) : (
-          <span className={styles.idle}>{coach.enabled ? "Listening..." : "Coach is off"}</span>
+          <span className={styles.idle}>{coach.enabled
+              ? "Quiet for now. I'll nudge you if you ramble, go silent, or discount."
+              : "Coach is off"}</span>
         )}
       </div>
-    </div>
-  );
-}
-
-/** Test view of the in-memory whisper log, shown after the call ends. */
-export function WhisperLog({ log, enabled }: { log: Whisper[]; enabled: boolean }) {
-  return (
-    <div className={styles.log}>
-      <p className={styles.logTitle}>Whisper log (test)</p>
-      {log.length === 0 ? (
-        <p className={styles.logEmpty}>{enabled ? "No whispers this call." : "Coach was off."}</p>
-      ) : (
-        <ol>
-          {log.map((w) => (
-            <li key={`${w.type}-${w.t}`}>
-              <span className={styles[WHISPERS[w.type].tone]}>{formatT(w.t)}</span> {w.type}:{" "}
-              {WHISPERS[w.type].text}
-            </li>
-          ))}
-        </ol>
-      )}
     </div>
   );
 }

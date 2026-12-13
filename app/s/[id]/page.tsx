@@ -1,5 +1,5 @@
 // F10: the shareable scorecard for one saved call. Anyone with the link can open it, no login.
-// Data comes only from loadCall (demo calls today, Xavi's X5 storage later).
+// Data comes only from loadCall (demo calls, plus real calls saved by Xavi's X5 storage).
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
