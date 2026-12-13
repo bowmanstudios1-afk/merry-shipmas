@@ -190,6 +190,8 @@ The Gateway refused the first real request: "To use free AI Gateway credit, add 
 
 _(Shipped / Next and owners / Blockers)_
 
+- 13 Dec: Nebius power-up dropped, no spend; scoring stays on Gemini flash-lite (AI Gateway). F16 cut, branch fred/F16 deleted.
+
 ## Feedback gate (2/2/1)
 
 | Step | Detail | Done |
