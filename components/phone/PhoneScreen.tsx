@@ -26,7 +26,7 @@ const MIC_HELP: BrowserHelp[] = [
     steps: [
       "Click the icon to the left of the web address.",
       "Switch Microphone on (or pick Site settings, then Microphone: Allow).",
-      "Come back here and press Try again.",
+      "Come back here and press Check again.",
     ],
     href: "https://support.google.com/chrome/answer/2693767",
   },
@@ -36,7 +36,7 @@ const MIC_HELP: BrowserHelp[] = [
     steps: [
       "Tap the icon to the left of the web address.",
       "Tap Permissions, then switch Microphone on.",
-      "Press Try again.",
+      "Press Check again.",
     ],
     href: "https://support.google.com/chrome/answer/2693767?co=GENIE.Platform%3DAndroid",
   },
@@ -47,7 +47,7 @@ const MIC_HELP: BrowserHelp[] = [
       "Tap the page menu (aA) in the address bar, then Website Settings.",
       "Set Microphone to Allow.",
       "Using Chrome on iPhone? Open the Settings app, tap Chrome, switch Microphone on.",
-      "Press Try again.",
+      "Press Check again.",
     ],
     href: "https://support.apple.com/guide/iphone/control-access-to-hardware-features-iph168c4bbd5/ios",
   },
@@ -57,7 +57,7 @@ const MIC_HELP: BrowserHelp[] = [
     steps: [
       "In the menu bar, click Safari, then Settings for this website.",
       "Set Microphone to Allow.",
-      "Press Try again.",
+      "Press Check again.",
     ],
     href: "https://support.apple.com/guide/safari/customize-settings-per-website-ibrw7f78f7fe/mac",
   },
@@ -67,7 +67,7 @@ const MIC_HELP: BrowserHelp[] = [
     steps: [
       "Click the lock to the left of the web address.",
       "Open Permissions for this site and set Microphone to Allow.",
-      "Press Try again.",
+      "Press Check again.",
     ],
     href: "https://support.microsoft.com/en-us/windows/privacy/windows-camera-microphone-and-privacy",
   },
@@ -77,7 +77,7 @@ const MIC_HELP: BrowserHelp[] = [
     steps: [
       "Click the crossed-out microphone in the address bar.",
       "Clear the Blocked setting for Use the microphone.",
-      "Press Try again.",
+      "Press Check again.",
     ],
     href: "https://support.mozilla.org/kb/how-manage-your-camera-and-microphone-permissions",
   },
@@ -131,14 +131,44 @@ function formatTime(total: number) {
   return `${m}:${s.toString().padStart(2, "0")}`;
 }
 
-async function micAllowed(): Promise<boolean> {
-  if (!navigator.mediaDevices?.getUserMedia) return false;
+// F10b: the mic is checked on the ringing screen, before Answer, so a blocked or missing mic never
+// starts a call or spends one of the visitor's 3 daily calls (tester note @victoria-2, 13 Dec).
+type MicState = "checking" | "granted" | "prompt" | "denied" | "missing";
+type MicProblem = "denied" | "missing";
+
+async function hasMicDevice(): Promise<boolean> {
+  try {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    return devices.some((d) => d.kind === "audioinput");
+  } catch {
+    return true; // can't tell: let the browser decide when Answer is pressed
+  }
+}
+
+/** Reads the mic state without popping a permission prompt. */
+async function readMic(): Promise<MicState> {
+  if (!navigator.mediaDevices?.getUserMedia) return "missing";
+  if (!(await hasMicDevice())) return "missing";
+  try {
+    const status = await navigator.permissions.query({ name: "microphone" as PermissionName });
+    return status.state === "granted" ? "granted" : status.state === "denied" ? "denied" : "prompt";
+  } catch {
+    return "prompt"; // this browser can't report it (older Firefox, some Safari): it will ask on Answer
+  }
+}
+
+/** Asks for the mic for real (may show the browser's prompt), then lets it go straight away. */
+async function requestMic(): Promise<"granted" | MicProblem> {
+  if (!navigator.mediaDevices?.getUserMedia) return "missing";
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     stream.getTracks().forEach((t) => t.stop());
-    return true;
-  } catch {
-    return false;
+    return "granted";
+  } catch (e) {
+    const name = e instanceof DOMException ? e.name : "";
+    return name === "NotFoundError" || name === "NotReadableError" || name === "OverconstrainedError"
+      ? "missing"
+      : "denied";
   }
 }
 
@@ -184,14 +214,71 @@ export default function PhoneScreen({ persona, useWire }: Props) {
 
   const { startCall, endCall } = useWire(listeners);
 
+  // F10b: mic state on the ringing screen. Kept live, so fixing it in the browser updates the line.
+  const [mic, setMic] = useState<MicState>("checking");
+  const [problem, setProblem] = useState<MicProblem>("denied");
+  const [rechecking, setRechecking] = useState(false);
+  const [stillBlocked, setStillBlocked] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    let status: PermissionStatus | null = null;
+    const refresh = () =>
+      readMic().then((m) => {
+        if (!cancelled) setMic(m);
+      });
+    refresh();
+    navigator.permissions
+      ?.query({ name: "microphone" as PermissionName })
+      .then((s) => {
+        if (cancelled) return;
+        status = s;
+        s.onchange = refresh;
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      if (status) status.onchange = null;
+    };
+  }, []);
+
+  const showFix = useCallback((p: MicProblem) => {
+    setProblem(p);
+    setStillBlocked(false);
+    setPhase("mic-denied");
+  }, []);
+
   const answer = useCallback(async () => {
+    // Known blocked: show the fix, never start the call or spend a daily call. "missing" still asks
+    // the browser below (some list no devices before permission); that fails fast, without a call.
+    if (mic === "denied") {
+      showFix(mic);
+      return;
+    }
     setPhase("checking-mic");
-    if (!(await micAllowed())) {
-      setPhase("mic-denied");
+    const got = await requestMic();
+    setMic(got);
+    if (got !== "granted") {
+      showFix(got);
       return;
     }
     startCall(persona.id);
-  }, [persona.id, startCall]);
+  }, [mic, persona.id, showFix, startCall]);
+
+  // "Check again" on the fix screen: back to the ringing screen once the mic works, so the visitor
+  // still chooses when to answer.
+  const checkAgain = useCallback(async () => {
+    setRechecking(true);
+    const got = await requestMic();
+    setRechecking(false);
+    setMic(got);
+    if (got === "granted") {
+      setStillBlocked(false);
+      setPhase("incoming");
+    } else {
+      setProblem(got);
+      setStillBlocked(true);
+    }
+  }, []);
 
   const hangUp = useCallback(() => {
     if (endedRef.current) return;
@@ -260,7 +347,9 @@ export default function PhoneScreen({ persona, useWire }: Props) {
     phase === "incoming" || phase === "checking-mic"
       ? "01 / 03  Incoming"
       : phase === "mic-denied"
-        ? "01 / 03  Mic blocked"
+        ? problem === "missing"
+          ? "01 / 03  No mic"
+          : "01 / 03  Mic blocked"
         : inCall
           ? "02 / 03  On call"
           : phase === "ended"
@@ -295,6 +384,7 @@ export default function PhoneScreen({ persona, useWire }: Props) {
               <p className={styles.difficulty} data-level={persona.difficulty}>
                 <span className={styles.level}>{persona.difficulty}</span> {persona.description}
               </p>
+              {phase === "incoming" && <MicLine mic={mic} onFix={showFix} />}
               <div className={styles.actions}>
                 <Link href="/" className={`${styles.btn} ${styles.ghost}`} aria-label="Decline">
                   <PhoneGlyph down />
@@ -314,7 +404,15 @@ export default function PhoneScreen({ persona, useWire }: Props) {
             </>
           )}
 
-          {phase === "mic-denied" && <MicDenied persona={persona} onRetry={answer} />}
+          {phase === "mic-denied" && (
+            <MicDenied
+              persona={persona}
+              problem={problem}
+              onRetry={checkAgain}
+              checking={rechecking}
+              stillBlocked={stillBlocked}
+            />
+          )}
 
           {inCall && (
             <>
@@ -441,9 +539,49 @@ function TalkBar({
   );
 }
 
-function MicDenied({ persona, onRetry }: { persona: PersonaDisplay; onRetry: () => void }) {
+/** One line on the ringing screen saying whether the mic will work (F10b). */
+function MicLine({ mic, onFix }: { mic: MicState; onFix: (p: MicProblem) => void }) {
+  if (mic === "denied" || mic === "missing") {
+    return (
+      <p className={styles.micLine} data-state="bad">
+        <span className={styles.micDot} aria-hidden="true" />
+        {mic === "denied" ? "Your mic is blocked:" : "No microphone found:"}{" "}
+        <button type="button" className={styles.micFix} onClick={() => onFix(mic)}>
+          here&apos;s how to fix it
+        </button>
+      </p>
+    );
+  }
+  const text =
+    mic === "granted"
+      ? "Mic ready"
+      : mic === "prompt"
+        ? "Your browser will ask for your mic when you answer"
+        : "Checking your mic...";
+  return (
+    <p className={styles.micLine} data-state={mic === "granted" ? "ok" : "wait"}>
+      <span className={styles.micDot} aria-hidden="true" />
+      {text}
+    </p>
+  );
+}
+
+function MicDenied({
+  persona,
+  problem,
+  onRetry,
+  checking,
+  stillBlocked,
+}: {
+  persona: PersonaDisplay;
+  problem: MicProblem;
+  onRetry: () => void;
+  checking: boolean;
+  stillBlocked: boolean;
+}) {
   const mine = detectBrowser();
   const ordered = [...MIC_HELP].sort((a, b) => Number(b.id === mine) - Number(a.id === mine));
+  const missing = problem === "missing";
   return (
     <div className={`${styles.panel} ${styles.micPanel}`}>
       <div className={styles.micIcon} aria-hidden="true">
@@ -453,32 +591,48 @@ function MicDenied({ persona, onRetry }: { persona: PersonaDisplay; onRetry: () 
           <path d="M4 4l16 16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
       </div>
-      <h1 className={styles.panelTitle}>Your microphone is blocked</h1>
+      <h1 className={styles.panelTitle}>{missing ? "No microphone found" : "Your microphone is blocked"}</h1>
       <p className={styles.muted}>
-        {persona.name} can&apos;t hear you yet. Allow the microphone for this site, then try again. Nothing is
-        recorded until you answer.
+        {missing
+          ? `${persona.name} needs to hear you. Plug in a headset or mic (or close other apps using it), or open this page on a phone or laptop with a mic, then check again.`
+          : `${persona.name} can't hear you yet. Allow the microphone for this site using the steps below, then check again.`}{" "}
+        The call hasn&apos;t started, so none of your 3 daily calls is used.
       </p>
-      <button type="button" className={`${styles.btn} ${styles.solid} ${styles.wide}`} onClick={onRetry}>
-        Try again
+      <button
+        type="button"
+        className={`${styles.btn} ${styles.solid} ${styles.wide}`}
+        onClick={onRetry}
+        disabled={checking}
+      >
+        {checking ? "Checking..." : "Check again"}
       </button>
-      <div className={styles.fixes}>
-        {ordered.map((b) => (
-          <details key={b.id} className={styles.fix} open={b.id === mine}>
-            <summary>
-              {b.label}
-              {b.id === mine && <span className={styles.yours}>Your browser</span>}
-            </summary>
-            <ol>
-              {b.steps.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-            <a href={b.href} target="_blank" rel="noopener noreferrer">
-              Full help page
-            </a>
-          </details>
-        ))}
-      </div>
+      {stillBlocked && !checking && (
+        <p className={styles.stillBlocked} role="status">
+          {missing ? "Still no microphone found." : "Still blocked."} Follow the steps below, then check again.
+          {!missing && " Some browsers need the page reloaded after you change the setting."}
+        </p>
+      )}
+      {/* F17 adds a "Type instead" option here (after X13), for testers whose mic can't be fixed. */}
+      {!missing && (
+        <div className={styles.fixes}>
+          {ordered.map((b) => (
+            <details key={b.id} className={styles.fix} open={b.id === mine}>
+              <summary>
+                {b.label}
+                {b.id === mine && <span className={styles.yours}>Your browser</span>}
+              </summary>
+              <ol>
+                {b.steps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+              <a href={b.href} target="_blank" rel="noopener noreferrer">
+                Full help page
+              </a>
+            </details>
+          ))}
+        </div>
+      )}
       <Link href="/" className={`${styles.btn} ${styles.ghost}`}>
         Back to the menu
       </Link>
