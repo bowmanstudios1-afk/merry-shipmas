@@ -13,7 +13,8 @@ import Orb, { type OrbMode } from "./Orb";
 import { useMicLevel } from "./useMicLevel";
 
 /** Hard cap on call length (brief 2.1 step 6, guardrail 9.1). */
-export const MAX_CALL_SECONDS = 300;
+// 3:00 since F4b, to match the 180 s each call reserves in lib/limits.ts (CALL_CAP_SECONDS).
+export const MAX_CALL_SECONDS = 180;
 
 type BrowserHelp = { id: string; label: string; steps: string[]; href: string };
 
@@ -95,6 +96,35 @@ function detectBrowser(): string {
 
 type Phase = "incoming" | "checking-mic" | CallStatus;
 
+// F4b: when the session route refuses a call over the daily limits, it leaves the reason in a
+// short-lived cookie (the voice wire itself only reports "error"). Read it once, then clear it.
+type Refusal = "visitor" | "site" | "configuration";
+
+const REFUSALS: Record<Refusal, { kicker: string; title: string; body: string }> = {
+  visitor: {
+    kicker: "Daily limit",
+    title: "You've used your 3 calls today, come back tomorrow",
+    body: "Each visitor gets three practice calls a day. Your scorecards are still yours to share.",
+  },
+  site: {
+    kicker: "Daily limit",
+    title: "Today's calls are all used up, come back tomorrow",
+    body: "Everyone shares one daily budget of practice minutes while this is a free beta.",
+  },
+  configuration: {
+    kicker: "Paused",
+    title: "Calls are paused for a moment",
+    body: "We couldn't check today's call budget, so we didn't start the call. Try again in a few minutes.",
+  },
+};
+
+function takeRefusal(): Refusal | null {
+  const match = document.cookie.match(/(?:^|;\s*)ccsp_refusal=(visitor|site|configuration)(?:;|$)/);
+  if (!match) return null;
+  document.cookie = "ccsp_refusal=; Path=/; Max-Age=0; SameSite=Lax";
+  return match[1] as Refusal;
+}
+
 function formatTime(total: number) {
   const m = Math.floor(total / 60);
   const s = total % 60;
@@ -119,6 +149,7 @@ export default function PhoneScreen({ persona, useWire }: Props) {
   const [lastLine, setLastLine] = useState<CallLine | null>(null);
   const [speaking, setSpeaking] = useState<Speaking>({ caller: false, persona: false });
   const [seconds, setSeconds] = useState(0);
+  const [refusal, setRefusal] = useState<Refusal | null>(null);
   // Talk time per side, in seconds, from the wire's speaking state (hook 5).
   const [talk, setTalk] = useState({ caller: 0, persona: 0 });
   const speakingRef = useRef(speaking);
@@ -135,6 +166,7 @@ export default function PhoneScreen({ persona, useWire }: Props) {
         // The wire's "ringing" is our incoming screen. Ignore anything once the call has ended.
         if (endedRef.current) return;
         if (status === "ended") endedRef.current = true;
+        if (status === "error") setRefusal(takeRefusal());
         setPhase(status === "ringing" ? "incoming" : status);
       },
       onLine: (line) => setLastLine(line),
@@ -198,12 +230,18 @@ export default function PhoneScreen({ persona, useWire }: Props) {
     hangUpRef.current = hangUp;
   });
   const inCall = phase === "connecting" || phase === "live";
+  // Only on unmount: a cleanup tied to inCall also fired on connecting -> error, which turned a
+  // refused or failed call into "Call ended" and a scorecard for a call that never happened (F4b).
+  const inCallRef = useRef(inCall);
   useEffect(() => {
-    if (!inCall) return;
-    return () => {
-      if (!endedRef.current) hangUpRef.current();
-    };
-  }, [inCall]);
+    inCallRef.current = inCall;
+  });
+  useEffect(
+    () => () => {
+      if (inCallRef.current && !endedRef.current) hangUpRef.current();
+    },
+    [],
+  );
 
   // F9b: orb state. The sphere forms when the call goes live and blows away on hang-up.
   const [dissolved, setDissolved] = useState(false);
@@ -227,7 +265,9 @@ export default function PhoneScreen({ persona, useWire }: Props) {
           ? "02 / 03  On call"
           : phase === "ended"
             ? "03 / 03  Scoring"
-            : "-- / 03  Dropped";
+            : refusal
+              ? "-- / 03  Limit"
+              : "-- / 03  Dropped";
   const who = speaking.persona ? `${persona.name} is talking` : speaking.caller ? "You're talking" : "Listening";
 
   return (
@@ -327,7 +367,18 @@ export default function PhoneScreen({ persona, useWire }: Props) {
             </div>
           )}
 
-          {phase === "error" && (
+          {phase === "error" && refusal && (
+            <div className={styles.panel}>
+              <p className={styles.kicker}>{REFUSALS[refusal].kicker}</p>
+              <h1 className={styles.panelTitle}>{REFUSALS[refusal].title}</h1>
+              <p className={styles.muted}>{REFUSALS[refusal].body}</p>
+              <Link href="/" className={`${styles.btn} ${styles.ghost}`}>
+                Back to the menu
+              </Link>
+            </div>
+          )}
+
+          {phase === "error" && !refusal && (
             <div className={styles.panel}>
               <p className={styles.kicker}>Error</p>
               <h1 className={styles.panelTitle}>The call dropped</h1>

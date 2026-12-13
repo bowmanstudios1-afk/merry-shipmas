@@ -136,6 +136,16 @@ The Gateway refused the first real request: "To use free AI Gateway credit, add 
 - PR #16. Tests 5/5: landing at 375px and 1280px (no sideways scroll, 0 call links, 2 "Opening soon"); /log at 375px; scorecard at 375px (count-up 60 → 100); reduced motion (still orb, score shows its final number at once). Build and lint pass.
 - Screenshots: `docs/screenshots/v1.4-landing-{phone,desktop}.png`, `docs/screenshots/v1.4-landing-phone-full.png`, `docs/screenshots/v1.4-log-phone.png`, `docs/screenshots/v1.4-scorecard-phone.png` (before: `v1.2-landing-phone.png`).
 
+### v1.8 public beta | 2026-12-13 | shipped by Freddie (F4b)
+- Calls are open to the public. "Call Dave" and all three persona cards link to a call; the landing page says "Free public beta: 3 practice calls a day each", with the AI notice and the "don't say your real name" note right under the button.
+- The session route (`app/api/session/elevenlabs/route.ts`) now reserves each call with Xavi's `lib/limits.ts` before asking ElevenLabs for a token, and always forwards the visitor cookie. Refusals return 429 (visitor or site cap) or 503 (limits not configured).
+- Friendly refusal screens on the call page: "You've used your 3 calls today, come back tomorrow", "Today's calls are all used up, come back tomorrow", and "Calls are paused for a moment" when the limit store can't be reached.
+- Bug fixed on the call screen: a call that failed while connecting jumped to "Call ended / Scoring your call" for a call that never happened. It now shows the error or refusal screen.
+- Tests 5/5, local, 375px phone width, Upstash mocked: (1) 3 calls from one visitor are let through; (2) the 4th is refused with the visitor screen; (3) a new visitor past the site budget gets the site screen; (4) limit store down shows "Calls are paused"; (5) landing "Call Dave" links to /call/dave with both notices visible. Build and lint pass.
+- Merry Shipmas user counter (`/u.js`, project `ai-cold-call-sparring-partner-f14e43`) added to every page in `app/layout.tsx`.
+- Calls now hang up at 3:00 (was 5:00), to match the 180 s each call reserves against the daily budget.
+- Not yet: live check. Waits on Xavi's KV_REST_API_* fallback in lib/limits.ts; until then production refuses every call with "Calls are paused".
+
 ### v1.7 | 2026-12-12 | shipped by Freddie (F10 head start, PR #18)
 - Shareable scorecard page `/s/[id]` works on demo data: `/s/demo-good`, `/s/demo-bad-opener`, `/s/demo-discount-cave` (3 Dave calls scored once by the live model, stored as JSON). Same frame and type as the rest of the site, "Try the call yourself" and "Copy link" buttons, per-call link preview text ("Lost Dave at 0:41...").
 - Unknown or expired links show "This scorecard has expired or doesn't exist" with a link to try a call. One loader (`components/scorecard/loadCall.ts`) is the only file to change when Xavi's storage (X5) lands; `SavedCall` type proposed to Xavi as the X5 contract.
