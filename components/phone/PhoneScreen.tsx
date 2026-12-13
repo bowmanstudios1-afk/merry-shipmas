@@ -14,6 +14,8 @@ import Frame from "./Frame";
 import Orb, { type OrbMode } from "./Orb";
 import { useMicLevel } from "./useMicLevel";
 import { buildInput, saveCall, scoreCall, StepError } from "./submitCall";
+import { noteCallStarted, noteRefused } from "./dailyCalls";
+import NextCall from "./NextCall";
 
 /** Hard cap on call length (brief 2.1 step 6, guardrail 9.1). */
 // 3:00 since F4b, to match the 180 s each call reserves in lib/limits.ts (CALL_CAP_SECONDS).
@@ -211,7 +213,12 @@ export default function PhoneScreen({ persona, useWire }: Props) {
         // The wire's "ringing" is our incoming screen. Ignore anything once the call has ended.
         if (endedRef.current) return;
         if (status === "ended") endedRef.current = true;
-        if (status === "error") setRefusal(takeRefusal());
+        if (status === "error") {
+          const r = takeRefusal();
+          if (r === "visitor" || r === "site") noteRefused(r);
+          setRefusal(r);
+        }
+        if (status === "live") noteCallStarted();
         setPhase(status === "ringing" ? "incoming" : status);
       },
       onLine: (line) => {
@@ -551,12 +558,12 @@ export default function PhoneScreen({ persona, useWire }: Props) {
                     We didn&apos;t catch any words, so there&apos;s nothing to judge yet. Give {persona.name} a
                     proper pitch and you&apos;ll get a full scorecard.
                   </p>
-                  <a href={`/call/${persona.id}`} className={`${styles.btn} ${styles.solid} ${styles.wide}`}>
-                    Call again
-                  </a>
-                  <Link href="/" className={`${styles.btn} ${styles.ghost}`}>
-                    Back to the menu
-                  </Link>
+                  <NextCall
+                    persona={persona}
+                    primary={`${styles.btn} ${styles.solid} ${styles.wide}`}
+                    secondary={`${styles.btn} ${styles.ghost}`}
+                    note={styles.callsLeft}
+                  />
                 </>
               ) : submit.state === "failed" ? (
                 <>
@@ -572,6 +579,13 @@ export default function PhoneScreen({ persona, useWire }: Props) {
                     Try again
                   </button>
                   <TalkBar talk={talk} persona={persona.name} />
+                  <p className={styles.orNext}>Or leave this one and start fresh:</p>
+                  <NextCall
+                    persona={persona}
+                    primary={`${styles.btn} ${styles.ghost} ${styles.wide}`}
+                    secondary={`${styles.btn} ${styles.ghost}`}
+                    note={styles.callsLeft}
+                  />
                 </>
               ) : (
                 <>
