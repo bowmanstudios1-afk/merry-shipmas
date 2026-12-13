@@ -64,101 +64,102 @@
 }
 
 .check {
-  padding: 0.75rem 0.85rem;
+  padding: 1.15rem 1.1rem 1.25rem;
   background: var(--bg);
-  border-left: 2px solid var(--stop-soft);
 }
 
-.check[data-pass="true"] {
-  border-left-color: var(--go-soft);
-}
-
-.checkHead {
+.checkHead,
+.momentHead {
   display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-}
-
-.mark {
-  font-weight: 800;
-  color: var(--stop-soft);
-}
-
-.check[data-pass="true"] .mark {
-  color: var(--go-soft);
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 
 .checkLabel {
-  flex: 1;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
   font-weight: 600;
-  font-size: 0.95rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
-.verdict {
+/* The only place red or green appears. The word carries the result; colour only repeats it. */
+.chip {
+  flex: none;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
+  line-height: 1;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  opacity: 0.65;
+  padding: 0.3rem 0.45rem 0.25rem;
+  border: 1px solid rgba(255, 138, 141, 0.5);
+  color: var(--stop-soft);
+}
+
+.chip[data-pass="true"] {
+  border-color: rgba(143, 220, 170, 0.5);
+  color: var(--go-soft);
 }
 
 .quote,
 .rewrite,
 .reaction {
-  margin: 0.45rem 0 0;
-  font-size: 0.9rem;
-  line-height: 1.4;
+  margin: 0.85rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
 }
 
 .quote {
-  opacity: 0.85;
+  color: var(--text-2);
 }
 
 .reaction {
-  opacity: 0.75;
+  color: var(--text-3);
   font-style: italic;
 }
 
+/* The better line is the hero: white, a touch bigger, set off by a hairline. */
 .rewrite {
-  color: var(--go-soft);
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 500;
 }
 
 .tag {
   display: block;
   font-family: var(--font-mono);
   font-size: 0.6875rem;
+  font-weight: 400;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  opacity: 0.6;
-  color: var(--text);
+  color: var(--text-3);
   font-style: normal;
-  margin-bottom: 0.1rem;
+  margin-bottom: 0.3rem;
+}
+
+.momentHead .tag {
+  margin: 0;
 }
 
 .moment {
-  padding: 1rem;
-  background: rgba(229, 72, 77, 0.08);
-  border: 1px solid rgba(255, 138, 141, 0.45);
-}
-
-.moment[data-kept="true"] {
-  background: rgba(47, 180, 90, 0.08);
-  border-color: rgba(143, 220, 170, 0.45);
+  padding: 1.15rem 1.1rem 1.25rem;
+  border: 1px solid var(--line);
 }
 
 .momentTitle {
-  margin: 0;
+  margin: 0.75rem 0 0;
   font-family: var(--font-display);
   font-size: 1.75rem;
   font-weight: 600;
   font-stretch: 112%;
   line-height: 1.05;
   letter-spacing: -0.02em;
-  color: var(--stop-soft);
-}
-
-.moment[data-kept="true"] .momentTitle {
-  color: var(--go-soft);
+  color: var(--text);
 }
 
 .time {
@@ -167,7 +168,7 @@
 
 .momentSub {
   margin: 0.35rem 0 0;
-  opacity: 0.8;
+  color: var(--text-2);
 }
 
 .stats {
@@ -181,7 +182,7 @@
 
 .stat,
 .coachGrid > div {
-  padding: 0.8rem 0.9rem;
+  padding: 1rem 1.1rem;
   background: var(--bg);
 }
 
@@ -191,7 +192,7 @@
   font-size: 0.6875rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  opacity: 0.6;
+  color: var(--text-3);
 }
 
 .stats dd,
@@ -206,7 +207,7 @@
   display: block;
   font-size: 0.75rem;
   font-weight: 400;
-  opacity: 0.6;
+  color: var(--text-3);
   margin-top: 0.15rem;
 }
 
@@ -234,10 +235,11 @@
 .coachTitle {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 400;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  opacity: 0.6;
+  color: var(--text-3);
 }
 
 .coachGrid {
@@ -251,8 +253,10 @@
 
 .coachNone {
   margin: 0;
-  font-size: 0.9rem;
-  opacity: 0.75;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  font-size: 0.9375rem;
+  color: var(--text-2);
 }
 
 .buttons {

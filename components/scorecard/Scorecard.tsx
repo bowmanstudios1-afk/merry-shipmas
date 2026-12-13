@@ -44,49 +44,53 @@ export function Scorecard({ data, onCallAgain, onHarder, onCopyLink, actions }: 
 
       <ol className={styles.checks}>
         {data.checks.map((c) => (
-          <li key={c.id} className={styles.check} data-pass={c.pass}>
+          <li key={c.id} className={styles.check}>
             <div className={styles.checkHead}>
-              <span className={styles.mark} aria-hidden="true">
-                {c.pass ? "✓" : "✗"}
+              <p className={styles.checkLabel}>{c.label}</p>
+              <span className={styles.chip} data-pass={c.pass}>
+                {c.pass ? "Hit" : "Miss"}
               </span>
-              <span className={styles.checkLabel}>{c.label}</span>
-              <span className={styles.verdict}>{c.pass ? "Pass" : "Fail"}</span>
             </div>
-            {c.quote ? (
-              <p className={styles.quote}>
-                <span className={styles.tag}>You said{c.t !== null ? ` at ${formatTime(c.t)}` : ""}</span>“{c.quote}”
-              </p>
-            ) : (
-              <p className={styles.quote}>
-                <span className={styles.tag}>You said</span>nothing
+            <p className={styles.quote}>
+              <span className={styles.tag}>You said{c.quote && c.t !== null ? ` · ${formatTime(c.t)}` : ""}</span>
+              {c.quote ? `“${c.quote}”` : "Nothing for this one."}
+            </p>
+            {c.rewrite && (
+              <p className={styles.rewrite}>
+                <span className={styles.tag}>Try</span>“{c.rewrite}”
               </p>
             )}
-            <p className={styles.rewrite}>
-              <span className={styles.tag}>Better</span>“{c.rewrite}”
-            </p>
           </li>
         ))}
       </ol>
 
-      <section className={styles.moment} data-kept={o.kept} aria-label="The moment that decided the call">
+      <section className={styles.moment} aria-label="The moment that decided the call">
+        <div className={styles.momentHead}>
+          <span className={styles.tag}>Turning point</span>
+          <span className={styles.chip} data-pass={o.kept}>
+            {o.kept ? "Kept" : "Lost"}
+          </span>
+        </div>
         {o.kept ? (
           <>
-            <h2 className={styles.momentTitle}>YOU KEPT THEM</h2>
+            <h2 className={styles.momentTitle}>You kept them</h2>
             <p className={styles.momentSub}>{p.name} agreed to a next step.</p>
             {o.quote && (
               <p className={styles.quote}>
-                <span className={styles.tag}>The line that won it{o.t !== null ? ` (${formatTime(o.t)})` : ""}</span>“
+                <span className={styles.tag}>The line that won it{o.t !== null ? ` · ${formatTime(o.t)}` : ""}</span>“
                 {o.quote}”
               </p>
             )}
-            <p className={styles.rewrite}>
-              <span className={styles.tag}>Even sharper</span>“{o.rewrite}”
-            </p>
+            {o.rewrite && (
+              <p className={styles.rewrite}>
+                <span className={styles.tag}>Even sharper</span>“{o.rewrite}”
+              </p>
+            )}
           </>
         ) : (
           <>
             <h2 className={styles.momentTitle}>
-              YOU LOST THEM AT <span className={styles.time}>{formatTime(o.t)}</span>
+              You lost them at <span className={styles.time}>{formatTime(o.t)}</span>
             </h2>
             {o.quote && (
               <p className={styles.quote}>
@@ -98,9 +102,11 @@ export function Scorecard({ data, onCallAgain, onHarder, onCopyLink, actions }: 
                 <span className={styles.tag}>{p.name}</span>“{o.reaction}”
               </p>
             )}
-            <p className={styles.rewrite}>
-              <span className={styles.tag}>Say this instead</span>“{o.rewrite}”
-            </p>
+            {o.rewrite && (
+              <p className={styles.rewrite}>
+                <span className={styles.tag}>Try</span>“{o.rewrite}”
+              </p>
+            )}
           </>
         )}
       </section>
