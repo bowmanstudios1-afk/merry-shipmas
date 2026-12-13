@@ -112,6 +112,26 @@ Hostile-user review notes:
 - Even when `CALLS_OPEN` flips, Priya and Margaret stay "Coming soon" (they are still on the fake wire until F11); only Dave becomes a link.
 - The mic-blocked steps are written from each browser's current menus; not checked on a real iPhone/Android yet.
 
+### Feature: Shareable scorecard /s/[id], F10 head start (owner: Freddie)
+
+Fixture data only until X5 lands. Demo ids `demo-good`, `demo-bad-opener`, `demo-discount-cave`: the 3 Dave fixtures scored once by the live model (`gemini-2.5-flash-lite`, 12 Dec, results 100 KEPT 1:14 / 0 lost 0:26 / 20 lost 0:41) and stored in `components/scorecard/demo-calls.json`. Loader: `components/scorecard/loadCall.ts` (the one file X5 changes). Run on `npm run dev` in the in-app browser and Playwright Chromium, plus `npm start` for the unknown id.
+
+| # | As a user I... | Expected | Desktop | Phone | Date run |
+|---|----------------|----------|---------|-------|----------|
+| 1 | open `/s/demo-discount-cave` on a phone | the full scorecard in the site frame, "YOU LOST THEM AT 0:41", no sideways scroll | n/a | pass (375x812, scrollWidth 375; `v1.7-share-phone.png`) | 2026-12-12 |
+| 2 | open `/s/demo-bad-opener` on a laptop | same scorecard, centred in the hairline frame, title "0/100 cold-calling Dave" | pass (1280x800; `v1.7-share-desktop.png`) | n/a | 2026-12-12 |
+| 3 | open `/s/not-a-real-id`, and a demo whose expiresAt is in the past | "This scorecard has expired or doesn't exist" + "Try a call" link, noindex; never a crash or blank page | pass (dev: 404; expired demo: 404 with the same page, 200 again once restored) | pass (`v1.7-share-notfound-phone.png`; `npm start`: same page) | 2026-12-12 |
+| 4 | open a demo link in a second browser (no shared state) | same scorecard; page title and og:title/description say score and moment ("Lost Dave at 0:41...") | pass (Playwright Chromium after the in-app browser; no page errors) | pass | 2026-12-12 |
+| 5 | press "Copy link" | clipboard gets the page URL and the button says "Link copied"; if the browser blocks the clipboard, the link appears selected to copy by hand | pass (in-app browser blocks the clipboard: fallback shown with `http://localhost:3000/s/demo-good` selected) | pass | 2026-12-12 |
+
+Hostile-user review notes:
+- On the production build (Partial Prerender) an unknown id returns HTTP 200, not 404: the page shell streams before the lookup. Visitors see the right "expired" page and it is `noindex`; only the status code differs. Fine for sharing; revisit if it matters.
+- The share page swaps the 3 end-of-call buttons for "Try the call yourself" and "Copy link" (new optional `actions` prop on Scorecard). The live call's end screen is unchanged. A viewer is not the caller, so "Call again" made no sense there.
+- "Try a call" goes to the landing page, which decides whether calls are open (`CALLS_OPEN`), so a shared link never bypasses the fair-use gate.
+- Demo calls never expire (expiresAt 2099); real calls will use X5's 30 days, checked per request (`io()` before reading the clock).
+- Model artefacts kept as scored, not hand-edited: a rewrite with "[Caller Name]" (bad-opener) and a "Better" line identical to the quote (good call, relevance check). F7 prompt follow-up, not F10.
+- Link previews are text only (title + description); no preview image yet.
+
 ## Test-off: once both test pages are built (brief section 6)
 
 Dave only. A stack passes only if it passes every line. F7b fills the ElevenLabs column, X5b the OpenAI column.
