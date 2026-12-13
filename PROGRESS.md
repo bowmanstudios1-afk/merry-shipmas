@@ -136,6 +136,13 @@ The Gateway refused the first real request: "To use free AI Gateway credit, add 
 - PR #16. Tests 5/5: landing at 375px and 1280px (no sideways scroll, 0 call links, 2 "Opening soon"); /log at 375px; scorecard at 375px (count-up 60 → 100); reduced motion (still orb, score shows its final number at once). Build and lint pass.
 - Screenshots: `docs/screenshots/v1.4-landing-{phone,desktop}.png`, `docs/screenshots/v1.4-landing-phone-full.png`, `docs/screenshots/v1.4-log-phone.png`, `docs/screenshots/v1.4-scorecard-phone.png` (before: `v1.2-landing-phone.png`).
 
+### v2.1 scorecard restyle | 2026-12-13 | shipped by Freddie (F18, PR #28)
+- F18 scorecard restyle (styling only, no scoring or data changes): the red/green side stripe on the checks is gone. Each check is a plain hairline-grid row with a display-font label and a small mono HIT / MISS tag (the only colour left); "YOU SAID" in grey, then "TRY" with the better line in white. The turning-point box has a thin border, a mono TURNING POINT label and a KEPT / LOST tag. Stats and coach boxes use the same padding and labels.
+- Why: Freddie's note after his live F10 call: the checks "don't look polished or modern, don't fit the website".
+- Tests at 375px and desktop: mostly failed call, mostly passed call, very long quote (nothing off-screen), check with no better line. Build and lint pass. Live deploy of 25f7641: Vercel READY.
+- Screenshots: before/after in PR #28 (https://github.com/bowmanstudios1-afk/merry-shipmas/pull/28), served from branch `fred/F18-screenshots` (keep until after submission).
+- Merry Shipmas: not posted yet; goes out as v3 together with F19 (line by line).
+
 ### v2.0 real calls now end on a shareable scorecard | 2026-12-13 | shipped by Freddie (F10)
 - The bug (Freddie's real Priya call, 13 Dec): when a call ended, the screen said "Scoring your call..." forever. Nothing ever sent the call to be scored, so every real call dead-ended.
 - Now: on hang-up the call screen builds the scorecard input from the call (transcript, coach whispers, talk time, who ended it, coach on/off, length), scores it (`/api/score`), saves it (Xavi's `/api/calls`) and opens `/s/<id>`, a link anyone can open on any device for 30 days.
