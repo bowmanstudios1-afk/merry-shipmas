@@ -21,7 +21,7 @@ const STEPS = [
   { title: "Pick who you call", text: "Priya is easy, Dave is grumpy, Margaret has heard every pitch going." },
   {
     title: "Answer and pitch",
-    text: "Talk through your microphone. A coach whispers when you ramble or go quiet. Five minutes, max.",
+    text: "Talk through your microphone. A coach whispers when you ramble or go quiet. Three minutes, max.",
   },
   {
     title: "Get the scorecard",

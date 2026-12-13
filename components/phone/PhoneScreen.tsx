@@ -13,7 +13,8 @@ import Orb, { type OrbMode } from "./Orb";
 import { useMicLevel } from "./useMicLevel";
 
 /** Hard cap on call length (brief 2.1 step 6, guardrail 9.1). */
-export const MAX_CALL_SECONDS = 300;
+// 3:00 since F4b, to match the 180 s each call reserves in lib/limits.ts (CALL_CAP_SECONDS).
+export const MAX_CALL_SECONDS = 180;
 
 type BrowserHelp = { id: string; label: string; steps: string[]; href: string };
 

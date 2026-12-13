@@ -142,7 +142,8 @@ The Gateway refused the first real request: "To use free AI Gateway credit, add 
 - Friendly refusal screens on the call page: "You've used your 3 calls today, come back tomorrow", "Today's calls are all used up, come back tomorrow", and "Calls are paused for a moment" when the limit store can't be reached.
 - Bug fixed on the call screen: a call that failed while connecting jumped to "Call ended / Scoring your call" for a call that never happened. It now shows the error or refusal screen.
 - Tests 5/5, local, 375px phone width, Upstash mocked: (1) 3 calls from one visitor are let through; (2) the 4th is refused with the visitor screen; (3) a new visitor past the site budget gets the site screen; (4) limit store down shows "Calls are paused"; (5) landing "Call Dave" links to /call/dave with both notices visible. Build and lint pass.
-- Merry Shipmas user counter: wired in `app/layout.tsx`, switched off until the project slug is pasted in.
+- Merry Shipmas user counter (`/u.js`, project `ai-cold-call-sparring-partner-f14e43`) added to every page in `app/layout.tsx`.
+- Calls now hang up at 3:00 (was 5:00), to match the 180 s each call reserves against the daily budget.
 - Not yet: live check. Waits on Xavi's KV_REST_API_* fallback in lib/limits.ts; until then production refuses every call with "Calls are paused".
 
 ### v1.7 | 2026-12-12 | shipped by Freddie (F10 head start, PR #18)

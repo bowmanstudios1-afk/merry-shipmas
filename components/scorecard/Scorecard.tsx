@@ -17,7 +17,7 @@ type Props = {
   actions?: ReactNode;
 };
 
-const ENDED = { persona: "hung up", caller: "You hung up", timeout: "5:00 limit" } as const;
+const ENDED = { persona: "hung up", caller: "You hung up", timeout: "3:00 limit" } as const;
 
 export function Scorecard({ data, onCallAgain, onHarder, onCopyLink, actions }: Props) {
   const p = PERSONAS[data.persona];

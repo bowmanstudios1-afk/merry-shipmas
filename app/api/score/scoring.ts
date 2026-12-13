@@ -24,7 +24,7 @@ export const LIMITS = {
   maxLineChars: 1_500,
   maxTotalChars: 30_000,
   maxWhispers: 60,
-  /** Calls are capped at 5:00; allow a little slack. */
+  /** Calls are capped at 3:00 (F4b); 360 leaves room for older 5:00 calls. */
   maxSeconds: 360,
 };
 
