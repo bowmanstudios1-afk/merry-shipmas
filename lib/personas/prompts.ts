@@ -100,3 +100,13 @@ export const DAVE_ELEVENLABS = {
   /** Built-in system tool: the server ends the call when Dave calls it. */
   systemTools: ["end_call"],
 } as const;
+
+/** One ElevenLabs agent per persona (F11). Same LLM, end_call tool and settings as
+ *  Dave's (duplicated from him); only the prompt, first message and voice differ
+ *  (brief 1.1). Agent IDs are not secret: the token route needs our API key too.
+ *  Priya: library voice "Lucy - Natural Conversation". Margaret: "Catherine - British English". */
+export const ELEVENLABS_AGENT_IDS: Record<PersonaId, string> = {
+  priya: "agent_6801m9jdgm6renv8m4rfe4af8f89",
+  dave: DAVE_ELEVENLABS.agentId,
+  margaret: "agent_1101m9jdgnftfp1sfeh5e9fb5x8m",
+};

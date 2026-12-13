@@ -107,6 +107,12 @@ The Gateway refused the first real request: "To use free AI Gateway credit, add 
 4. Let Dave hang up on you; check the whisper log appears after the call.
 5. Tell Claude "Dave call passed" (or what went wrong), and how many seconds it took, so EVALS.md row 6 gets filled in.
 
+### v1.3 | 2026-12-11 | shipped by Freddie
+- F11: Priya and Margaret on the real ElevenLabs engine. One agent per persona, copied from Dave's (same LLM, end_call tool and settings), with their own prompt, first line and British voice (Priya "Lucy", Margaret "Catherine"). Agent IDs in `lib/personas/prompts.ts`.
+- `/api/session/elevenlabs` takes `{ persona }` and fetches that persona's token; no body still means Dave, so Dave is unchanged. Unknown persona: 400. Network failure: clean 502.
+- /call/priya and /call/margaret use the live phone screen. The difficulty menu marks all 3 ready, but every row still says "Opening soon" and links nowhere until F4b flips `CALLS_OPEN`.
+- PR #14. Needs Xavi's one-line wire change (send the persona) merged first. Tests 4/5 (EVALS.md, F11); the 10-calls-per-persona run waits for a home network. Build and lint pass.
+
 ### v1.2 | 2026-12-10 | shipped by Freddie (overnight run)
 - F9 + F12: one design pass so the whole site reads as one product. Shared colour, type and spacing tokens in `app/globals.css`; Bricolage Grotesque (headlines) and Instrument Sans (text) through `next/font`, no new dependency.
 - Landing page: leads with the one-sentence identity under the headline, one "Call Dave" button (shows "Opening soon" and links nowhere until F4b flips `CALLS_OPEN`), the AI notice and the "don't use real names" note above the fold, the 3 callers as a call list (Easy Priya, Medium Dave, Hard Margaret), how it works in 3 steps, a link to this build log and the roadmap line.
