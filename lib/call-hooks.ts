@@ -33,6 +33,10 @@ export type EndReason = { reason: "persona" | "caller" | "timeout" };
 export type CallHooks = {
   /** 1. Phone screen calls this when Answer is pressed. */
   startCall: (persona: PersonaId) => void;
+  /** Optional text-only fallback. Starts the same agent without opening a microphone. */
+  startTextCall?: (persona: PersonaId) => void;
+  /** Sends one caller line during a text-only call. */
+  sendText?: (text: string) => void;
   /** 2. Phone screen calls this when Hang up is pressed or 5:00 is reached. */
   endCall: () => void;
   /** 3. Wire calls this; phone screen listens. Call status changed. */

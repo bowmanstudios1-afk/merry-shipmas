@@ -5,15 +5,18 @@
 // (lib/call-hooks.ts). Thin on purpose: SDK callbacks in, hook calls out.
 import { useConversation } from "@elevenlabs/react";
 import { useCallback, useEffect, useRef } from "react";
-import type { EndReason, PersonaId, Speaking } from "@/lib/call-hooks";
+import type { CallHooks, EndReason, PersonaId, Speaking } from "@/lib/call-hooks";
 import type { CallControls, CallListeners } from "@/components/phone/wire";
 import { CALL_CAP_SECONDS } from "./callConfig";
 import { COACH, createCoachTriggers } from "./coachTriggers";
+import { sessionOptions } from "./sessionOptions";
 
 /** How often the coach timers are checked while live. */
 const COACH_TICK_MS = 250;
 
-export function useElevenLabsWire(listeners: CallListeners): CallControls {
+type ElevenLabsControls = CallControls & Pick<CallHooks, "startTextCall" | "sendText">;
+
+export function useElevenLabsWire(listeners: CallListeners): ElevenLabsControls {
   const l = useRef(listeners);
   useEffect(() => {
     l.current = listeners;
@@ -22,6 +25,7 @@ export function useElevenLabsWire(listeners: CallListeners): CallControls {
   const connectedAt = useRef(0);
   const endReason = useRef<EndReason["reason"] | null>(null);
   const finished = useRef(false);
+  const textMode = useRef(false);
   const speaking = useRef<Speaking>({ caller: false, persona: false });
   const personaSpeaking = useRef(false);
 
@@ -32,7 +36,7 @@ export function useElevenLabsWire(listeners: CallListeners): CallControls {
   const coach = useRef<ReturnType<typeof createCoachTriggers> | null>(null);
   useEffect(() => {
     coach.current = createCoachTriggers((type, now) => {
-      if (finished.current || !connectedAt.current) return;
+      if (textMode.current || finished.current || !connectedAt.current) return;
       l.current.onWhisper({ type, t: (now - connectedAt.current) / 1000 });
     });
   }, []);
@@ -85,15 +89,21 @@ export function useElevenLabsWire(listeners: CallListeners): CallControls {
     onMessage: ({ message, source }) => {
       if (!message.trim()) return;
       // agent_response: check for price words as soon as it arrives, before the line is shown.
-      if (source !== "user") coach.current?.agentResponse(message, Date.now());
+      if (!textMode.current && source !== "user") coach.current?.agentResponse(message, Date.now());
       l.current.onLine({ who: source === "user" ? "caller" : "persona", text: message, t: since() });
     },
     onModeChange: ({ mode }) => {
+      if (textMode.current) {
+        personaSpeaking.current = false;
+        setSpeaking({ caller: false, persona: false });
+        return;
+      }
       personaSpeaking.current = mode === "speaking";
       coach.current?.persona(personaSpeaking.current, Date.now());
       setSpeaking({ caller: speaking.current.caller, persona: personaSpeaking.current });
     },
     onVadScore: ({ vadScore }) => {
+      if (textMode.current) return;
       coach.current?.vad(vadScore, Date.now());
       setSpeaking({ caller: vadScore >= COACH.VAD_SPEAKING, persona: speaking.current.persona });
     },
@@ -119,7 +129,7 @@ export function useElevenLabsWire(listeners: CallListeners): CallControls {
     },
   });
 
-  const { startSession, endSession } = conversation;
+  const { startSession, endSession, sendUserMessage } = conversation;
   const endSessionRef = useRef(endSession);
   useEffect(() => {
     endSessionRef.current = endSession;
@@ -135,8 +145,9 @@ export function useElevenLabsWire(listeners: CallListeners): CallControls {
     };
   }, []);
 
-  const startCall = useCallback(
-    async (persona: PersonaId) => {
+  const start = useCallback(
+    async (persona: PersonaId, asText: boolean) => {
+      textMode.current = asText;
       l.current.onStatus("connecting");
       try {
         const res = await fetch("/api/session/elevenlabs", {
@@ -148,8 +159,7 @@ export function useElevenLabsWire(listeners: CallListeners): CallControls {
         if (!res.ok || !token) throw new Error("no token");
         if (finished.current) return; // Hung up while connecting.
         await startSession({
-          conversationToken: token,
-          connectionType: "webrtc",
+          ...sessionOptions(token, asText),
           // Dave hangs up himself (brief 1.2) with ElevenLabs' built-in end_call tool:
           // the server closes the session, and onDisconnect reports reason "agent".
         });
@@ -161,6 +171,18 @@ export function useElevenLabsWire(listeners: CallListeners): CallControls {
     [startSession],
   );
 
+  const startCall = useCallback((persona: PersonaId) => start(persona, false), [start]);
+  const startTextCall = useCallback((persona: PersonaId) => start(persona, true), [start]);
+
+  const sendText = useCallback(
+    (text: string) => {
+      const line = text.trim();
+      if (!line || !textMode.current || !connectedAt.current || finished.current) return;
+      sendUserMessage(line);
+    },
+    [sendUserMessage],
+  );
+
   const endCall = useCallback(() => {
     if (finished.current) return;
     // The wire owns the cap timer; a UI-triggered end is the caller hanging up.
@@ -170,5 +192,5 @@ export function useElevenLabsWire(listeners: CallListeners): CallControls {
     finish(reason);
   }, [finish]);
 
-  return { startCall, endCall };
+  return { startCall, startTextCall, sendText, endCall };
 }

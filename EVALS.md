@@ -330,6 +330,18 @@ Stability run log (real calls):
 
 Automated result: build + lint + 19/19 relevant unit tests passed. Hostile-user review fixed two failure modes: the SDK startup promise was previously not awaited, and the wire depended only on Freddie's UI timer for its cost cap. No live ElevenLabs minutes were used.
 
+### X13: text-only fallback
+
+| # | User case | Expected behaviour | Result (2026-12-13) |
+|---|-----------|--------------------|---------------------|
+| 1 | Start a normal voice call after this change | selected persona, voice session and 3:00 cap work unchanged | pass (production build and existing wire path); live voice already passed before X13 |
+| 2 | Start a text call to Priya | session route receives `{ persona: "priya" }`; SDK starts with `textOnly: true` | pass (typed production build); live call waits for F17 UI and agent override |
+| 3 | Start text mode with microphone permission blocked or unavailable | no microphone request is made | pass by installed SDK inspection: its WebRTC connection skips `enableMicrophone` when `textOnly` is true; browser check waits for F17 |
+| 4 | Send a blank or whitespace-only typed line | nothing is sent | pass (trim-and-drop guard) |
+| 5 | Send a typed line, then hang up or reach 3:00 | SDK sends it with `sendUserMessage`; existing transcript and end hooks stay in use | pass (typed production build); full live scorecard check blocked by F17 and the existing X8 score/save gap |
+
+Automated result: build and lint pass. Hostile-user review keeps voice Coach signals idle in text mode and refuses sends before connection, after ending, or outside text mode. No ElevenLabs minutes were used. Manual text-call testing is not possible until Freddie's F17 adds the text controls and enables the Text only runtime override on all three agents.
+
 ### AI feature: NAME
 
 - Agreed pass rate: __ / __
