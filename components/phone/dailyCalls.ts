@@ -38,7 +38,17 @@ export function noteRefused(reason: "visitor" | "site") {
 
 export type CallsToday = { left: number; blocked: "visitor" | "site" | null };
 
+/** Freddie and Xavi's hidden tester pass (readable flag cookie, no secret in it): no daily limit. */
+function isTester(): boolean {
+  try {
+    return document.cookie.split(";").some((c) => c.trim() === "ccsp_tester_ui=1");
+  } catch {
+    return false;
+  }
+}
+
 export function callsToday(): CallsToday {
+  if (isTester()) return { left: CALLS_PER_DAY, blocked: null };
   const s = read();
   const left = Math.max(0, CALLS_PER_DAY - s.used);
   return { left: s.blocked ? 0 : left, blocked: s.blocked ?? (left === 0 ? "visitor" : null) };
