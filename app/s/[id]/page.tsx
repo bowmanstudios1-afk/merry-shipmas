@@ -1,11 +1,12 @@
 // F10: the shareable scorecard for one saved call. Anyone with the link can open it, no login.
-// Data comes only from loadCall (demo calls today, Xavi's X5 storage later).
+// Data comes only from loadCall (demo calls, plus real calls saved by Xavi's X5 storage).
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Frame from "@/components/phone/Frame";
 import { Scorecard } from "@/components/scorecard/Scorecard";
 import CopyLink from "@/components/scorecard/CopyLink";
+import NextCall from "@/components/phone/NextCall";
 import { loadCall } from "@/components/scorecard/loadCall";
 import { formatTime } from "@/app/api/score/scoring";
 import { PERSONAS } from "@/lib/personas";
@@ -43,9 +44,12 @@ export default async function SharedScorecard({ params }: PageProps<"/s/[id]">) 
           data={call.scorecard}
           actions={
             <div className={styles.buttons}>
-              <Link href="/" className={styles.primary}>
-                Try the call yourself
-              </Link>
+              <NextCall
+                persona={PERSONAS[call.persona]}
+                primary={styles.primary}
+                secondary={styles.secondary}
+                note={styles.callsLeft}
+              />
               <CopyLink />
               <p className={styles.sharedNote}>Shared scorecard · links expire after 30 days</p>
             </div>
