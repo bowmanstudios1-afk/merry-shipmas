@@ -6,8 +6,8 @@
 import { useConversation } from "@elevenlabs/react";
 import { useCallback, useEffect, useRef } from "react";
 import type { EndReason, PersonaId, Speaking } from "@/lib/call-hooks";
-import { MAX_CALL_SECONDS } from "@/components/phone/PhoneScreen";
 import type { CallControls, CallListeners } from "@/components/phone/wire";
+import { CALL_CAP_SECONDS } from "./callConfig";
 import { COACH, createCoachTriggers } from "./coachTriggers";
 
 /** How often the coach timers are checked while live. */
@@ -37,9 +37,14 @@ export function useElevenLabsWire(listeners: CallListeners): CallControls {
     });
   }, []);
   const tickTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const capTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stopTick = () => {
     if (tickTimer.current) clearInterval(tickTimer.current);
     tickTimer.current = null;
+  };
+  const stopCap = () => {
+    if (capTimer.current) clearTimeout(capTimer.current);
+    capTimer.current = null;
   };
 
   // Both only touch refs, so they are stable for the whole call.
@@ -55,6 +60,7 @@ export function useElevenLabsWire(listeners: CallListeners): CallControls {
       if (finished.current) return;
       finished.current = true;
       stopTick();
+      stopCap();
       setSpeaking({ caller: false, persona: false });
       l.current.onStatus("ended");
       l.current.onEnded({ reason });
@@ -68,6 +74,13 @@ export function useElevenLabsWire(listeners: CallListeners): CallControls {
       l.current.onStatus("live");
       stopTick();
       tickTimer.current = setInterval(() => coach.current?.tick(Date.now()), COACH_TICK_MS);
+      stopCap();
+      capTimer.current = setTimeout(() => {
+        if (finished.current) return;
+        endReason.current = "timeout";
+        endSessionRef.current();
+        finish("timeout");
+      }, CALL_CAP_SECONDS * 1000);
     },
     onMessage: ({ message, source }) => {
       if (!message.trim()) return;
@@ -95,7 +108,15 @@ export function useElevenLabsWire(listeners: CallListeners): CallControls {
       }
       finish(endReason.current ?? (details.reason === "agent" ? "persona" : "caller"));
     },
-    onError: (message) => console.error("ElevenLabs:", message),
+    onError: (message) => {
+      console.error("ElevenLabs:", message);
+      if (finished.current) return;
+      finished.current = true;
+      stopTick();
+      stopCap();
+      setSpeaking({ caller: false, persona: false });
+      l.current.onStatus("error");
+    },
   });
 
   const { startSession, endSession } = conversation;
@@ -108,21 +129,25 @@ export function useElevenLabsWire(listeners: CallListeners): CallControls {
     l.current.onStatus("ringing");
     return () => {
       stopTick();
+      stopCap();
       // Leaving the page always closes the session.
       if (connectedAt.current && !finished.current) endSessionRef.current();
     };
   }, []);
 
   const startCall = useCallback(
-    async (_persona: PersonaId) => {
-      void _persona; // The test page only has Dave; his agent id lives on the server.
+    async (persona: PersonaId) => {
       l.current.onStatus("connecting");
       try {
-        const res = await fetch("/api/session/elevenlabs", { method: "POST" });
+        const res = await fetch("/api/session/elevenlabs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ persona }),
+        });
         const { token } = (await res.json()) as { token?: string };
         if (!res.ok || !token) throw new Error("no token");
         if (finished.current) return; // Hung up while connecting.
-        startSession({
+        await startSession({
           conversationToken: token,
           connectionType: "webrtc",
           // Dave hangs up himself (brief 1.2) with ElevenLabs' built-in end_call tool:
@@ -138,8 +163,8 @@ export function useElevenLabsWire(listeners: CallListeners): CallControls {
 
   const endCall = useCallback(() => {
     if (finished.current) return;
-    // The phone screen calls endCall for both Hang up and the 5:00 cap.
-    const reason = since() >= MAX_CALL_SECONDS ? "timeout" : "caller";
+    // The wire owns the cap timer; a UI-triggered end is the caller hanging up.
+    const reason = "caller";
     endReason.current = reason;
     endSessionRef.current();
     finish(reason);

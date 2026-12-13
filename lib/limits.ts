@@ -1,4 +1,5 @@
-export const CALL_CAP_SECONDS = 180;
+export { CALL_CAP_SECONDS } from "./voice/callConfig.js";
+import { CALL_CAP_SECONDS } from "./voice/callConfig.js";
 export const CALLS_PER_VISITOR_PER_DAY = 3;
 
 const VISITOR_COOKIE = "ccsp_visitor";
@@ -109,8 +110,8 @@ export async function checkCallLimits(
   request: Request,
   options: { now?: Date } = {},
 ): Promise<CallLimitDecision> {
-  const url = process.env.UPSTASH_REDIS_REST_URL?.replace(/\/$/, "");
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const url = (process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL)?.replace(/\/$/, "");
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN;
   const salt = process.env.LIMIT_HASH_SECRET;
   const existingVisitor = readCookie(request, VISITOR_COOKIE);
   const visitorId = existingVisitor ?? crypto.randomUUID();
