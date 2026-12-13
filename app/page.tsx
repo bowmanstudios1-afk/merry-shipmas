@@ -5,14 +5,14 @@ import Frame from "@/components/phone/Frame";
 import HeroOrb from "@/components/phone/HeroOrb";
 import styles from "./home.module.css";
 
-// Calls are not public yet: F4b adds rate limits first, to protect the ElevenLabs minutes.
-// While false, nothing on this page links to /call/*. F4b flips it.
-const CALLS_OPEN = false;
+// F4b: calls are public. The session route enforces 3 calls per visitor and a site-wide daily
+// budget (lib/limits.ts). Set back to false to hide every call link if the budget needs a pause.
+const CALLS_OPEN = true;
 
 const IDENTITY =
   "A website where you cold-call an AI small-business owner, it pushes back like a real one, and you get a brutally specific scorecard.";
 
-// All three are on the real voice wire (F11). Still nothing links to a call until CALLS_OPEN.
+// All three are on the real voice wire (F11).
 const READY: Record<PersonaDisplay["id"], boolean> = { priya: true, dave: true, margaret: true };
 
 const ORDER = [PERSONAS.priya, PERSONAS.dave, PERSONAS.margaret];
@@ -122,6 +122,7 @@ function CallDave() {
           <PhoneIcon />
           Call Dave
         </Link>
+        <p className={styles.ctaNote}>Free public beta: 3 practice calls a day each.</p>
       </div>
     );
   }

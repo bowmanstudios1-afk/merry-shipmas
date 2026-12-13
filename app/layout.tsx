@@ -27,10 +27,19 @@ export const viewport: Viewport = {
   themeColor: "#0e0d0c",
 };
 
+// Merry Shipmas user counter (F4b). TODO(Freddie): paste the project slug from
+// https://app.merryshipmas.com/ms/build. Empty means the counter script is left out.
+const MERRY_SHIPMAS_PROJECT = "";
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        {MERRY_SHIPMAS_PROJECT && (
+          <script defer src="https://app.merryshipmas.com/u.js" data-project={MERRY_SHIPMAS_PROJECT}></script>
+        )}
+      </body>
     </html>
   );
 }
