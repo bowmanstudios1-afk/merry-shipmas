@@ -28,13 +28,14 @@
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  align-items: center;
+  align-items: start;
   gap: clamp(2rem, 5vw, 4rem);
-  min-height: calc(132dvh - 2 * var(--inset) - 52px);
-  padding: var(--space-7) 0;
+  min-height: calc(100dvh - 2 * var(--inset) - 52px);
+  padding: var(--space-6) 0;
 }
 
-.heroText,
+.heroText { container-type: inline-size; }
+
 .heroArt {
   position: sticky;
   top: clamp(5.5rem, 11vh, 8rem);
@@ -61,50 +62,69 @@
   color: var(--text-2);
 }
 
-.testerWarning {
+.choices {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--space-3);
-  align-items: start;
-  max-width: 52ch;
-  margin: var(--space-5) 0 0;
-  padding: var(--space-3) var(--space-4);
+  grid-template-columns: repeat(3, 1fr);
   border: 1px solid var(--line-strong);
+}
+
+.choices button {
   background: transparent;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  line-height: 1.55;
-  color: var(--text-2);
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  padding: 0.65rem 0.25rem;
+  cursor: pointer;
+  transition: background var(--dur), color var(--dur);
 }
 
-.testerWarning p { margin: 0; }
-
-.testerLabel {
-  padding-right: var(--space-3);
-  border-right: 1px solid var(--line);
-  color: var(--text);
-  letter-spacing: 0.1em;
+.choices button + button { border-left: 1px solid var(--line-strong); }
+.choices button:hover { background: var(--surface-2); }
+.choices button[aria-pressed="true"] { color: var(--ink); background: var(--text); }
+.choices span {
+  display: block;
+  margin-top: 0.2rem;
+  font: 0.6875rem var(--font-mono);
   text-transform: uppercase;
-  white-space: nowrap;
+  letter-spacing: 0.08em;
+  opacity: 0.74;
 }
 
-.testerWarning a {
-  color: var(--text);
-  font-weight: 600;
-  text-underline-offset: 3px;
+.mission {
+  padding: 1.1rem 0;
+  line-height: 1.45;
+  animation: arrive 280ms var(--ease-out);
 }
 
-@media (max-width: 480px) {
-  .testerWarning { grid-template-columns: 1fr; }
-  .testerLabel {
-    padding: 0 0 var(--space-2);
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
-  }
+.mission .kicker { margin-bottom: 0.45rem; font-size: 0.7rem; }
+.mission details { margin-top: 0.6rem; font-size: 0.9rem; color: var(--text-2); }
+.mission details p { margin: 0.5rem 0 0; }
+.mission summary, .more summary { cursor: pointer; width: fit-content; }
+.mission summary:hover, .more summary:hover { color: white; }
+.goal { margin-top: 0.6rem; line-height: 1.45; }
+.more {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: 0.9rem;
+}
+.more > a { float: right; }
+.more section { margin-top: 2rem; color: var(--text); }
+@media (max-width: 600px) {
+  .more > a { display: block; float: none; margin-bottom: 1.25rem; }
+  .cta .callButton { width: 100%; justify-content: center; }
+}
+
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mission { animation: none; }
+  .choices button { transition: none; }
 }
 
 .cta {
-  margin-top: var(--space-6);
+  margin-top: var(--space-4);
 }
 
 .callButton {
@@ -141,21 +161,6 @@ a.callButton::after {
 a.callButton:hover { background: #fff; }
 a.callButton:hover::after { transform: translateX(130%); }
 
-.callButton[data-closed] {
-  background: transparent;
-  color: var(--text);
-  border-color: var(--line-strong);
-  cursor: default;
-}
-
-.soon {
-  margin-left: 0.25rem;
-  padding: 0.15rem 0.5rem;
-  background: var(--text);
-  color: var(--ink);
-  font-size: 0.6875rem;
-}
-
 .ctaNote {
   margin: var(--space-3) 0 0;
   font-size: 0.875rem;
@@ -163,7 +168,7 @@ a.callButton:hover::after { transform: translateX(130%); }
 }
 
 .notices {
-  margin-top: var(--space-6);
+  margin-top: var(--space-4);
   padding-top: var(--space-4);
   border-top: 1px solid var(--line);
   font-family: var(--font-mono);
@@ -424,6 +429,10 @@ a.callButton:hover::after { transform: translateX(130%); }
   transform: translateX(0);
 }
 
+@media (hover: none) {
+  .callAction { opacity: 1; transform: none; }
+}
+
 @keyframes signal {
   from { transform: scaleY(0.35); opacity: 0.45; }
   to { transform: scaleY(1); opacity: 1; }
@@ -608,3 +617,16 @@ a.callButton:hover::after { transform: translateX(130%); }
     transition: none !important;
   }
 }
+
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 0.9rem;
+  padding: 0.75rem 0;
+  border-block: 1px solid var(--line);
+  font: 0.8rem var(--font-mono);
+}
+.progress span:last-child { margin-left: auto; color: var(--text-2); }
+.progress [data-up="true"] { color: var(--go-soft); }
+.card[data-limit] .state { display: none; }

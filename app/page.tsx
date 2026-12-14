@@ -1,3 +1,5 @@
+import MissionPicker, { CallerLink } from "@/components/landing/MissionPicker";
+import { missions } from "@/components/landing/missions";
 import Link from "next/link";
 import { PERSONAS, type PersonaDisplay } from "@/lib/personas";
 import { readDeployLog } from "./log/entries";
@@ -11,7 +13,7 @@ import styles from "./home.module.css";
 const CALLS_OPEN = true;
 
 const IDENTITY =
-  "A website where you cold-call an AI small-business owner, it pushes back like a real one, and you get a brutally specific scorecard.";
+  "Pitch an AI business owner. Handle their objections. Get a score out of 100 and better lines to try.";
 
 // All three are on the real voice wire (F11).
 const READY: Record<PersonaDisplay["id"], boolean> = { priya: true, dave: true, margaret: true };
@@ -30,29 +32,19 @@ export default function Home() {
     <Frame
       index="Cold-call practice"
       right={
-        <Link href="/log" className={styles.navLink}>
-          Build log
+        <Link href="#callers" className={styles.navLink}>
+          Meet the callers ↓
         </Link>
       }
     >
       <main className={styles.page}>
         <section className={styles.hero} aria-labelledby="headline">
           <div className={styles.heroText}>
-            <p className={styles.kicker}>01 / 04 · Cold-call practice</p>
+            <p className={styles.kicker}>01 / 03 · Cold-call practice</p>
             <RevealHeadline />
             <p className={styles.identity}>{IDENTITY}</p>
 
-            <div className={styles.testerWarning}>
-              <span className={styles.testerLabel}>Mic access</span>
-              <p>
-                Testing through Merry Shipmas? Its embedded window blocks the microphone.{" "}
-                <a href="/" target="_blank" rel="noopener noreferrer">
-                  Open this site in a new tab first&nbsp;→
-                </a>
-              </p>
-            </div>
-
-            <CallDave />
+            <MissionPicker open={CALLS_OPEN} />
 
             <div className={styles.notices}>
               <p>You are talking to an AI. This is practice.</p>
@@ -67,12 +59,12 @@ export default function Home() {
         <section className={`${styles.section} ${styles.callersSection}`} aria-labelledby="callers">
           <div className={styles.sectionHeading}>
             <div>
-              <p className={styles.kicker}>02 / 04 · Choose your pressure</p>
+              <p className={styles.kicker}>02 / 03 · Choose your pressure</p>
               <h2 id="callers" className={styles.sectionTitle}>
-                Pick up. They are waiting.
+                Who will you call?
               </h2>
             </div>
-            <p className={styles.sectionLead}>Three owners. Three levels of resistance. No safe script.</p>
+            <p className={styles.sectionLead}>Choose how much pushback you want.</p>
           </div>
           <ul className={styles.grid}>
             {ORDER.map((p, i) => (
@@ -85,41 +77,45 @@ export default function Home() {
         </section>
 
         <section className={`${styles.section} ${styles.storySection}`} aria-labelledby="how">
-          <p className={styles.kicker}>03 / 05 · Inside the call</p>
+          <p className={styles.kicker}>03 / 03 · Inside the call</p>
           <h2 id="how" className={styles.sectionTitle}>
             From first word to better line.
           </h2>
           <ScrollStory />
         </section>
 
-        <section className={`${styles.section} ${styles.founders}`} aria-labelledby="founders">
-          <p className={styles.kicker}>04 / 05 · The builders</p>
-          <div className={styles.founderGrid}>
-            <h2 id="founders" className={styles.founderTitle}>Built by freddie + xavi.</h2>
-            <div className={styles.founderCopy}>
-              <p>Two student founders learning by building in public.</p>
-              <p>We made this because practice should feel real before the stakes are real.</p>
-              <Link href="/log">Follow every change</Link>
-            </div>
-          </div>
-        </section>
+        <footer className={styles.more}>
+          <Link href="/log">Build log · {updates} updates ↗</Link>
+          <details>
+            <summary>Meet the builders &amp; see the roadmap</summary>
+            <section className={`${styles.section} ${styles.founders}`} aria-labelledby="founders">
+              <p className={styles.kicker}>The builders</p>
+              <div className={styles.founderGrid}>
+                <h2 id="founders" className={styles.founderTitle}>Built by freddie + xavi.</h2>
+                <div className={styles.founderCopy}>
+                  <p>Two student founders learning by building in public.</p>
+                  <p>We made this because practice should feel real before the stakes are real.</p>
+                </div>
+              </div>
+            </section>
 
-        <section className={styles.section} aria-labelledby="public">
-          <p className={styles.kicker}>05 / 05 · What comes next</p>
-          <h2 id="public" className={styles.sectionTitle}>
-            This is only the first call.
-          </h2>
-          <p className={styles.publicText}>
-            Version one is live. We are testing what deserves a place in the next one. {updates} changes are already logged.{" "}
-            <Link href="/log">Read the build log</Link>
-          </p>
-          <div className={styles.futureGrid} aria-label="Ideas being explored">
-            <FutureIdea label="More callers" text="New industries, roles and levels of resistance." />
-            <FutureIdea label="Scenario packs" text="Practise one objection until your response holds up." />
-            <FutureIdea label="Team practice" text="Compare patterns without turning coaching into surveillance." />
-          </div>
-          <p className={styles.exploring}>In exploration. We will only add what makes practice better.</p>
-        </section>
+            <section className={styles.section} aria-labelledby="public">
+              <p className={styles.kicker}>What comes next</p>
+              <h2 id="public" className={styles.sectionTitle}>
+                This is only the first call.
+              </h2>
+              <p className={styles.publicText}>
+                Here’s what we’re considering for future calls.
+              </p>
+              <div className={styles.futureGrid} aria-label="Ideas being explored">
+                <FutureIdea label="More callers" text="New industries, roles and levels of resistance." />
+                <FutureIdea label="Scenario packs" text="Practise one objection until your response holds up." />
+                <FutureIdea label="Team practice" text="Compare patterns without turning coaching into surveillance." />
+              </div>
+              <p className={styles.exploring}>In exploration. We will only add what makes practice better.</p>
+            </section>
+          </details>
+        </footer>
       </main>
     </Frame>
   );
@@ -132,41 +128,6 @@ function FutureIdea({ label, text }: { label: string; text: string }) {
       <h3>{label}</h3>
       <p>{text}</p>
     </article>
-  );
-}
-
-function CallDave() {
-  if (CALLS_OPEN) {
-    return (
-      <div className={styles.cta}>
-        <Link href="/call/dave" className={styles.callButton}>
-          <PhoneIcon />
-          Call Dave
-        </Link>
-        <p className={styles.ctaNote}>Free public beta: 3 practice calls a day each.</p>
-        <SampleLink />
-      </div>
-    );
-  }
-  return (
-    <div className={styles.cta}>
-      <span className={styles.callButton} aria-disabled="true" data-closed="true">
-        <PhoneIcon />
-        Call Dave
-        <span className={styles.soon}>Opening soon</span>
-      </span>
-      <p className={styles.ctaNote}>Calls open once our fair-use limits are in, so everyone gets a turn.</p>
-      <SampleLink />
-    </div>
-  );
-}
-
-/** F20: for visitors with no working mic, a real scored call to look at. */
-function SampleLink() {
-  return (
-    <p className={styles.ctaNote}>
-      <Link href="/s/demo-discount-cave">No mic? See a real scored call</Link>
-    </p>
   );
 }
 
@@ -183,6 +144,7 @@ function PersonaCard({ persona: p, n }: { persona: PersonaDisplay; n: number }) 
       <span className={styles.name}>{p.name}</span>
       <span className={styles.business}>{p.business}</span>
       <span className={styles.desc}>{p.description}</span>
+      <span className={styles.goal}>{missions[p.id].goal}</span>
       <span className={styles.preview}>
         <span className={styles.waveform} aria-hidden="true">
           {[0, 1, 2, 3, 4, 5, 6].map((bar) => (
@@ -201,27 +163,14 @@ function PersonaCard({ persona: p, n }: { persona: PersonaDisplay; n: number }) 
   return (
     <li className={styles.cellWrap}>
       {open ? (
-        <Link href={`/call/${p.id}`} className={styles.card} data-open="true" data-persona={p.id}>
+        <CallerLink id={p.id}>
           {body}
-        </Link>
+        </CallerLink>
       ) : (
         <div className={styles.card} aria-disabled="true">
           {body}
         </div>
       )}
     </li>
-  );
-}
-
-function PhoneIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M5 4h3.5l1.8 4.4-2.3 1.4a11 11 0 0 0 6.2 6.2l1.4-2.3L20 15.5V19a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1Z"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-      />
-    </svg>
   );
 }
