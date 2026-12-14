@@ -446,6 +446,60 @@ a.callButton:hover::after { transform: translateX(130%); }
   color: var(--text-2);
 }
 
+.storySection .sectionTitle {
+  max-width: 14ch;
+  margin-bottom: clamp(2.5rem, 6vw, 5rem);
+}
+
+.founders {
+  overflow: hidden;
+  min-height: 70dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.founderGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  gap: clamp(2rem, 8vw, 8rem);
+  align-items: end;
+}
+
+.founderTitle {
+  margin: 0;
+  max-width: 9ch;
+  font-size: clamp(3.5rem, 9vw, 8.5rem);
+  font-weight: 600;
+  font-stretch: 112%;
+  line-height: 0.85;
+  letter-spacing: -0.055em;
+}
+
+.founderCopy {
+  padding-left: var(--space-5);
+  border-left: 1px solid var(--line-strong);
+}
+
+.founderCopy p {
+  margin: 0 0 1rem;
+  max-width: 38ch;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.founderCopy a {
+  display: inline-block;
+  margin-top: 1rem;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-underline-offset: 4px;
+}
+
 .publicText {
   margin: 0;
   max-width: 60ch;
@@ -478,6 +532,8 @@ a.callButton:hover::after { transform: translateX(130%); }
   .sectionLead { width: min(46ch, 100%); }
   .card[data-open] { min-height: 340px; }
   .grid:has(.card[data-open]:hover) .card[data-open]:not(:hover) { opacity: 1; }
+  .founderGrid { grid-template-columns: 1fr; }
+  .founderCopy { max-width: 38ch; }
 }
 
 @media (prefers-reduced-motion: reduce) {
