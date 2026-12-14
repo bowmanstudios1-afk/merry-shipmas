@@ -123,6 +123,7 @@ function CallDave() {
           Call Dave
         </Link>
         <p className={styles.ctaNote}>Free public beta: 3 practice calls a day each.</p>
+        <SampleLink />
       </div>
     );
   }
@@ -134,7 +135,17 @@ function CallDave() {
         <span className={styles.soon}>Opening soon</span>
       </span>
       <p className={styles.ctaNote}>Calls open once our fair-use limits are in, so everyone gets a turn.</p>
+      <SampleLink />
     </div>
+  );
+}
+
+/** F20: for visitors with no working mic, a real scored call to look at. */
+function SampleLink() {
+  return (
+    <p className={styles.ctaNote}>
+      <Link href="/s/demo-discount-cave">No mic? See a real scored call</Link>
+    </p>
   );
 }
 
