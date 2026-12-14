@@ -429,3 +429,15 @@ Run log:
 | 2 | follow “Open this site in a new tab first” | the same public site opens in a top-level tab | pass (`target=_blank`, safe `noopener noreferrer`) | 2026-12-14 |
 | 3 | reach the blocked-microphone screen | a primary action opens the same persona call in a new tab | pass (persona path preserved) | 2026-12-14 |
 | 4 | use the site directly in a normal browser tab | normal Answer, permission retry and browser-specific help remain available | pass (existing flow unchanged) | 2026-12-14 |
+
+### Feature: Interactive caller selection, X17 (owner: Xavi)
+
+| # | As a visitor I... | Expected | Result | Date run |
+|---|-------------------|----------|--------|----------|
+| 1 | view the landing page on desktop | the caller section has stronger contrast and all three owners show distinct objections | pass (1280px, Chromium) | 2026-12-14 |
+| 2 | hover or keyboard-focus a caller | that card lifts, its signal moves, the other cards recede, and Start call appears | pass (hover and focus) | 2026-12-14 |
+| 3 | view the page on a 375px phone | cards stack, copy wraps, and the page has no sideways scroll | pass (375x812) | 2026-12-14 |
+| 4 | prefer reduced motion | signal, pulse, shine and card transitions stop | pass (reduced-motion emulation) | 2026-12-14 |
+| 5 | build the production app | lint, TypeScript and the production build pass | pass | 2026-12-14 |
+
+Hostile-user review: interactions add no new route or dependency. Every card remains a normal link. Keyboard focus gets the same reveal as hover. The objections are clearly presented as persona previews, not user testimonials.
