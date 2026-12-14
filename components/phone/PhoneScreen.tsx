@@ -749,6 +749,16 @@ function MicDenied({
           {!missing && " Some browsers need the page reloaded after you change the setting."}
         </p>
       )}
+      {!missing && (
+        <Link
+          href={`/call/${persona.id}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${styles.btn} ${styles.solid} ${styles.wide}`}
+        >
+          Open this call in a new tab
+        </Link>
+      )}
       {/* F17 adds a "Type instead" option here (after X13), for testers whose mic can't be fixed. */}
       {!missing && (
         <div className={styles.fixes}>

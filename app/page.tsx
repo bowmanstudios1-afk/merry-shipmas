@@ -49,6 +49,13 @@ export default function Home() {
             </h1>
             <p className={styles.identity}>{IDENTITY}</p>
 
+            <p className={styles.testerWarning}>
+              Testing through Merry Shipmas? Its embedded window blocks microphone access.{" "}
+              <a href="/" target="_blank" rel="noopener noreferrer">
+                Open this site in a new tab first.
+              </a>
+            </p>
+
             <CallDave />
 
             <div className={styles.notices}>

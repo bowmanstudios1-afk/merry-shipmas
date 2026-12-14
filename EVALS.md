@@ -420,3 +420,12 @@ Run log:
 
 | Date | Version | Passed | Total | Rate | Notes |
 |------|---------|--------|-------|------|-------|
+
+### Feature: Tester-window microphone escape, X14 (owner: Xavi)
+
+| # | As a tester I... | Expected | Result | Date run |
+|---|------------------|----------|--------|----------|
+| 1 | open the landing page inside the Merry Shipmas tester | warning explains that the embedded window blocks microphone access | pass (copy rendered above the first call button) | 2026-12-14 |
+| 2 | follow “Open this site in a new tab first” | the same public site opens in a top-level tab | pass (`target=_blank`, safe `noopener noreferrer`) | 2026-12-14 |
+| 3 | reach the blocked-microphone screen | a primary action opens the same persona call in a new tab | pass (persona path preserved) | 2026-12-14 |
+| 4 | use the site directly in a normal browser tab | normal Answer, permission retry and browser-specific help remain available | pass (existing flow unchanged) | 2026-12-14 |
