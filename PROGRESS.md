@@ -136,28 +136,32 @@ The Gateway refused the first real request: "To use free AI Gateway credit, add 
 - PR #16. Tests 5/5: landing at 375px and 1280px (no sideways scroll, 0 call links, 2 "Opening soon"); /log at 375px; scorecard at 375px (count-up 60 → 100); reduced motion (still orb, score shows its final number at once). Build and lint pass.
 - Screenshots: `docs/screenshots/v1.4-landing-{phone,desktop}.png`, `docs/screenshots/v1.4-landing-phone-full.png`, `docs/screenshots/v1.4-log-phone.png`, `docs/screenshots/v1.4-scorecard-phone.png` (before: `v1.2-landing-phone.png`).
 
-### v4.0 no mic? see a real scored call | 2026-12-14 | shipped by Freddie (F20, PR #31) · feedback-driven update
+### v4.0 | 2026-12-14 | shipped by Freddie (F20, PR #31) · feedback-driven update
+- **No mic? see a real scored call**
 - Why: 3 feedback notes (@duc-34, @mochan on v3, @victoria-2 on v1) all hit a blocked mic and never saw a scorecard.
 - Changed: "No mic? See a real scored call" link on the Mic blocked / No mic screen and under the home call button, opening /s/demo-discount-cave. The 3 demo calls were re-scored with the current judge so they show Line by line (scores unchanged: 100 / 0 / 20).
 - Evals: F20 tests 4/4 (desktop + 375px), F7 14/14, build and lint pass. Live check: link and Line by line confirmed on the production URL.
 - Typed replies were requested again and declined: typing defeats the point of a spoken cold-call trainer.
 - Merry Shipmas: posted as v4.
 
-### v3.0 scorecard line by line (+ v2.1 restyle) | 2026-12-14 | shipped by Freddie (F19, PR #29)
+### v3.0 | 2026-12-14 | shipped by Freddie (F19, PR #29)
+- **Scorecard line by line (+ v2.1 restyle)**
 - New "Line by line" section on the scorecard: up to 4 caller lines that hurt the call, in call order, each with the time, YOU SAID, what the owner said next, WHY and TRY (a better line for that business). Same single judge call (flash-lite); code owns times, replies, order, dedupe and the cap. Rows from the same caller line share one time and one reply. Old saved scorecards and silent calls hide the section.
 - Evals (EVALS.md, "Line by line (F19)"): amended pass mark 6/6 (bad-opener has only 2 caller lines, shows 2 real rows); F7 regression 9/9 moment and 9/9 check flags; 24/24 rows are the caller's real words; ~$0.0006-0.0013 and 3-7 s per score. Unit tests 14/14, build and lint pass. Known limit: WHY lines can be samey.
 - Live deploy of b75a02d: Vercel READY. Not yet seen on a real live call (demo scorecards are stored pre-F19, so they hide the section).
 - Screenshots: before/after in PR #29 (https://github.com/bowmanstudios1-afk/merry-shipmas/pull/29), served from branch `fred/F19-screenshots` (keep until after submission).
 - Merry Shipmas: posted as v3 together with v2.1 (F18 restyle).
 
-### v2.1 scorecard restyle | 2026-12-13 | shipped by Freddie (F18, PR #28)
+### v2.1 | 2026-12-13 | shipped by Freddie (F18, PR #28)
+- **Scorecard restyle**
 - F18 scorecard restyle (styling only, no scoring or data changes): the red/green side stripe on the checks is gone. Each check is a plain hairline-grid row with a display-font label and a small mono HIT / MISS tag (the only colour left); "YOU SAID" in grey, then "TRY" with the better line in white. The turning-point box has a thin border, a mono TURNING POINT label and a KEPT / LOST tag. Stats and coach boxes use the same padding and labels.
 - Why: Freddie's note after his live F10 call: the checks "don't look polished or modern, don't fit the website".
 - Tests at 375px and desktop: mostly failed call, mostly passed call, very long quote (nothing off-screen), check with no better line. Build and lint pass. Live deploy of 25f7641: Vercel READY.
 - Screenshots: before/after in PR #28 (https://github.com/bowmanstudios1-afk/merry-shipmas/pull/28), served from branch `fred/F18-screenshots` (keep until after submission).
 - Merry Shipmas: not posted yet; goes out as v3 together with F19 (line by line).
 
-### v2.0 real calls now end on a shareable scorecard | 2026-12-13 | shipped by Freddie (F10)
+### v2.0 | 2026-12-13 | shipped by Freddie (F10)
+- **Real calls now end on a shareable scorecard**
 - The bug (Freddie's real Priya call, 13 Dec): when a call ended, the screen said "Scoring your call..." forever. Nothing ever sent the call to be scored, so every real call dead-ended.
 - Now: on hang-up the call screen builds the scorecard input from the call (transcript, coach whispers, talk time, who ended it, coach on/off, length), scores it (`/api/score`), saves it (Xavi's `/api/calls`) and opens `/s/<id>`, a link anyone can open on any device for 30 days.
 - If scoring or saving fails: "We couldn't finish your scorecard" with Try again. The call is kept on the page, and a retry after a failed save reuses the scorecard instead of scoring again. A call with no words says "too short to score" and offers Call again.
@@ -167,7 +171,8 @@ The Gateway refused the first real request: "To use free AI Gateway credit, add 
 - Freddie's note from his real call ("no way to call again without reloading"): the scorecard, the failed-scoring screen and the too-short screen now all have "Call <name> again" (a fresh call, one of today's 3) and "Try another caller" (back to the menu's callers), with "N of 3 calls left today" under it. Out of calls, the button is replaced by "You've used your 3 calls today. Come back tomorrow." The count lives in this browser only (lib/limits.ts is Xavi's and has no read-only check); the server still decides, and a refusal it sends is remembered for the rest of the day. Tests at 375px: counter shows 2 of 3 after one call; Call again opens a fresh ringing screen; 3 used shows the come-back-tomorrow line; failed save shows Try again plus both options.
 - Screenshots: `docs/screenshots/v2.0-real-call-scorecard-phone.jpg`, `docs/screenshots/v2.0-call-again-phone.jpg`, `docs/screenshots/v2.0-out-of-calls-phone.jpg`, `docs/screenshots/v2.0-try-again-phone.jpg`, `docs/screenshots/v2.0-too-short-phone.jpg`.
 
-### v1.9 feedback-driven update | 2026-12-13 | shipped by Freddie (F10b)
+### v1.9 | 2026-12-13 | shipped by Freddie (F10b)
+- **Feedback-driven update**
 - Feedback: @victoria-2's note on Merry Shipmas (13 Dec): "I chose Priya and pressed Answer, but my microphone was blocked and the call could not continue. A microphone check before Answer ... would let testers still try the conversation."
 - You said the call died on a blocked mic; we changed it so the mic is checked on the ringing screen, before Answer. One line under the persona says "Mic ready", "Your browser will ask for your mic when you answer", or "Your mic is blocked: here's how to fix it" (or "No microphone found"). The check uses the browser's permission status, so it never pops a prompt on its own, and it updates live when the visitor changes the setting.
 - A blocked mic no longer starts the call: Answer opens the fix steps for the visitor's own browser and a "Check again" button. No call starts and none of the 3 daily calls is used. "Check again" says "Still blocked" if nothing changed, and goes back to the ringing screen with "Mic ready" once it works. No mic at all gets its own "No microphone found" screen.
@@ -175,7 +180,8 @@ The Gateway refused the first real request: "To use free AI Gateway credit, add 
 - Room left for F17 "Type instead" on the fix screen (after Xavi's X13).
 - Screenshots: `docs/screenshots/v1.9-ringing-mic-blocked-phone.jpg`, `docs/screenshots/v1.9-mic-fix-phone.jpg`, `docs/screenshots/v1.9-mic-ready-phone.jpg` (before: `v1.2-mic-denied-phone.png`).
 
-### v1.8 public beta | 2026-12-13 | shipped by Freddie (F4b)
+### v1.8 | 2026-12-13 | shipped by Freddie (F4b)
+- **Public beta**
 - Calls are open to the public. "Call Dave" and all three persona cards link to a call; the landing page says "Free public beta: 3 practice calls a day each", with the AI notice and the "don't say your real name" note right under the button.
 - The session route (`app/api/session/elevenlabs/route.ts`) now reserves each call with Xavi's `lib/limits.ts` before asking ElevenLabs for a token, and always forwards the visitor cookie. Refusals return 429 (visitor or site cap) or 503 (limits not configured).
 - Friendly refusal screens on the call page: "You've used your 3 calls today, come back tomorrow", "Today's calls are all used up, come back tomorrow", and "Calls are paused for a moment" when the limit store can't be reached.
