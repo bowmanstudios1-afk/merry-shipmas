@@ -163,6 +163,25 @@ Run: `node --experimental-strip-types --test lib/voice/limits.test.mjs` — 5/5 
 
 Hostile-user review notes:
 - The Redis operation is one atomic Lua script, so simultaneous Vercel instances cannot both spend the last available call.
+
+### Feature: Coach data on real scorecards, X8 (owner: Xavi)
+
+| # | As a user I... | Expected | Result | Date run |
+|---|----------------|----------|--------|----------|
+| 1 | finish a real voice call with Coach on | whisper types and timestamps are included in the scoring input | pass (`components/phone/submitCall.ts`; real-call flow merged in PR #26) | 2026-12-14 |
+| 2 | receive a Coach prompt and then act on it | the scorecard calculates whether I followed it and how quickly | pass (`coachSummary`; scoring tests cover silence, monologue and price) | 2026-12-14 |
+| 3 | open the saved scorecard on another device | Coach results survive storage and appear with the same call | pass (real call saves input and scorecard together; public `/s/<id>` flow) | 2026-12-14 |
+
+### Feature: Real-user stability and cost check, X11 (owner: Xavi)
+
+| # | Check | Pass mark | Result | Date run |
+|---|-------|-----------|--------|----------|
+| 1 | Known crash or dead-end bugs from real use | no open crash bugs | pass: mic denial fixed by PR #24; endless scoring and missing share link fixed by PR #26 | 2026-12-14 |
+| 2 | Live home page and completed-call counter | both return successfully | pass: HTTP 200 for `/` and `/api/calls/count`; counter returned 3 | 2026-12-14 |
+| 3 | ElevenLabs plan cost | under the 30p per call-minute kill line | pass: Starter is $6 for 75 included call minutes, or $0.08 per included minute (below 30p even at a conservative £1 per $1) | 2026-12-14 |
+| 4 | Spending containment | strangers cannot exhaust the plan unchecked | pass: three calls per visitor, three-minute cap, daily site-minute budget, and fail-closed storage | 2026-12-14 |
+
+No `lib/voice/` change was needed for X11: no voice-wire crash was reproduced, and speculative changes would add risk before the freeze.
 - Each accepted call reserves the full 180-second cap at start. This intentionally underuses the daily allowance rather than risking an ElevenLabs overage.
 - Visitor cookies and IP addresses are salted and SHA-256 hashed before storage; Redis never receives the raw values.
 - Missing credentials or a store outage fail closed with a friendly temporary-unavailable message; no paid call token is issued.
