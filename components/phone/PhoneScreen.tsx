@@ -770,6 +770,10 @@ function MicDenied({
           ))}
         </div>
       )}
+      {/* F20: testers whose mic can't be fixed still get to see what a scored call looks like. */}
+      <Link href="/s/demo-discount-cave" className={`${styles.btn} ${styles.ghost}`}>
+        No mic? See a real scored call
+      </Link>
       <Link href="/" className={`${styles.btn} ${styles.ghost}`}>
         Back to the menu
       </Link>

@@ -131,6 +131,7 @@ Hostile-user review notes:
 - Demo calls never expire (expiresAt 2099); real calls will use X5's 30 days, checked per request (`io()` before reading the clock).
 - Model artefacts kept as scored, not hand-edited: a rewrite with "[Caller Name]" (bad-opener) and a "Better" line identical to the quote (good call, relevance check). F7 prompt follow-up, not F10.
 - Link previews are text only (title + description); no preview image yet.
+- Re-scored 14 Dec (F20) through the current judge (F19 prompt, `google/gemini-2.5-flash-lite` via `SCORE_MODEL`), so all 3 demos now show Line by line. Results unchanged: 100 KEPT 1:14 / 0 lost 0:26 / 20 lost 0:41. Only each `scorecard` field was replaced; the "[Caller Name]" rewrite above is gone in the new score.
 
 ## Test-off: once both test pages are built (brief section 6)
 
@@ -344,6 +345,21 @@ Hostile-user review notes:
 - A model row quoting the owner, or words the caller never said, is dropped, never shown.
 - Rewrites with "[Your Name]" placeholders were seen in runs; code now drops them. The prompt also forbids discounts in rewrites (one run's TRY offered "a special offer").
 - Two rows can come from one long caller line. Intended: a pitch can go wrong twice. They show as one group: the time and DAVE SAID once, a hairline between the two mistakes.
+
+### Feature: "No mic? See a real scored call", F20 (owner: Freddie)
+
+Why: 3 testers (@duc-34, @mochan, @victoria-2) had a blocked mic, never got past the ringing screen and never saw a scorecard. The fix is a link to a real scored call (`/s/demo-discount-cave`) on the Mic blocked / No mic screen (above "Back to the menu") and under the Call Dave button on the home page. The 3 demo calls were re-scored by the live judge first, so the sample shows Line by line (live F7 run on all 3: moments 3/3 as expected, scores 100 / 0 / 20 unchanged, 0 quote fallbacks, $0.0006-0.0013 per score).
+
+| # | As a user I... | Expected | Desktop | Phone | Date run |
+|---|----------------|----------|---------|-------|----------|
+| 1 | block the mic, open /call/dave, press Answer | "Your microphone is blocked" screen shows "No mic? See a real scored call" above "Back to the menu"; it opens the sample scorecard | pass (1280x800, Playwright Chromium, mic denied by init script) | pass (375x812) | 2026-12-14 |
+| 2 | open the home page | the link sits small under "Free public beta" below Call Dave, no sideways scroll | pass (scrollWidth 1280) | pass (scrollWidth 375) | 2026-12-14 |
+| 3 | open /s/demo-discount-cave | score 20, Line by line section shown | pass | pass (scrollWidth 375) | 2026-12-14 |
+| 4 | F7 eval set, build, lint | `node --experimental-strip-types --test app/api/score/scoring.test.mjs`, live re-score of the 3 fixtures, `npm run build`, `npm run lint` | pass (14/14; live 3/3; build and lint pass) | n/a | 2026-12-14 |
+
+Hostile-user review notes:
+- No typed-reply path added (settled: never).
+- Dev console shows a Next.js "URL data during prerendering" message on `/call/[persona]` in `next dev`; it predates F20 (route not touched) and the production build passes.
 
 ### AI feature: Persona character stability (F6, F11, kill criterion 6)
 
