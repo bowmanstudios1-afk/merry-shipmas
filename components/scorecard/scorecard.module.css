@@ -373,8 +373,15 @@
   gap: 0.5rem;
 }
 
-.lineByLine .check > :first-child {
+.lineByLine .check > :first-child > :first-child {
   margin-top: 0;
+}
+
+/* A second mistake in the same caller line: set off by a hairline, no repeated time. */
+.lineRow {
+  margin-top: 1.1rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--line);
 }
 
 .why {

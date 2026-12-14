@@ -1,7 +1,7 @@
 // F7: the scorecard (brief 4.2, exact order). Mobile first (375px).
 // Renders what /api/score returns. The 3 buttons are inert until F10 wires them.
 import { PERSONAS } from "@/lib/personas";
-import { formatTime, scorecardLines, type Scorecard as ScorecardData } from "@/app/api/score/scoring";
+import { formatTime, groupLines, scorecardLines, type Scorecard as ScorecardData } from "@/app/api/score/scoring";
 import styles from "./scorecard.module.css";
 import frame from "@/components/phone/frame.module.css";
 import { fontVars } from "@/components/phone/theme";
@@ -25,7 +25,7 @@ export function Scorecard({ data, onCallAgain, onHarder, onCopyLink, actions }: 
   const passed = data.checks.filter((c) => c.pass).length;
   const ended = data.endedBy === "persona" ? `${p.name} ${ENDED.persona}` : ENDED[data.endedBy];
   // F19: scorecards saved before F19 have no lines; hide the section then.
-  const lines = scorecardLines(data);
+  const lineGroups = groupLines(scorecardLines(data));
 
   return (
     <article className={`${fontVars} ${frame.theme} ${styles.card}`} aria-label="Your call scorecard">
@@ -169,31 +169,43 @@ export function Scorecard({ data, onCallAgain, onHarder, onCopyLink, actions }: 
         </section>
       )}
 
-      {lines.length > 0 && (
+      {lineGroups.length > 0 && (
         <section className={styles.lineByLine} aria-labelledby="line-by-line">
           <h3 id="line-by-line" className={styles.coachTitle}>
             Line by line
           </h3>
           <ol className={styles.checks}>
-            {lines.map((l) => (
-              <li key={`${l.t}-${l.quote}`} className={styles.check}>
-                <p className={styles.quote}>
-                  <span className={styles.tag}>{formatTime(l.t)} · You said</span>“{l.quote}”
+            {lineGroups.map((g) => {
+              const reply = g.reply && (
+                <p className={styles.reaction}>
+                  <span className={styles.tag}>{p.name} said</span>“{g.reply}”
                 </p>
-                {l.reply && (
-                  <p className={styles.reaction}>
-                    <span className={styles.tag}>{p.name} said</span>“{l.reply}”
-                  </p>
-                )}
-                <p className={styles.why}>
-                  <span className={styles.tag}>Why</span>
-                  {l.why}
-                </p>
-                <p className={styles.rewrite}>
-                  <span className={styles.tag}>Try</span>“{l.rewrite}”
-                </p>
-              </li>
-            ))}
+              );
+              // One row: You said, Dave said, Why, Try. Several rows from one caller line: the time once
+              // at the top, each row's You said / Why / Try, then Dave's reply once at the end.
+              const single = g.rows.length === 1;
+              return (
+                <li key={g.t} className={styles.check}>
+                  {g.rows.map((l, i) => (
+                    <div key={l.quote} className={i > 0 ? styles.lineRow : undefined}>
+                      <p className={styles.quote}>
+                        <span className={styles.tag}>{i === 0 ? `${formatTime(g.t)} · You said` : "You said"}</span>“
+                        {l.quote}”
+                      </p>
+                      {single && reply}
+                      <p className={styles.why}>
+                        <span className={styles.tag}>Why</span>
+                        {l.why}
+                      </p>
+                      <p className={styles.rewrite}>
+                        <span className={styles.tag}>Try</span>“{l.rewrite}”
+                      </p>
+                    </div>
+                  ))}
+                  {!single && reply}
+                </li>
+              );
+            })}
           </ol>
         </section>
       )}

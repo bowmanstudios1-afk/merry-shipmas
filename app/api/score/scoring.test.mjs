@@ -2,7 +2,7 @@
 // Run: node --test app/api/score/scoring.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CHECK_IDS, LIMITS, MAX_LINES, buildLines, scorecardLines, judgeWhisper, runScoring, validateInput, coachSummary } from "./scoring.ts";
+import { CHECK_IDS, LIMITS, MAX_LINES, buildLines, groupLines, scorecardLines, judgeWhisper, runScoring, validateInput, coachSummary } from "./scoring.ts";
 import { FIXTURES } from "../../../components/scorecard/fixtures.ts";
 
 const fx = (id) => FIXTURES.find((f) => f.id === id);
@@ -202,4 +202,20 @@ test("F19: an old saved scorecard without lines shows no section (and junk lines
   assert.deepEqual(scorecardLines(old), []);
   assert.deepEqual(scorecardLines({ lines: "nope" }), []);
   assert.deepEqual(scorecardLines({ lines: [null, { t: 1, quote: "x" }] }), []);
+});
+
+test("F19: two rows from the same caller line share one time and one owner reply", async () => {
+  const f = fx("bad-opener");
+  const run = await runScoring(f.body, stubOf(f.sample));
+  const groups = groupLines(run.scorecard.lines);
+  assert.equal(run.scorecard.lines.length, 2);
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].t, 26.4);
+  assert.equal(groups[0].reply, "You're reading that off a script, mate. I'm hanging up. Bye.");
+  assert.equal(groups[0].rows.length, 2);
+  assert.ok(groups[0].rows.every((r) => !("t" in r) && !("reply" in r)));
+  // Different times stay separate.
+  const dc = (await runScoring(fx("discount-cave").body, stubOf(fx("discount-cave").sample))).scorecard.lines;
+  assert.deepEqual(groupLines(dc).map((g) => g.rows.length), [1, 1, 1]);
+  assert.deepEqual(groupLines([]), []);
 });

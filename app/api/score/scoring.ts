@@ -430,6 +430,20 @@ export function scorecardLines(card: Pick<Scorecard, "lines">): ScorecardLine[] 
   );
 }
 
+/** Rows from the same caller line (same time) share one time and one owner reply. Input must be sorted by time. */
+export type LineGroup = { t: number; reply: string | null; rows: Pick<ScorecardLine, "quote" | "why" | "rewrite">[] };
+
+export function groupLines(rows: ScorecardLine[]): LineGroup[] {
+  const groups: LineGroup[] = [];
+  for (const r of rows) {
+    const last = groups[groups.length - 1];
+    const row = { quote: r.quote, why: r.why, rewrite: r.rewrite };
+    if (last && last.t === r.t) last.rows.push(row);
+    else groups.push({ t: r.t, reply: r.reply, rows: [row] });
+  }
+  return groups;
+}
+
 /** The persona's next line after time t, taken from the transcript (never from the model). */
 const replyAfter = (lines: CallLine[], t: number) =>
   lines.find((l) => l.who === "persona" && l.t > t && l.text.trim() !== "")?.text.trim() ?? null;

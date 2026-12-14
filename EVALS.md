@@ -300,8 +300,12 @@ Stub runs prove the pipeline only (fields, quote checks, maths), not the model's
 | 2026-12-14 | bad-opener | 3 | 2, 2, 2 | 6/6 rows | 0:26 3/3 | 3/3 (all miss, 0) | $0.00130 (2 attempts: a check quoted Dave, retried) | 6.2-6.7 s |
 | 2026-12-14 | discount-cave | 3 | 3, 3, 3 | 9/9 rows | 0:41 3/3 | 3/3 (hook hit, 20) | $0.00063 | 2.9-3.4 s |
 
-Result: 3+ lines in **6/9** runs (pass mark 8/9): **FAIL, not shipped.** Regression: moment 9/9, check flags 9/9: PASS. Every row shown was the caller's real words (24/24).
-Why bad-opener fails: the caller says only 2 lines. The model's third row is always "Hi Dave, how are you today?", which is the hook check's quote, so code drops it (as the rule says). The other rows are real and useful ("save you time and money", "really exciting offer"). Decision needed from mission control: keep the rule and accept 2 rows on 2-line calls, or change the pass mark for calls this short.
+Result against the original mark: 3+ lines in 6/9 runs (mark 8/9): FAIL. Regression: moment 9/9, check flags 9/9: PASS. Every row shown was the caller's real words (24/24).
+
+**Amended pass mark (2026-12-14, mission control, approved by Freddie):** 3+ valid rows in every run on calls that have at least 3 caller lines not already quoted by a check or the turning point; shorter calls show whatever survives. Reason: bad-opener has only 2 caller lines, and its opener ("Hi Dave, how are you today?") is the hook check's quote, so the drop rule leaves at most 2 rows (2 parts of the long pitch). Showing what survives is the brief's own rule ("if fewer than 3 survive, show what's left").
+Result under the amended mark: good 3/3 and discount-cave 3/3 = **6/6 PASS**; bad-opener (too short for the mark) showed 2 real rows in 3/3. Regression 9/9: **PASS.**
+
+Follow-up fix: two rows from the same caller line (bad-opener's 0:26 pitch) now share one time and one DAVE SAID (`groupLines`, unit-tested); checked at 375px.
 Quality notes from the runs (flash-lite): some WHY lines repeat "generic, not specific to Dave's business"; the good call's 1:24 row critiques the friendly goodbye. Coaching is usable but not sharp.
 
 #### F19 test cases
@@ -311,15 +315,16 @@ Quality notes from the runs (flash-lite): some WHY lines repeat "generic, not sp
 | 1 | finish a real-looking call (discount-cave, stub) | "Line by line" after the coach block, before the buttons; 3 rows in call order with time, YOU SAID, DAVE SAID, WHY, TRY | pass | pass (scrollWidth 375, no sideways scroll) | 2026-12-14 |
 | 2 | open an old saved scorecard (no `lines`) | page opens, section hidden | pass (unit test: `scorecardLines` returns [] for missing, non-array or junk lines) | same code path | 2026-12-14 |
 | 3 | make a silent call | score 0, no model call, no section | pass (unit test) | same code path | 2026-12-14 |
+| 5 | read two rows from the same caller line (bad-opener, stub) | time and DAVE SAID shown once for the group | pass | pass (1 group, 1 time, 1 DAVE SAID, scrollWidth 375) | 2026-12-14 |
 | 4 | read a row quoting a very long caller line | wraps cleanly, no overflow | pass (bad-opener rows quote a 50-word line; card has `overflow-wrap: anywhere`) | pass | 2026-12-14 |
 
-Unit tests: `node --test app/api/score/scoring.test.mjs` 13/13 (6 new for F19). `npm run build` and `npm run lint` pass.
+Unit tests: `node --test app/api/score/scoring.test.mjs` 14/14 (7 new for F19). `npm run build` and `npm run lint` pass.
 
 Hostile-user review notes:
 - Saved scorecards come from the browser (`/api/calls` stores what it is sent), so a tampered `lines` value must not crash `/s/<id>`: `scorecardLines` keeps only well-formed rows.
 - A model row quoting the owner, or words the caller never said, is dropped, never shown.
 - Rewrites with "[Your Name]" placeholders were seen in runs; code now drops them. The prompt also forbids discounts in rewrites (one run's TRY offered "a special offer").
-- Two rows can come from one long caller line (same time, same DAVE SAID). Intended: a pitch can go wrong twice.
+- Two rows can come from one long caller line. Intended: a pitch can go wrong twice. They show as one group: the time and DAVE SAID once, a hairline between the two mistakes.
 
 ### AI feature: Persona character stability (F6, F11, kill criterion 6)
 
