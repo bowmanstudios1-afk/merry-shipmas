@@ -136,6 +136,13 @@ The Gateway refused the first real request: "To use free AI Gateway credit, add 
 - PR #16. Tests 5/5: landing at 375px and 1280px (no sideways scroll, 0 call links, 2 "Opening soon"); /log at 375px; scorecard at 375px (count-up 60 → 100); reduced motion (still orb, score shows its final number at once). Build and lint pass.
 - Screenshots: `docs/screenshots/v1.4-landing-{phone,desktop}.png`, `docs/screenshots/v1.4-landing-phone-full.png`, `docs/screenshots/v1.4-log-phone.png`, `docs/screenshots/v1.4-scorecard-phone.png` (before: `v1.2-landing-phone.png`).
 
+### v4.0 no mic? see a real scored call | 2026-12-14 | shipped by Freddie (F20, PR #31) · feedback-driven update
+- Why: 3 feedback notes (@duc-34, @mochan on v3, @victoria-2 on v1) all hit a blocked mic and never saw a scorecard.
+- Changed: "No mic? See a real scored call" link on the Mic blocked / No mic screen and under the home call button, opening /s/demo-discount-cave. The 3 demo calls were re-scored with the current judge so they show Line by line (scores unchanged: 100 / 0 / 20).
+- Evals: F20 tests 4/4 (desktop + 375px), F7 14/14, build and lint pass. Live check: link and Line by line confirmed on the production URL.
+- Typed replies were requested again and declined: typing defeats the point of a spoken cold-call trainer.
+- Merry Shipmas: posted as v4.
+
 ### v3.0 scorecard line by line (+ v2.1 restyle) | 2026-12-14 | shipped by Freddie (F19, PR #29)
 - New "Line by line" section on the scorecard: up to 4 caller lines that hurt the call, in call order, each with the time, YOU SAID, what the owner said next, WHY and TRY (a better line for that business). Same single judge call (flash-lite); code owns times, replies, order, dedupe and the cap. Rows from the same caller line share one time and one reply. Old saved scorecards and silent calls hide the section.
 - Evals (EVALS.md, "Line by line (F19)"): amended pass mark 6/6 (bad-opener has only 2 caller lines, shows 2 real rows); F7 regression 9/9 moment and 9/9 check flags; 24/24 rows are the caller's real words; ~$0.0006-0.0013 and 3-7 s per score. Unit tests 14/14, build and lint pass. Known limit: WHY lines can be samey.
