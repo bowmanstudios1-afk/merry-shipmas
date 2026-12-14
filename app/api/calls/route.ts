@@ -1,3 +1,5 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { nextProgress, progressKey } from "@/lib/store/practice";
 import type { Scorecard } from "@/app/api/score/scoring";
 import { LIMITS, validateInput } from "@/app/api/score/scoring";
 import { saveCall } from "@/lib/store/calls";
@@ -22,7 +24,7 @@ function isScorecard(value: unknown): value is Scorecard {
   );
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   const declared = Number(request.headers.get("content-length") ?? 0);
   if (declared > MAX_BODY_BYTES) return Response.json({ error: "Body too large." }, { status: 400 });
 
@@ -47,10 +49,15 @@ export async function POST(request: Request) {
 
   try {
     const record = await saveCall(input.input, body.scorecard);
-    return Response.json(
+    const response = NextResponse.json(
       { id: record.id, sharePath: `/s/${record.id}`, expiresAt: record.expiresAt },
       { status: 201, headers: { "Cache-Control": "no-store" } },
     );
+    const key = progressKey(input.input.persona);
+    response.cookies.set(key, nextProgress(request.cookies.get(key)?.value, Math.round(record.scorecard.score)), {
+      path: "/", sameSite: "lax", maxAge: 30 * 86400, secure: request.nextUrl.protocol === "https:",
+    });
+    return response;
   } catch (error) {
     console.error("Saving call failed", error instanceof Error ? error.message : "Unknown error");
     return Response.json({ error: "Could not save this call right now." }, { status: 503 });

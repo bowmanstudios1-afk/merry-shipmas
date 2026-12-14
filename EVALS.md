@@ -465,3 +465,15 @@ Hostile-user review: the generic three-card explanation was replaced, not duplic
 | 5 | reach the last section | lowercase founder names and three clearly labelled future ideas are shown | pass (desktop and phone) | 2026-12-14 |
 
 Hostile-user review: the added particles support the call concept through objection, price and silence labels. There is one main interactive object, not an effect on every section. Future ideas are labelled “Exploring” so they do not read as shipped features or promises.
+
+### Feature: Practice missions and repeat attempts, X20 (owner: Xavi)
+
+Chrome against a production build. Used simulated saves with a local storage service stub. No live AI calls.
+
+| Visitor action | Expected result | Result |
+| --- | --- | --- |
+| Switch between all three missions at 375px and reveal an opener | Matching price, opener and call destination without horizontal scrolling | Pass |
+| Expand the footer | Builders and roadmap appear below practice | Pass |
+| Save 20, 60, 40 and 40 for Dave | Show +40, then −20, then no change. Keep 60 as best and offer a retry | Pass |
+| Save 100 for Priya | Select Priya and offer another call without asking to beat 100 | Pass |
+| Return with three attempts used | Show the daily limit and keep the sample available | Pass |
