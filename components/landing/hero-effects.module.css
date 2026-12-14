@@ -4,7 +4,7 @@
   font-size: min(12cqw, 4.125rem);
   font-weight: 600;
   font-stretch: 112%;
-  line-height: 0.98;
+  line-height: 1.08;
   letter-spacing: -0.035em;
 }
 
@@ -16,11 +16,11 @@
 .revealFill {
   position: absolute;
   inset: 0;
-  width: var(--reveal);
+  clip-path: inset(0 calc(100% - var(--reveal)) 0 0);
   overflow: hidden;
   white-space: nowrap;
   color: var(--text);
-  border-right: 1px solid var(--text);
+
 }
 
 .signal {
@@ -159,5 +159,6 @@
   .orbStage,
   .ring,
   .particles span { animation: none; transition: none; }
-  .revealFill { width: 100%; border-right: 0; }
+  .revealFill { clip-path: none; }
+  .orbStage, .ring, .particles span { --scroll-turn: 0deg; --tilt-x: 0deg; --tilt-y: 0deg; }
 }

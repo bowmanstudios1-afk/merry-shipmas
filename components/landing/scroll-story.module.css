@@ -171,8 +171,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  opacity: 0.32;
-  transform: translateX(1rem);
+  opacity: 0.6;
   transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
 }
 
@@ -193,7 +192,7 @@
   margin: 1rem 0 0;
   font-size: clamp(2.2rem, 5vw, 4rem);
   font-weight: 600;
-  line-height: 0.98;
+  line-height: 1.1;
   letter-spacing: -0.035em;
 }
 
@@ -220,23 +219,29 @@
   .story { grid-template-columns: 1fr; gap: 0; }
   .visual {
     top: calc(var(--inset) + 60px);
-    height: 54dvh;
-    min-height: 390px;
+    height: 46dvh;
+    min-height: 0;
   }
   .chapters { position: relative; z-index: 4; }
   .chapter {
     min-height: 62dvh;
     justify-content: end;
     padding: 46dvh 0 4rem;
-    background: linear-gradient(transparent 0 32%, #000 62%);
+    background: linear-gradient(transparent 0 32%, #000 54%);
   }
   .chapter h3 { max-width: 12ch; }
-  .orb { height: 46dvh; }
-  .scorePreview { padding: 1rem; }
+  .orb { height: calc(46dvh - 54px); }
+  .speaker { display: none; }
+  .scoreTop, .turningPoint { padding: 0.8rem; }
+  .scorePreview { padding: 0.75rem; justify-content: start; }
   .scorePreview .rewrite,
   .scorePreview > a { display: none; }
 }
 
+@media (max-height: 640px) and (max-width: 860px) {
+  .turningPoint p { display: none; }
+  .scoreTop strong { font-size: 2rem; }
+}
 @media (prefers-reduced-motion: reduce) {
   .orbWrap,
   .scorePreview,

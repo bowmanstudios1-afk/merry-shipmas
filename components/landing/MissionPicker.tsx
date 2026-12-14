@@ -6,7 +6,7 @@ import { PERSONAS, PERSONA_IDS } from "@/lib/personas";
 import type { PersonaId } from "@/lib/call-hooks";
 import { progressKey, readProgress } from "@/lib/store/practice";
 import { callsToday, CALLS_PER_DAY } from "@/components/phone/dailyCalls";
-import { missions } from "./missions";
+import { missions, nextMission } from "@/lib/voice/missions";
 import styles from "@/app/home.module.css";
 
 function subscribe(refresh: () => void) {
@@ -36,21 +36,6 @@ function useCallOptions() {
   return { left, target: embedded ? { target: "_blank", rel: "noopener noreferrer" } : undefined };
 }
 
-export function CallerLink({ id, children }: { id: PersonaId; children: React.ReactNode }) {
-  const { left, target } = useCallOptions();
-  if (!left) {
-    return <div className={styles.card} data-limit="true" aria-disabled="true">
-      {children}
-      <span>No calls left today</span>
-    </div>;
-  }
-  return (
-    <Link href={`/call/${id}`} className={styles.card} data-open="true" data-persona={id} {...target}>
-      {children}
-    </Link>
-  );
-}
-
 export default function MissionPicker({ open }: { open: boolean }) {
   const [choice, select] = useState<PersonaId | null>(null);
   const raw = useSyncExternalStore(subscribe, practiceSnapshot, () => "");
@@ -61,23 +46,32 @@ export default function MissionPicker({ open }: { open: boolean }) {
   const change = score && score.previous !== null ? score.latest - score.previous : null;
   const { left, target } = useCallOptions();
   const caller = PERSONAS[id];
+  const next = useSyncExternalStore(subscribe, () => nextMission(id), () => 0);
+  const [selection, setSelection] = useState<{ caller: PersonaId; next: number; index: number } | null>(null);
+  const index = selection?.caller === id && selection.next === next ? selection.index : next;
+  const mission = missions[id][index];
   const allowance = left === CALLS_PER_DAY
     ? `${left} free calls a day`
     : `${left} ${left === 1 ? "call" : "calls"} left today`;
   return (
-    <div className={styles.cta}>
+    <div id="callers" className={styles.cta}>
       <div className={styles.choices} role="group" aria-label="Choose a practice mission">
         {PERSONA_IDS.map(key => (
-          <button key={key} type="button" aria-pressed={key === id} onClick={() => select(key)}>
+          <button key={key} type="button" aria-pressed={key === id} onClick={() => { select(key); setSelection(null); }}>
             {PERSONAS[key].name}
             <span>{PERSONAS[key].difficulty}</span>
           </button>
         ))}
       </div>
+      <div className={styles.brief}>
+        <span>{caller.business}</span>
+        <button type="button" onClick={() => setSelection({
+          caller: id, next, index: (index + 1) % missions[id].length,
+        })}>New mission ↻</button>
+      </div>
       <div aria-live="polite" aria-atomic="true">
-        <div key={id} className={styles.mission}>
-          <p className={styles.kicker}>Your mission · {caller.business}</p>
-          {missions[id].goal}
+        <div key={id + index} className={styles.mission}>
+          <p>{mission.goal}</p>
           {score && (
             <div className={styles.progress}>
               <span>Last {score.latest}/100</span>
@@ -88,13 +82,13 @@ export default function MissionPicker({ open }: { open: boolean }) {
             </div>
           )}
           <details>
-            <summary>Need an opening line?</summary>
-            <p>“{missions[id].opener}”</p>
+            <summary>Show an opening line</summary>
+            <p>“{mission.opener}”</p>
           </details>
         </div>
       </div>
       {open && left > 0 ? (
-        <Link href={`/call/${id}`} className={styles.callButton}
+        <Link href={`/call/${id}?mission=${index}`} className={styles.callButton}
           {...target}>
           <PhoneIcon />
           {score && score.best < 100 ? "Beat your score" : "Call " + caller.name}{target && " ↗"}
@@ -102,7 +96,7 @@ export default function MissionPicker({ open }: { open: boolean }) {
       ) : <p>{open ? "No calls left today. Try again tomorrow." : "Practice calls are paused."}</p>}
       {open && left > 0 && target && <p className={styles.ctaNote}>Opens in a new tab for microphone access.</p>}
       <p className={styles.ctaNote}>
-        {open && left > 0 && allowance + " · "}<Link href="/s/demo-discount-cave">See a sample scorecard</Link>
+        {open && left > 0 && allowance + "  ·  "}<Link href="/s/demo-discount-cave">See a sample scorecard</Link>
       </p>
     </div>
   );

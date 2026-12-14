@@ -9,17 +9,17 @@ const CHAPTERS = [
   {
     label: "You speak",
     title: "Pitch without a script.",
-    text: "The call listens to your real words. Ramble, pause or cave on price and the coach catches it.",
+    text: "Try your opening line. Your coach can nudge you if you talk too long or go quiet.",
   },
   {
     label: "They react",
     title: "The owner pushes back.",
-    text: "Each owner interrupts, objects and changes direction. You must respond to what they actually say.",
+    text: "They might ask about cost or tell you they already have a supplier. How will you respond?",
   },
   {
     label: "You improve",
-    title: "See the exact moment it went wrong.",
-    text: "Your scorecard quotes your words, shows the response they caused and gives you a stronger line.",
+    title: "Find the turning point.",
+    text: "See what you said, how the owner reacted and what you could say next time.",
   },
 ];
 
@@ -81,7 +81,7 @@ export default function ScrollStory() {
           </div>
           <div className={styles.turningPoint}>
             <span>Lost them at 0:41</span>
-            <p>“I could probably knock twenty percent off.”</p>
+            <p>“…I can do you fifty percent off for the first three months…”</p>
           </div>
           <div className={styles.rewrite}>
             <span>Try this instead</span>

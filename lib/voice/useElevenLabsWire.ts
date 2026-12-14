@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef } from "react";
 import type { EndReason, PersonaId, Speaking } from "@/lib/call-hooks";
 import type { CallControls, CallListeners } from "@/components/phone/wire";
 import { CALL_CAP_SECONDS } from "./callConfig";
+import { missionKey, scenarioForCall } from "./missions";
 import { COACH, createCoachTriggers } from "./coachTriggers";
 
 /** How often the coach timers are checked while live. */
@@ -68,9 +69,24 @@ export function useElevenLabsWire(listeners: CallListeners): CallControls {
     [setSpeaking],
   );
 
+  const sendContext = useRef<((text: string) => void) | null>(null);
+  const scenario = useRef<(ReturnType<typeof scenarioForCall> & { persona: PersonaId }) | null>(null);
   const conversation = useConversation({
     onConnect: () => {
       connectedAt.current = Date.now();
+      const current = scenario.current;
+      if (current) {
+        scenario.current = null;
+        try {
+          sendContext.current?.(current.context);
+        } catch {
+          // A dropped connection must not interrupt the normal call timers.
+          console.warn("Practice context unavailable");
+        }
+        try {
+          localStorage.setItem(missionKey(current.persona), String(current.index));
+        } catch { /* Private browsing may disable storage. */ }
+      }
       l.current.onStatus("live");
       stopTick();
       tickTimer.current = setInterval(() => coach.current?.tick(Date.now()), COACH_TICK_MS);
@@ -119,7 +135,10 @@ export function useElevenLabsWire(listeners: CallListeners): CallControls {
     },
   });
 
-  const { startSession, endSession } = conversation;
+  const { startSession, endSession, sendContextualUpdate } = conversation;
+  useEffect(() => {
+    sendContext.current = sendContextualUpdate;
+  }, [sendContextualUpdate]);
   const endSessionRef = useRef(endSession);
   useEffect(() => {
     endSessionRef.current = endSession;
@@ -147,7 +166,8 @@ export function useElevenLabsWire(listeners: CallListeners): CallControls {
         const { token } = (await res.json()) as { token?: string };
         if (!res.ok || !token) throw new Error("no token");
         if (finished.current) return; // Hung up while connecting.
-        await startSession({
+        scenario.current = { persona, ...scenarioForCall(persona, window.location.search) };
+        startSession({
           conversationToken: token,
           connectionType: "webrtc",
           // Dave hangs up himself (brief 1.2) with ElevenLabs' built-in end_call tool:
