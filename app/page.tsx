@@ -45,7 +45,7 @@ export default function Home() {
           <div className={styles.heroText}>
             <p className={styles.kicker}>01 / 04 · Cold-call practice</p>
             <h1 id="headline" className={styles.headline}>
-              <span>Cold-call an AI.</span> <span className={styles.dim}>Get roasted.</span> <span>Get better.</span>
+              <span>Practice the call</span> <span className={styles.dim}>before it counts.</span>
             </h1>
             <p className={styles.identity}>{IDENTITY}</p>
 
