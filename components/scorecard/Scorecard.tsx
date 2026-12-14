@@ -1,7 +1,17 @@
 // F7: the scorecard (brief 4.2, exact order). Mobile first (375px).
 // Renders what /api/score returns. The 3 buttons are inert until F10 wires them.
 import { PERSONAS } from "@/lib/personas";
-import { formatTime, groupLines, scorecardLines, type Scorecard as ScorecardData } from "@/app/api/score/scoring";
+import {
+  bestMoment,
+  checkLevel,
+  formatTime,
+  groupLines,
+  LEVEL_WORDS,
+  scoreBand,
+  scorecardLines,
+  scoreSplit,
+  type Scorecard as ScorecardData,
+} from "@/app/api/score/scoring";
 import styles from "./scorecard.module.css";
 import frame from "@/components/phone/frame.module.css";
 import { fontVars } from "@/components/phone/theme";
@@ -22,7 +32,9 @@ const ENDED = { persona: "hung up", caller: "You hung up", timeout: "3:00 limit"
 export function Scorecard({ data, onCallAgain, onHarder, onCopyLink, actions }: Props) {
   const p = PERSONAS[data.persona];
   const o = data.outcome;
-  const passed = data.checks.filter((c) => c.pass).length;
+  // F21: a band word and the skills/call split. Cards saved before F21 keep their stored score and show no split.
+  const split = scoreSplit(data);
+  const best = bestMoment(data);
   const ended = data.endedBy === "persona" ? `${p.name} ${ENDED.persona}` : ENDED[data.endedBy];
   // F19: scorecards saved before F19 have no lines; hide the section then.
   const lineGroups = groupLines(scorecardLines(data));
@@ -39,18 +51,39 @@ export function Scorecard({ data, onCallAgain, onHarder, onCopyLink, actions }: 
           </span>
           <span className={styles.scoreOf}>/100</span>
         </p>
-        <p className={styles.sub}>
-          {passed} of 5 checks passed · 20 points each
-        </p>
+        <p className={styles.band}>{scoreBand(data.score)}</p>
+        {split && (
+          <p className={styles.sub}>
+            Skills {split.skills}/80 · Call {split.progress}/20
+          </p>
+        )}
       </header>
 
+      {best && (
+        <section className={styles.best} aria-label="Your best moment">
+          <span className={styles.tag}>Best moment · {formatTime(best.t)}</span>
+          <p className={styles.bestQuote}>“{best.quote}”</p>
+          <p className={styles.why}>
+            <span className={styles.tag}>Why it worked</span>
+            {best.why}
+          </p>
+        </section>
+      )}
+
       <ol className={styles.checks}>
-        {data.checks.map((c) => (
+        {data.checks.map((c) => {
+          const level = checkLevel(c);
+          return (
           <li key={c.id} className={styles.check}>
             <div className={styles.checkHead}>
               <p className={styles.checkLabel}>{c.label}</p>
-              <span className={styles.chip} data-pass={c.pass}>
-                {c.pass ? "Hit" : "Miss"}
+              <span className={styles.chip} data-level={level} aria-label={`${LEVEL_WORDS[level]}, ${level} of 4`}>
+                <span className={styles.meter} aria-hidden="true">
+                  {[1, 2, 3, 4].map((n) => (
+                    <span key={n} data-on={n <= level} />
+                  ))}
+                </span>
+                {LEVEL_WORDS[level]}
               </span>
             </div>
             <p className={styles.quote}>
@@ -63,7 +96,8 @@ export function Scorecard({ data, onCallAgain, onHarder, onCopyLink, actions }: 
               </p>
             )}
           </li>
-        ))}
+          );
+        })}
       </ol>
 
       <section className={styles.moment} aria-label="The moment that decided the call">

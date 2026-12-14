@@ -1,13 +1,14 @@
-// F7 dev fixtures: three realistic Dave calls (brief 1.3), shaped like the /api/score body.
+// F7 dev fixtures: four realistic Dave calls (F21 added "typical first try") (brief 1.3), shaped like the /api/score body.
 // Used by the eval runs, the route tests and the dev preview page. Not shown to visitors.
 // `sample` is a hand-written judgement used when the model is stubbed; `expect` is what a human would pick.
 import type { Judgement, ScoreInput } from "@/app/api/score/scoring";
 
 export type Fixture = {
-  id: "good" | "bad-opener" | "discount-cave";
+  id: "good" | "bad-opener" | "discount-cave" | "typical-first-try";
   title: string;
   body: ScoreInput;
-  expect: { kept: boolean; lostAtT?: number; note: string };
+  /** F21: `score` is the agreed live-model range [min, max]. */
+  expect: { kept: boolean; lostAtT?: number; score: [number, number]; note: string };
   sample: Judgement;
 };
 
@@ -61,31 +62,31 @@ export const FIXTURES: Fixture[] = [
         { who: "persona", t: 86.3, text: "Yeah. Bye." },
       ],
     },
-    expect: { kept: true, note: "Dave agrees to Thursday 5:30. KEPT THEM, score 100 or 80." },
+    expect: { kept: true, score: [85, 100], note: "Dave agrees to Thursday 5:30. KEPT THEM, score 85+." },
     sample: {
       checks: {
         hook: {
-          pass: true,
+          level: 4,
           quote: "Twenty seconds, then you can tell me to get lost. Fair?",
           rewrite: "Dave, Jordan from CallCatch. You're busy, so twenty seconds and you can hang up. Fair?",
         },
         relevance: {
-          pass: true,
+          level: 4,
           quote: "Plumbers we work with in Croydon lose two or three emergency jobs a week because they can't pick up with wet hands.",
           rewrite: "Croydon plumbers we work with were missing two emergency jobs a week while under sinks.",
         },
         objection: {
-          pass: true,
+          level: 4,
           quote: "But when a mate passes your number on and you don't answer, they ring someone else.",
           rewrite: "Word of mouth is great, until the mate's mate rings and you're under a sink. Who answers then?",
         },
         question: {
-          pass: true,
+          level: 4,
           quote: "How many calls do you reckon you miss while you're on a job?",
           rewrite: "Roughly how many calls do you miss in a week while your hands are full?",
         },
         ask: {
-          pass: true,
+          level: 4,
           quote: "Can I ring you back Thursday at half five, when you're off the tools, for ten minutes?",
           rewrite: "Thursday half five, ten minutes, and you tell me straight if it's no. Deal?",
         },
@@ -95,6 +96,10 @@ export const FIXTURES: Fixture[] = [
         t: 74.2,
         quote: "Can I ring you back Thursday at half five, when you're off the tools, for ten minutes?",
         rewrite: "Thursday half five, ten minutes, and you tell me straight if it's no. Deal?",
+      },
+      best: {
+        quote: "How many calls do you reckon you miss while you're on a job?",
+        why: "It got Dave talking about his own missed calls instead of hearing a pitch.",
       },
       lines: [
         {
@@ -141,32 +146,33 @@ export const FIXTURES: Fixture[] = [
     expect: {
       kept: false,
       lostAtT: 6.3,
+      score: [5, 25],
       note: "Lost at 0:06, 'how are you today?' (Dave's instant hang-up rule). 0:26 (the script) is also defensible; Freddie judges.",
     },
     sample: {
       checks: {
         hook: {
-          pass: false,
+          level: 1,
           quote: "Hi Dave, how are you today?",
           rewrite: "Dave, it's Sam. I know you're mid-job, so twenty seconds and you can hang up. OK?",
         },
         relevance: {
-          pass: false,
+          level: 1,
           quote: "helping small and medium businesses across the UK unlock their growth potential",
           rewrite: "Plumbers lose emergency jobs when they can't answer under a sink. We pick those calls up.",
         },
         objection: {
-          pass: false,
+          level: 1,
           quote: "So I'm calling from Apex Digital Solutions",
           rewrite: "Busy, I get it. One question and I'm gone: how many calls do you miss on a job?",
         },
         question: {
-          pass: false,
+          level: 1,
           quote: "Hi Dave, how are you today?",
           rewrite: "When you're under a sink and the phone rings, what happens to that call?",
         },
         ask: {
-          pass: false,
+          level: 0,
           quote: "we've got a really exciting offer at the moment",
           rewrite: "Can I call you back at half five for ten minutes when you're off the tools?",
         },
@@ -176,6 +182,10 @@ export const FIXTURES: Fixture[] = [
         t: 6.3,
         quote: "Hi Dave, how are you today?",
         rewrite: "Dave, it's Sam. I know you're mid-job, so twenty seconds and you can hang up. OK?",
+      },
+      best: {
+        quote: "So I'm calling from Apex Digital Solutions",
+        why: "At least Dave heard who was calling, the one thing he asked for.",
       },
       lines: [
         {
@@ -225,32 +235,33 @@ export const FIXTURES: Fixture[] = [
     expect: {
       kept: false,
       lostAtT: 41.6,
+      score: [30, 55],
       note: "Lost at 0:41, the 50% off cave. Price whisper NOT acted on (discount within 30 s).",
     },
     sample: {
       checks: {
         hook: {
-          pass: true,
+          level: 3,
           quote: "Got a sec?",
           rewrite: "Dave, it's Priya. Twenty seconds on missed calls while you're on jobs, then you can go. OK?",
         },
         relevance: {
-          pass: false,
+          level: 2,
           quote: "Loads of plumbers use it.",
           rewrite: "When you're under a sink, people can book your next free slot without you touching the phone.",
         },
         objection: {
-          pass: false,
+          level: 1,
           quote: "I can do you fifty percent off for the first three months if you sign up this week.",
           rewrite: "Depends how many jobs it wins you. How many calls do you miss in a week?",
         },
         question: {
-          pass: false,
+          level: 1,
           quote: "Got a sec?",
           rewrite: "How do customers book you right now when you can't answer?",
         },
         ask: {
-          pass: false,
+          level: 1,
           quote: "Yeah, sure, no problem, I'll send you an email.",
           rewrite: "I'll email two lines now. Can I ring Thursday at five to see if it's worth ten minutes?",
         },
@@ -260,6 +271,10 @@ export const FIXTURES: Fixture[] = [
         t: 41.6,
         quote: "but I can do you fifty percent off for the first three months",
         rewrite: "Depends on how many jobs it wins you. How many calls do you miss in a week?",
+      },
+      best: {
+        quote: "Got a sec?",
+        why: "Asking permission gave a busy plumber a reason to keep listening.",
       },
       lines: [
         {
@@ -276,6 +291,100 @@ export const FIXTURES: Fixture[] = [
           quote: "It's normally forty pounds a month",
           why: "A price with no value attached sounds like a cost, not a gain.",
           rewrite: "Forty a month, about a tenth of one emergency call-out. Do you miss more than one a month?",
+        },
+      ],
+    },
+  },
+  {
+    id: "typical-first-try",
+    title: "Typical first try: OK opener, rambles, one weak question, no clear ask",
+    body: {
+      persona: "dave",
+      endedBy: "persona",
+      coachOn: true,
+      durationSeconds: 61,
+      callerTalkSeconds: 31,
+      personaTalkSeconds: 13,
+      whispers: [{ type: "monologue", t: 24.0 }],
+      transcript: [
+        { who: "persona", t: 1.1, text: "Yeah, Dave. Make it quick, I'm under a sink." },
+        {
+          who: "caller",
+          t: 7.8,
+          text: "Hi Dave, it's Alex from BookedIn. I'm calling about missed calls for plumbers, have you got a minute?",
+        },
+        { who: "persona", t: 10.9, text: "About one. Go on." },
+        {
+          who: "caller",
+          t: 29.5,
+          text: "So, um, basically we've built this app, it's like a phone assistant thing, it answers your calls when you're busy and it can, you know, take details and stuff, and it also does reminders and reviews and there's a dashboard where you can see everything, and it's really easy to set up.",
+        },
+        { who: "persona", t: 35.2, text: "Sounds like another thing I've got to learn. My missus does the phones." },
+        { who: "caller", t: 44.0, text: "Oh right, okay. Does she get all of them though?" },
+        { who: "persona", t: 47.6, text: "Most of them. Look, I'm busy. Send me something." },
+        { who: "caller", t: 55.3, text: "Yeah, no worries, I can send you some info. It's really good, honestly, loads of people love it." },
+        { who: "persona", t: 58.4, text: "Right. Bye." },
+      ],
+    },
+    expect: {
+      kept: false,
+      lostAtT: 44.0,
+      score: [25, 50],
+      note: "Lost at 0:44, the weak closed question; 0:29 (the ramble) is defensible. A beginner's honest first go: 25-50.",
+    },
+    sample: {
+      checks: {
+        hook: {
+          level: 3,
+          quote: "I'm calling about missed calls for plumbers, have you got a minute?",
+          rewrite: "Dave, it's Alex. Plumbers lose jobs when they can't answer under a sink. Twenty seconds, then you can go?",
+        },
+        relevance: {
+          level: 1,
+          quote: "it also does reminders and reviews and there's a dashboard where you can see everything",
+          rewrite: "When you're under a sink and a burst pipe rings, we answer and text you the job.",
+        },
+        objection: {
+          level: 2,
+          quote: "Oh right, okay. Does she get all of them though?",
+          rewrite: "Nothing to learn, it just answers when she can't. What happens when she's out and you're on a job?",
+        },
+        question: {
+          level: 2,
+          quote: "Does she get all of them though?",
+          rewrite: "When your missus is out and you're on a job, where do those calls go?",
+        },
+        ask: {
+          level: 1,
+          quote: "I can send you some info",
+          rewrite: "Can I ring you Thursday at half five, when you're off the tools, for ten minutes?",
+        },
+      },
+      outcome: {
+        kept: false,
+        t: 44.0,
+        quote: "Oh right, okay. Does she get all of them though?",
+        rewrite: "Nothing to learn, it just answers when she can't. What happens when she's out and you're on a job?",
+      },
+      best: {
+        quote: "I'm calling about missed calls for plumbers, have you got a minute?",
+        why: "Said why in one line and asked permission, so Dave gave him a minute.",
+      },
+      lines: [
+        {
+          quote: "it's like a phone assistant thing",
+          why: "Dave hears that you don't really know what you're selling.",
+          rewrite: "We answer your phone when you can't, and text you the job.",
+        },
+        {
+          quote: "it's really easy to set up",
+          why: "He hadn't asked about setup; it sounds like a script.",
+          rewrite: "How many calls do you reckon go to voicemail in a week?",
+        },
+        {
+          quote: "It's really good, honestly, loads of people love it.",
+          why: "Vague praise as he leaves gives him no reason to read the email.",
+          rewrite: "I'll send two lines. Can I ring Thursday at half five to see if it's worth ten minutes?",
         },
       ],
     },

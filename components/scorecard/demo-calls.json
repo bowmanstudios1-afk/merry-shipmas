@@ -87,46 +87,58 @@
   ],
   "scorecard": {
    "persona": "dave",
-   "score": 100,
+   "score": 92,
+   "skills": 72,
+   "progress": 20,
+   "best": {
+    "t": 74.2,
+    "quote": "Can I ring you back Thursday at half five, when you're off the tools, for ten minutes? If it's not worth it, you tell me straight.",
+    "why": "This is a specific, low-commitment ask that respects the owner's time and gives him an easy out."
+   },
    "checks": [
     {
      "id": "hook",
      "label": "Hook or permission in the first 15 s",
+     "level": 3,
      "pass": true,
      "quote": "Twenty seconds, then you can tell me to get lost. Fair?",
-     "rewrite": "Dave, it's Jordan from CallCatch. Got 20 seconds to tell you how plumbers like you in Croydon are missing emergency jobs?",
+     "rewrite": "Dave, it's Jordan from CallCatch. I know you're busy, can I have 20 seconds to explain why plumbers like you miss jobs?",
      "t": 9.8
     },
     {
      "id": "relevance",
      "label": "A reason relevant to their business",
+     "level": 4,
      "pass": true,
      "quote": "Plumbers we work with in Croydon lose two or three emergency jobs a week because they can't pick up with wet hands. How many calls do you reckon you miss while you're on a job?",
-     "rewrite": "Plumbers we work with in Croydon lose two or three emergency jobs a week because they can't pick up with wet hands. How many calls do you reckon you miss while you're on a job?",
+     "rewrite": "Dave, we help plumbers in Croydon stop missing emergency calls when they're on a job, like you are now. How many jobs do you think you miss because you can't answer?",
      "t": 24.1
     },
     {
      "id": "objection",
      "label": "Handled the first objection without caving",
+     "level": 3,
      "pass": true,
      "quote": "That makes sense, and word of mouth is the best work. But when a mate passes your number on and you don't answer, they ring someone else. We answer for you and text you the job.",
-     "rewrite": "Word of mouth is great, Dave. When you miss a call because you're on a job, that customer might just ring the next plumber they find. We can make sure you don't miss those.",
+     "rewrite": "Word of mouth is great, Dave. When that happens and you can't answer, we make sure they still get through to you.",
      "t": 50.3
     },
     {
      "id": "question",
      "label": "Asked at least one real question",
+     "level": 4,
      "pass": true,
      "quote": "How many calls do you reckon you miss while you're on a job?",
-     "rewrite": "How many calls do you reckon you miss while you're on a job?",
+     "rewrite": "Dave, when you're on a job, how many times do you think a customer calls and you can't pick up?",
      "t": 24.1
     },
     {
      "id": "ask",
      "label": "Made a clear ask for a next step",
+     "level": 4,
      "pass": true,
      "quote": "Can I ring you back Thursday at half five, when you're off the tools, for ten minutes? If it's not worth it, you tell me straight.",
-     "rewrite": "Can I ring you back Thursday at half five, when you're off the tools, for ten minutes?",
+     "rewrite": "Dave, can I call you back Thursday at 5:30 PM for 10 minutes to show you how we can capture those missed calls? If it's not a fit, you can tell me to get lost.",
      "t": 74.2
     }
    ],
@@ -134,7 +146,7 @@
     "kept": true,
     "t": 74.2,
     "quote": "Can I ring you back Thursday at half five, when you're off the tools, for ten minutes? If it's not worth it, you tell me straight.",
-    "rewrite": "Can I ring you back Thursday at half five, when you're off the tools, for ten minutes?"
+    "rewrite": "Dave, can I call you back Thursday at 5:30 PM for 10 minutes to show you how we can capture those missed calls? If it's not a fit, you can tell me to get lost."
    },
    "survivalSeconds": 89,
    "talkRatio": {
@@ -160,25 +172,25 @@
    },
    "lines": [
     {
+     "t": 24.1,
+     "quote": "lose two or three emergency jobs a week",
+     "reply": "Dunno. A few. They leave a message, I call back.",
+     "why": "This sounds like a generic claim, not specific to Dave's business.",
+     "rewrite": "Dave, we help plumbers in Croydon stop missing emergency calls when they're on a job, like you are now. How many jobs do you think you miss because you can't answer?"
+    },
+    {
      "t": 36.7,
      "quote": "Most people with a burst pipe just ring the next plumber on Google.",
      "reply": "Mate, I get all my work from word of mouth.",
-     "why": "This sounds like a generic script, not specific to Dave's business.",
-     "rewrite": "When a customer has a burst pipe, they usually want someone *now* and might just call the next name they see."
+     "why": "This is a weak assumption about Dave's customers.",
+     "rewrite": "When a customer has a burst pipe, do they always leave a message, or do they often just call the next available plumber?"
     },
     {
-     "t": 64.8,
-     "quote": "That's why I'd rather not guess on the phone while you're under a sink.",
-     "reply": "Right.",
-     "why": "This sounds evasive and avoids answering the cost question directly.",
-     "rewrite": "I can give you a clear price once I know how many calls we'd be handling for you. Can we schedule a quick chat Thursday?"
-    },
-    {
-     "t": 84,
-     "quote": "Cheers Dave, I'll let you get back to it.",
-     "reply": "Yeah. Bye.",
-     "why": "This sounds like a generic closing, not specific to Dave's situation.",
-     "rewrite": "Great, Dave. I'll let you get back to that sink. Speak Thursday."
+     "t": 50.3,
+     "quote": "But when a mate passes your number on and you don't answer, they ring someone else.",
+     "reply": "How much is this going to cost me?",
+     "why": "This is a bit long-winded and sounds like a script.",
+     "rewrite": "Word of mouth is great, Dave. When that happens and you can't answer, we make sure they still get through to you."
     }
    ]
   },
@@ -223,46 +235,58 @@
   ],
   "scorecard": {
    "persona": "dave",
-   "score": 0,
+   "score": 12,
+   "skills": 8,
+   "progress": 4,
+   "best": {
+    "t": 6.3,
+    "quote": "Hi Dave, how are you today?",
+    "why": "This is the only line where the caller attempted to engage Dave directly, even though it was poorly executed."
+   },
    "checks": [
     {
      "id": "hook",
      "label": "Hook or permission in the first 15 s",
+     "level": 1,
      "pass": false,
      "quote": "Hi Dave, how are you today?",
-     "rewrite": "Hi Dave, got 30 seconds? I'm calling about how plumbers in Croydon are getting more emergency call-outs.",
+     "rewrite": "Hi Dave, this is [Your Name] from Apex Digital Solutions. I know you're busy, so I'll be brief. Are you the best person to speak to about your business's online presence?",
      "t": 6.3
     },
     {
      "id": "relevance",
      "label": "A reason relevant to their business",
+     "level": 1,
      "pass": false,
-     "quote": "we're a full-service digital agency helping small and medium businesses across the UK unlock their growth potential with innovative solutions that save you time and money",
-     "rewrite": "We help plumbers like you get more emergency call-outs and bookings, especially when you're busy on a job.",
+     "quote": "helping small and medium businesses across the UK unlock their growth potential with innovative solutions that save you time and money",
+     "rewrite": "We help plumbers in Croydon get more emergency call-outs and manage their bookings online.",
      "t": 26.4
     },
     {
      "id": "objection",
      "label": "Handled the first objection without caving",
+     "level": 0,
      "pass": false,
      "quote": "So I'm calling from Apex Digital Solutions, we're a full-service digital agency helping small and medium businesses across the UK unlock their growth potential with innovative solutions that save you time and money, and we've got a really exciting offer at the moment.",
-     "rewrite": "I understand you're busy. Are you finding it hard to get new jobs when you're on a call-out?",
+     "rewrite": "I understand. To be honest, I was just reading out some general information. Can I ask you a quick question about how you currently get new customers?",
      "t": 26.4
     },
     {
      "id": "question",
      "label": "Asked at least one real question",
+     "level": 0,
      "pass": false,
      "quote": "Hi Dave, how are you today?",
-     "rewrite": "Dave, are you finding that you miss calls when you're working on a job?",
+     "rewrite": "Dave, how do you currently handle missed calls when you're on a job?",
      "t": 6.3
     },
     {
      "id": "ask",
      "label": "Made a clear ask for a next step",
+     "level": 0,
      "pass": false,
      "quote": "So I'm calling from Apex Digital Solutions, we're a full-service digital agency helping small and medium businesses across the UK unlock their growth potential with innovative solutions that save you time and money, and we've got a really exciting offer at the moment.",
-     "rewrite": "Would you be open to a quick 15-minute chat on Thursday about how we can get you more bookings?",
+     "rewrite": "I'll send you an email with a specific offer for plumbers in Croydon.",
      "t": 26.4
     }
    ],
@@ -270,7 +294,7 @@
     "kept": false,
     "t": 26.4,
     "quote": "So I'm calling from Apex Digital Solutions, we're a full-service digital agency helping small and medium businesses across the UK unlock their growth potential with innovative solutions that save you time and money, and we've got a really exciting offer at the moment.",
-    "rewrite": "I understand you're busy. Are you finding it hard to get new jobs when you're on a call-out?",
+    "rewrite": "I'll send you an email with a specific offer for plumbers in Croydon.",
     "reaction": "You're reading that off a script, mate. I'm hanging up. Bye."
    },
    "survivalSeconds": 31,
@@ -298,17 +322,17 @@
    "lines": [
     {
      "t": 26.4,
-     "quote": "save you time and money",
+     "quote": "we're a full-service digital agency helping small and medium businesses across the UK unlock their growth potential with innovative solutions that save you time and money",
      "reply": "You're reading that off a script, mate. I'm hanging up. Bye.",
-     "why": "This is generic and doesn't relate to the owner's specific problems as a plumber.",
-     "rewrite": "We help plumbers like you get more emergency call-outs and bookings, especially when you're busy on a job."
+     "why": "This is jargon and doesn't explain what you do for plumbers specifically.",
+     "rewrite": "We help plumbers in Croydon get more emergency call-outs and manage their bookings online."
     },
     {
      "t": 26.4,
-     "quote": "we've got a really exciting offer at the moment.",
+     "quote": "and we've got a really exciting offer at the moment.",
      "reply": "You're reading that off a script, mate. I'm hanging up. Bye.",
-     "why": "The owner is grumpy and suspicious; an 'exciting offer' sounds like a sales pitch.",
-     "rewrite": "I'm calling because we help plumbers get more jobs when they're on a call-out."
+     "why": "This sounds like a generic sales pitch and doesn't offer anything concrete.",
+     "rewrite": "I have a specific offer that could help you get more bookings this week."
     }
    ]
   },
@@ -373,46 +397,58 @@
   ],
   "scorecard": {
    "persona": "dave",
-   "score": 20,
+   "score": 34,
+   "skills": 28,
+   "progress": 6,
+   "best": {
+    "t": 10.5,
+    "quote": "Got a sec?",
+    "why": "It was a polite way to ask for permission to continue the conversation."
+   },
    "checks": [
     {
      "id": "hook",
      "label": "Hook or permission in the first 15 s",
+     "level": 3,
      "pass": true,
      "quote": "Hi Dave, it's Priya from FixFlow. We do online booking for trades so customers can book you without ringing. Got a sec?",
-     "rewrite": "Hi Dave, it's Priya. I help plumbers in Croydon get more bookings online. Got 30 seconds?",
+     "rewrite": "Hi Dave, it's Priya from FixFlow. We help plumbers like you get booked solid without being stuck on the phone. Do you have 30 seconds?",
      "t": 10.5
     },
     {
      "id": "relevance",
      "label": "A reason relevant to their business",
+     "level": 2,
      "pass": false,
-     "quote": "Basically customers pick a slot on your website and it goes in your calendar, so you're not on the phone all day. Loads of plumbers use it.",
-     "rewrite": "I see you're a plumber in Croydon. When you're on a job, do you miss calls from customers wanting to book appointments?",
-     "t": 27.9
+     "quote": "We do online booking for trades so customers can book you without ringing.",
+     "rewrite": "We help plumbers like you get booked solid without being stuck on the phone, especially when you're under a sink.",
+     "t": 10.5
     },
     {
      "id": "objection",
      "label": "Handled the first objection without caving",
+     "level": 1,
      "pass": false,
      "quote": "It's normally forty pounds a month, but I can do you fifty percent off for the first three months if you sign up this week.",
-     "rewrite": "I understand. Many plumbers find that even a small investment pays for itself quickly. What's the biggest challenge you face with getting new bookings right now?",
+     "rewrite": "I understand you need to know the cost. The standard price is forty pounds a month, but before we discuss that, can you tell me how many calls you typically miss when you're on a job?",
      "t": 41.6
     },
     {
      "id": "question",
      "label": "Asked at least one real question",
+     "level": 1,
      "pass": false,
-     "quote": "Hi Dave, it's Priya from FixFlow. We do online booking for trades so customers can book you without ringing. Got a sec?",
-     "rewrite": "I help plumbers in Croydon get more bookings online. How do customers typically book their appointments with you now?",
+     "quote": "Got a sec?",
+     "rewrite": "Do you have 30 seconds to hear how we help plumbers get more bookings?",
      "t": 10.5
     },
     {
      "id": "ask",
      "label": "Made a clear ask for a next step",
+     "level": 0,
      "pass": false,
      "quote": "Yeah, sure, no problem, I'll send you an email.",
-     "rewrite": "I can send you an email with details, but it's best if we schedule a quick 15-minute chat to see if it's a good fit. How about Thursday at 4 PM?",
+     "rewrite": "I can send you an email, but it's much quicker to show you how it works. Can we schedule a 10-minute call tomorrow at 8 AM before your first job?",
      "t": 50.2
     }
    ],
@@ -420,7 +456,7 @@
     "kept": false,
     "t": 41.6,
     "quote": "It's normally forty pounds a month, but I can do you fifty percent off for the first three months if you sign up this week.",
-    "rewrite": "I understand. Many plumbers find that even a small investment pays for itself quickly. What's the biggest challenge you face with getting new bookings right now?",
+    "rewrite": "I understand you need to know the cost. The standard price is forty pounds a month, but before we discuss that, can you tell me how many calls you typically miss when you're on a job?",
     "reaction": "If you're halving it already, it's not worth forty. Send me an email."
    },
    "survivalSeconds": 54,
@@ -448,24 +484,17 @@
    "lines": [
     {
      "t": 27.9,
-     "quote": "so you're not on the phone all day",
+     "quote": "so you're not on the phone all day.",
      "reply": "And how much is this going to cost me?",
-     "why": "This is a generic benefit, not specific to Dave's situation.",
-     "rewrite": "This means you won't miss bookings when you're on a job, even if you're busy."
+     "why": "This is a weak benefit and doesn't address the core issue of missed calls or emergency bookings.",
+     "rewrite": "This means you won't miss emergency calls or bookings while you're on a job."
     },
     {
      "t": 41.6,
-     "quote": "fifty percent off for the first three months",
+     "quote": "but I can do you fifty percent off for the first three months if you sign up this week.",
      "reply": "If you're halving it already, it's not worth forty. Send me an email.",
-     "why": "This sounds like a desperate discount, not a value proposition.",
-     "rewrite": "Our standard plan is £40/month, and most plumbers find it pays for itself within the first week."
-    },
-    {
-     "t": 50.2,
-     "quote": "I'll send you an email",
-     "reply": "Right. Bye.",
-     "why": "This is a brush-off, not a commitment to a next step.",
-     "rewrite": "I can send that over, but to make sure it's relevant to you, can we schedule a quick 10-minute call tomorrow to discuss your specific needs?"
+     "why": "Offering a discount immediately signals desperation and devalues the service.",
+     "rewrite": "The standard investment is forty pounds a month. Before we talk price, can you tell me how many jobs you typically book each week?"
     }
    ]
   },
