@@ -477,3 +477,12 @@ Chrome against a production build. Used simulated saves with a local storage ser
 | Save 20, 60, 40 and 40 for Dave | Show +40, then −20, then no change. Keep 60 as best and offer a retry | Pass |
 | Save 100 for Priya | Select Priya and offer another call without asking to beat 100 | Pass |
 | Return with three attempts used | Show the daily limit and keep the sample available | Pass |
+
+### X21 · Caller missions, scroll and contacts
+
+- Switch callers and cycle four missions per caller. Check that every opener and call link matches the selection.
+- Revisit after a connected call. Expect the next mission for that caller. Invalid links must use a known scenario.
+- Scroll from the top in Chrome at 320, 375, 768 and 1440 pixels. Check headline fill, chapter order and horizontal overflow.
+- Check the contact section for Freddie and Xavi. Keep biographies out of the footer.
+
+Voice simulation passed 12/12 combinations. Each selected mission sent its own situation to a mocked conversation on connection. The next mission wrapped after four. No live AI responses evaluated. The public call budget and duration cap still apply.

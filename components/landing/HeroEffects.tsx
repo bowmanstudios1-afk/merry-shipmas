@@ -14,7 +14,9 @@ export function RevealHeadline() {
       const section = rootRef.current?.closest("section");
       if (!section || !rootRef.current) return;
       const rect = section.getBoundingClientRect();
-      const progress = Math.max(0, Math.min(1, -rect.top / (window.innerHeight * 0.52)));
+      // Complete the reveal while both lines are still visible.
+      const start = rect.top + window.scrollY;
+      const progress = Math.min(1, Math.max(0, window.scrollY / Math.max(1, start + 45)));
       rootRef.current.style.setProperty("--reveal", `${progress * 100}%`);
     };
     const onScroll = () => {
@@ -56,8 +58,7 @@ export function InteractiveHeroOrb() {
       frame = 0;
       const root = rootRef.current;
       if (!root) return;
-      const rect = root.getBoundingClientRect();
-      const progress = Math.max(-1, Math.min(1, -rect.top / window.innerHeight));
+      const progress = Math.min(1, window.scrollY / window.innerHeight);
       root.style.setProperty("--scroll-turn", `${progress * 34}deg`);
     };
     const onScroll = () => {
