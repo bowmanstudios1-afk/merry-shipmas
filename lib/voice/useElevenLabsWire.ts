@@ -7,8 +7,10 @@ import { useConversation } from "@elevenlabs/react";
 import { useCallback, useEffect, useRef } from "react";
 import type { EndReason, PersonaId, Speaking } from "@/lib/call-hooks";
 import type { CallControls, CallListeners } from "@/components/phone/wire";
+import { PERSONA_PROMPTS } from "@/lib/personas/prompts";
 import { CALL_CAP_SECONDS } from "./callConfig";
 import { COACH, createCoachTriggers } from "./coachTriggers";
+import { buildScenarioPrompt, pickScenario } from "./scenarios.mjs";
 
 /** How often the coach timers are checked while live. */
 const COACH_TICK_MS = 250;
@@ -139,6 +141,19 @@ export function useElevenLabsWire(listeners: CallListeners): CallControls {
     async (persona: PersonaId) => {
       l.current.onStatus("connecting");
       try {
+        const scenarioKey = "ccsp_scenario_" + persona;
+        let previousScenario: string | null = null;
+        try {
+          previousScenario = sessionStorage.getItem(scenarioKey);
+        } catch {
+          // Storage can be disabled in strict privacy modes. Random selection still works.
+        }
+        const scenario = pickScenario(persona, Math.random, previousScenario);
+        try {
+          sessionStorage.setItem(scenarioKey, scenario.id);
+        } catch {
+          // Never block a paid call because the browser refused local storage.
+        }
         const res = await fetch("/api/session/elevenlabs", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -150,6 +165,12 @@ export function useElevenLabsWire(listeners: CallListeners): CallControls {
         await startSession({
           conversationToken: token,
           connectionType: "webrtc",
+          overrides: {
+            agent: {
+              prompt: { prompt: buildScenarioPrompt(PERSONA_PROMPTS[persona].prompt, scenario) },
+              firstMessage: scenario.firstMessage,
+            },
+          },
           // Dave hangs up himself (brief 1.2) with ElevenLabs' built-in end_call tool:
           // the server closes the session, and onDisconnect reports reason "agent".
         });

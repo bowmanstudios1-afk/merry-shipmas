@@ -429,3 +429,13 @@ Run log:
 | 2 | follow “Open this site in a new tab first” | the same public site opens in a top-level tab | pass (`target=_blank`, safe `noopener noreferrer`) | 2026-12-14 |
 | 3 | reach the blocked-microphone screen | a primary action opens the same persona call in a new tab | pass (persona path preserved) | 2026-12-14 |
 | 4 | use the site directly in a normal browser tab | normal Answer, permission retry and browser-specific help remain available | pass (existing flow unchanged) | 2026-12-14 |
+
+### Feature: Scenario Shuffle, X16 (owner: Xavi)
+
+| # | User case | Expected | Result | Date run |
+|---|-----------|----------|--------|----------|
+| 1 | call any persona repeatedly | at least four distinct business situations and opening lines are available | pass (4 per persona, 12 total) | 2026-12-14 |
+| 2 | call the same persona twice in one browser tab | the second call cannot reuse the immediately previous scenario | pass (session storage exclusion; unit test) | 2026-12-14 |
+| 3 | respond differently to an objection | the prompt requires the persona to address the caller's exact words before its next objection | pass (scenario prompt assertion) | 2026-12-14 |
+| 4 | hear a familiar persona again | original identity, safety rules, hang-up rules and voice remain unchanged | pass (base prompt plus scenario override; same agent token and voice) | 2026-12-14 |
+| 5 | start a live call | the selected prompt and opening line reach ElevenLabs for this session only | pending Freddie enabling prompt and first-message overrides for all three agents | 2026-12-14 |
