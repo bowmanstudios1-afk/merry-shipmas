@@ -136,6 +136,13 @@ The Gateway refused the first real request: "To use free AI Gateway credit, add 
 - PR #16. Tests 5/5: landing at 375px and 1280px (no sideways scroll, 0 call links, 2 "Opening soon"); /log at 375px; scorecard at 375px (count-up 60 → 100); reduced motion (still orb, score shows its final number at once). Build and lint pass.
 - Screenshots: `docs/screenshots/v1.4-landing-{phone,desktop}.png`, `docs/screenshots/v1.4-landing-phone-full.png`, `docs/screenshots/v1.4-log-phone.png`, `docs/screenshots/v1.4-scorecard-phone.png` (before: `v1.2-landing-phone.png`).
 
+### v5.0 | 2026-12-14 | shipped by Freddie (F21, PR #32) · feedback-driven update
+- **Fairer, exact scores**
+- Why: Freddie and testers said almost every real call scored 0 or very low (5 pass/fail checks x 20, a "Be strict" prompt), which made people quit.
+- Changed: each of the 5 skills is now rated 0-4 (Missing, Weak, OK, Good, Strong); code scores skills out of 80 plus up to 20 for how far the call got, so scores are exact (e.g. 34/100). Scorecard shows a band word, "Skills X/80 · Call Y/20", level meters on each check and a green Best moment. Feedback stays blunt. Old saved cards still open with their stored score. Demo calls re-scored: 100 -> 92, 0 -> 12, 20 -> 34.
+- Evals (EVALS.md, "Fair score (F21)"): ranges 12/12, order every run, spread 0, quotes real 12/12, F7 9/9, unit tests 20/20, build and lint pass. Known: discount-cave demo shows 2 Line by line rows (was 3).
+- Live check: /s/demo-good 92 "Pro level", /s/demo-discount-cave 34 "Getting there", /s/demo-bad-opener 12 "Rough start", all with Best moment.
+
 ### v4.0 | 2026-12-14 | shipped by Freddie (F20, PR #31) · feedback-driven update
 - **No mic? see a real scored call**
 - Why: 3 feedback notes (@duc-34, @mochan on v3, @victoria-2 on v1) all hit a blocked mic and never saw a scorecard.
