@@ -441,3 +441,15 @@ Run log:
 | 5 | build the production app | lint, TypeScript and the production build pass | pass | 2026-12-14 |
 
 Hostile-user review: interactions add no new route or dependency. Every card remains a normal link. Keyboard focus gets the same reveal as hover. The objections are clearly presented as persona previews, not user testimonials.
+
+### Feature: Scroll-driven product story, X18 (owner: Xavi)
+
+| # | As a visitor I... | Expected | Result | Date run |
+|---|-------------------|----------|--------|----------|
+| 1 | scroll through the landing story on desktop | the orb stays visible, reacts to each chapter, then becomes a sample scorecard | pass (1280x900, Chromium) | 2026-12-14 |
+| 2 | scroll through the story on a phone | the sticky visual and chapter copy remain readable with no sideways scroll | pass (375x812) | 2026-12-14 |
+| 3 | reach the final chapter | a real sample score and a working scorecard link appear | pass (desktop and phone) | 2026-12-14 |
+| 4 | prefer reduced motion | story fades and movement transitions stop; the content still changes by scroll position | pass (reduced-motion emulation) | 2026-12-14 |
+| 5 | visit another public page after the global overflow fix | landing, call, log and sample scorecard keep their phone layout | pass (375px, no sideways scroll) | 2026-12-14 |
+
+Hostile-user review: the generic three-card explanation was replaced, not duplicated. The scorecard preview uses labelled demo data and links to the existing real demo. The founders section names Freddie and Xavi but does not publish an age or private email address without confirmation.

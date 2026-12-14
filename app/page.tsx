@@ -3,6 +3,7 @@ import { PERSONAS, type PersonaDisplay } from "@/lib/personas";
 import { readDeployLog } from "./log/entries";
 import Frame from "@/components/phone/Frame";
 import HeroOrb from "@/components/phone/HeroOrb";
+import ScrollStory from "@/components/landing/ScrollStory";
 import styles from "./home.module.css";
 
 // F4b: calls are public. The session route enforces 3 calls per visitor and a site-wide daily
@@ -22,18 +23,6 @@ const PERSONA_PREVIEWS: Record<PersonaDisplay["id"], string> = {
   dave: "I am busy. Give me one reason not to hang up.",
   margaret: "We already have a supplier. What makes you different?",
 };
-
-const STEPS = [
-  { title: "Pick who you call", text: "Priya is easy, Dave is grumpy, Margaret has heard every pitch going." },
-  {
-    title: "Answer and pitch",
-    text: "Talk through your microphone. A coach whispers when you ramble or go quiet. Three minutes, max.",
-  },
-  {
-    title: "Get the scorecard",
-    text: "A score out of 100, the second you lost them, your exact words and the line you should have said.",
-  },
-];
 
 export default function Home() {
   const updates = readDeployLog().length;
@@ -97,24 +86,28 @@ export default function Home() {
           </p>
         </section>
 
-        <section className={styles.section} aria-labelledby="how">
-          <p className={styles.kicker}>03 / 04</p>
+        <section className={`${styles.section} ${styles.storySection}`} aria-labelledby="how">
+          <p className={styles.kicker}>03 / 05 · Inside the call</p>
           <h2 id="how" className={styles.sectionTitle}>
-            How it works
+            From first word to better line.
           </h2>
-          <ol className={styles.grid}>
-            {STEPS.map((s, i) => (
-              <li key={s.title} className={styles.cell}>
-                <span className={styles.cellIndex}>{String(i + 1).padStart(2, "0")}</span>
-                <h3 className={styles.cellTitle}>{s.title}</h3>
-                <p className={styles.cellText}>{s.text}</p>
-              </li>
-            ))}
-          </ol>
+          <ScrollStory />
+        </section>
+
+        <section className={`${styles.section} ${styles.founders}`} aria-labelledby="founders">
+          <p className={styles.kicker}>04 / 05 · The builders</p>
+          <div className={styles.founderGrid}>
+            <h2 id="founders" className={styles.founderTitle}>Built by Freddie + Xavi.</h2>
+            <div className={styles.founderCopy}>
+              <p>Two student founders learning by building in public.</p>
+              <p>We made this because practice should feel real before the stakes are real.</p>
+              <Link href="/log">Follow every change</Link>
+            </div>
+          </div>
         </section>
 
         <section className={styles.section} aria-labelledby="public">
-          <p className={styles.kicker}>04 / 04</p>
+          <p className={styles.kicker}>05 / 05</p>
           <h2 id="public" className={styles.sectionTitle}>
             Built in public
           </h2>
