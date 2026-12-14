@@ -2,7 +2,7 @@
 // Run: node --test app/api/score/scoring.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CHECK_IDS, LIMITS, MAX_LINES, buildLines, groupLines, scorecardLines, judgeWhisper, runScoring, validateInput, coachSummary } from "./scoring.ts";
+import { CHECK_IDS, LIMITS, MAX_LINES, buildLines, groupLines, scorecardLines, judgeWhisper, runScoring, validateInput, coachSummary, computeScore, checkLevel, scoreBand, scoreSplit, bestMoment, isJudgement, toLevel } from "./scoring.ts";
 import { FIXTURES } from "../../../components/scorecard/fixtures.ts";
 
 const fx = (id) => FIXTURES.find((f) => f.id === id);
@@ -53,7 +53,8 @@ test("2. bad opener: LOST THEM AT 0:06 with a real quote and Dave's reaction", a
   assert.equal(o.t, 6.3);
   assert.equal(o.quote, "Hi Dave, how are you today?");
   assert.equal(o.reaction, "Busy. What do you want?");
-  assert.equal(run.scorecard.score, 0);
+  // F21: levels 1,1,1,1,0 = 16 skills + round(14 x 31/120) = 4 progress.
+  assert.equal(run.scorecard.score, 20);
   assert.deepEqual(run.quoteFallbacks, []);
 });
 
@@ -218,4 +219,84 @@ test("F19: two rows from the same caller line share one time and one owner reply
   const dc = (await runScoring(fx("discount-cave").body, stubOf(fx("discount-cave").sample))).scorecard.lines;
   assert.deepEqual(groupLines(dc).map((g) => g.rows.length), [1, 1, 1]);
   assert.deepEqual(groupLines([]), []);
+});
+
+// ---------- F21: levels, fair score, best moment, old cards ----------
+
+test("F21 maths: levels -> skills, kept/survival -> progress, rounding and clamps", () => {
+  assert.deepEqual(computeScore([4, 4, 4, 4, 4], true, 89), { skills: 80, progress: 20, score: 100 });
+  assert.deepEqual(computeScore([0, 0, 0, 0, 0], false, 0), { skills: 0, progress: 0, score: 0 });
+  assert.deepEqual(computeScore([2, 2, 2, 2, 2], false, 60), { skills: 40, progress: 7, score: 47 });
+  assert.deepEqual(computeScore([3, 1, 2, 2, 1], false, 61), { skills: 36, progress: 7, score: 43 });
+  // Survival past 2:00 caps at 14; kept is always 20, even on a short call.
+  assert.equal(computeScore([0, 0, 0, 0, 0], false, 300).progress, 14);
+  assert.equal(computeScore([0, 0, 0, 0, 0], true, 10).progress, 20);
+  // Silent call: 0 whatever else is passed.
+  assert.deepEqual(computeScore([4, 4, 4, 4, 4], true, 100, true), { skills: 0, progress: 0, score: 0 });
+});
+
+test("F21: stubbed fixtures score in their agreed ranges, pass = level >= 3, split adds up", async () => {
+  const want = { good: 100, "bad-opener": 20, "discount-cave": 38, "typical-first-try": 43 };
+  for (const f of FIXTURES) {
+    const card = (await runScoring(f.body, stubOf(f.sample))).scorecard;
+    assert.equal(card.score, want[f.id], f.id);
+    assert.ok(card.score >= f.expect.score[0] && card.score <= f.expect.score[1], `${f.id} in range`);
+    assert.equal(card.skills + card.progress, card.score);
+    for (const c of card.checks) assert.equal(c.pass, c.level >= 3);
+    assert.deepEqual(scoreSplit(card), { skills: card.skills, progress: card.progress });
+    const callerTexts = f.body.transcript.filter((l) => l.who === "caller").map((l) => l.text);
+    assert.ok(callerTexts.some((t) => t.includes(card.best.quote)), `${f.id} best quote is real`);
+  }
+});
+
+test("F21: an invented best quote is dropped (no retry); silent call has no best", async () => {
+  const f = fx("good");
+  const j = structuredClone(f.sample);
+  j.best = { quote: "I am the best salesman in Croydon", why: "Nice." };
+  const stub = stubOf(j);
+  const run = await runScoring(f.body, stub);
+  assert.equal(stub.calls(), 1);
+  assert.equal(run.scorecard.best, null);
+  const body = { ...f.body, transcript: [{ who: "persona", t: 1, text: "Hello? Hello?" }] };
+  const silent = (await runScoring(body, stubOf(f.sample))).scorecard;
+  assert.equal(silent.best, null);
+  assert.equal(silent.score, 0);
+  assert.ok(silent.checks.every((c) => c.level === 0 && c.pass === false));
+});
+
+test("F21: model levels are checked (0-4 whole numbers only)", () => {
+  const j = structuredClone(fx("good").sample);
+  assert.equal(isJudgement(j), true);
+  assert.equal(toLevel("3"), 3);
+  assert.equal(toLevel(2.5), null);
+  j.checks.ask.level = 5;
+  assert.equal(isJudgement(j), false);
+  delete j.checks.ask.level;
+  assert.equal(isJudgement(j), false);
+});
+
+test("F21: old saved scorecards (pass only, stored score) still render", async () => {
+  const card = (await runScoring(fx("discount-cave").body, stubOf(fx("discount-cave").sample))).scorecard;
+  const old = structuredClone(card);
+  delete old.skills;
+  delete old.progress;
+  delete old.best;
+  old.score = 20; // the old 20-points-per-check score is kept as stored
+  for (const c of old.checks) delete c.level;
+  assert.deepEqual(old.checks.map(checkLevel), [4, 0, 0, 0, 0]); // Hit = Strong, Miss = Missing
+  assert.equal(scoreSplit(old), null);
+  assert.equal(bestMoment(old), null);
+  assert.equal(scoreBand(old.score), "Rough start");
+  // Tampered values never show a split that doesn't add up, or junk as a best moment.
+  assert.equal(scoreSplit({ score: 50, skills: 90, progress: 20 }), null);
+  assert.equal(scoreSplit({ score: 50, skills: 20, progress: 20 }), null);
+  assert.equal(bestMoment({ best: { quote: 5 } }), null);
+  assert.equal(checkLevel({ pass: false, level: 9 }), 0);
+});
+
+test("F21: bands", () => {
+  assert.deepEqual(
+    [0, 24, 25, 49, 50, 74, 75, 89, 90, 100].map(scoreBand),
+    ["Rough start", "Rough start", "Getting there", "Getting there", "Solid", "Solid", "Strong", "Strong", "Pro level", "Pro level"],
+  );
 });

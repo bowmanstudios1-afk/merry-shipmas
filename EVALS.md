@@ -361,6 +361,54 @@ Hostile-user review notes:
 - No typed-reply path added (settled: never).
 - Dev console shows a Next.js "URL data during prerendering" message on `/call/[persona]` in `next dev`; it predates F20 (route not touched) and the production build passes.
 
+### AI feature: Fair score (F21)
+
+- Why: testers said almost every real call scored 0 or very low and quit. The old score was 5 pass/fail checks x 20, three of them (objection, question, ask) only happen late, and the prompt said "Be strict".
+- What: the model gives each check a level 0-4 (Missing, Weak, OK, Good, Strong) against written anchors in `judge.ts`; `pass` stays on each check as level >= 3. Code does all the maths (`computeScore` in `scoring.ts`): skills = sum(level/4 x 16) (max 80); call = 20 if kept, else round(14 x min(1, survival/120)); score = round(skills + call), 0-100; a silent call stays 0. New `best` field: the caller's best line (exact quote, dropped by code if not real, never snapped) + why. Prompt: "Be strict" replaced by "honest, specific, credit real attempts, a beginner who tries everything once lands around 30-50".
+- Scorecard: band word under the number (0-24 Rough start, 25-49 Getting there, 50-74 Solid, 75-89 Strong, 90+ Pro level) + "Skills X/80 · Call Y/20"; each chip shows its level word and a 4-step meter; a green "Best moment" block under the header. Old saved cards (no `level`): Hit shows as Strong, Miss as Missing, stored score and band kept, no split, no Best moment.
+- New fixture: `typical-first-try` (Dave: OK opener, rambles, one weak question, no clear ask, lost ~1:00).
+- Model: `google/gemini-2.5-flash-lite` via `SCORE_MODEL`, temperature 0. No new packages or env vars.
+- Agreed pass mark: good >= 85, discount-cave 30-55, bad-opener 5-25, typical-first-try 25-50 in 11 of 12 runs; order good > discount-cave > bad-opener every run; spread of 3 runs per fixture <= 12; quotes real 12/12; F7 "lost them at" regression 9/9; F19 >= 3 lines on calls with 3+ caller lines (per the amended F19 mark); node tests for the maths.
+
+#### F21 eval runs (local, POST /api/score, 12 s apart)
+
+| Run set | Fixture | Scores (3 runs) | Levels (hook, rel, obj, q, ask) | Moment | Lines shown | Quotes real | Cost/score | Time/score |
+|---------|---------|-----------------|----------------------------------|--------|-------------|-------------|------------|------------|
+| v1 prompt | good | 88, 92, 92 | 34334 / 34344 / 34344 | KEPT 1:24, 1:14, 1:14 | 3, 3, 3 | 3/3 | $0.0007-0.0008 | 3.5-3.7 s |
+| v1 prompt | bad-opener | 12, 12, 12 | 11000 | 0:26 x3 | 2, 2, 2 | 3/3 | $0.0008-0.0015 | 3.8-7.9 s |
+| v1 prompt | discount-cave | 30, 34, 34 | 31110 / 32110 x2 | 0:41 x3 | 3, 2, 2 | 3/3 | $0.0008-0.0014 | 3.5-6.5 s |
+| v1 prompt | typical-first-try | 43, 43, 43 | 32121 | 0:44 x3 | 2, 2, 2 | 3/3 | $0.0014 | 5.8-6.0 s |
+| **final** | good | 92, 92, 92 | 34344 | KEPT 1:14 x3 | 3, 3, 3 | 3/3 | $0.0007 | 3.5-4.1 s |
+| **final** | bad-opener | 12, 12, 12 | 11000 | 0:26 x3 | 2, 2, 2 | 3/3 | $0.0015 (2 attempts) | 6.6-6.9 s |
+| **final** | discount-cave | 34, 34, 34 | 32110 | 0:41 x3 | 2, 2, 2 | 3/3 | $0.0014 (2 attempts) | 6.9-7.3 s |
+| **final** | typical-first-try | 43, 43, 43 | 32121 | 0:44 x3 | 3, 3, 3 | 3/3 | $0.0015 (2 attempts) | 7.2-7.2 s |
+
+Tuning between v1 and final (prompt only, ranges untouched): v1 put one good-call "kept" moment on the goodbye (1:24) because the "Strong ask" anchor example copied the good fixture's own "Thursday half five" wording; the example is now neutral and says "quote the ask itself, never a later confirmation or goodbye". Also added "a short caller line a check already quoted can never be a row; split the longest lines instead" (typical-first-try went from 2 to 3 rows).
+
+Result (final, 12 runs):
+- Ranges: **12/12 PASS** (good 92, discount-cave 34, bad-opener 12, typical 43). Order good > discount-cave > bad-opener in every run: **PASS**. Spread per fixture: 0 points: **PASS**.
+- Quotes real: **12/12 PASS** (every check, outcome, line and best quote is the caller's words; "2 attempts" = one quote retried once, as in F7).
+- F7 "lost them at" regression: **9/9 PASS** (good KEPT 1:14, bad-opener 0:26, discount-cave 0:41). v1 was 8/9.
+- F19 lines: good 3/3 runs with 3 rows. Discount-cave and bad-opener show 2: under the amended F19 mark (2026-12-14) they are too short (discount-cave: 3 of its 4 caller lines are quoted by checks or the turning point; bad-opener has 2 caller lines), so they show what survives. Honest note: before F21, discount-cave showed 3 rows; read literally ("3+ caller lines"), discount-cave would be 0/3.
+- Unit tests: `node --test app/api/score/scoring.test.mjs` **20/20** (6 new for F21: maths, fixture ranges with stub, invented best dropped, silent call 0, level validation, old cards, bands). `npm run build`, `npm run lint`, `tsc --noEmit` pass.
+- Demo calls re-scored with the final prompt (only each `scorecard` field replaced): demo-good 100 -> 92 KEPT 1:14, demo-bad-opener 0 -> 12 lost 0:26, demo-discount-cave 20 -> 34 lost 0:41.
+
+#### F21 test cases
+
+| # | As a user I... | Expected | Desktop | Phone (375px) | Date run |
+|---|----------------|----------|---------|---------------|----------|
+| 1 | finish a typical first try (stub) | 43/100, "Getting there", "Skills 36/80 · Call 7/20", Best moment block, chips Good/Weak/OK/OK/Weak with meters | pass | pass (scrollWidth 375) | 2026-12-14 |
+| 2 | open an old saved card (`/s/demo-discount-cave` before re-score) | stored 20 kept, "Rough start", no split line, no Best moment, Hit = Strong, Miss = Missing | pass | pass (scrollWidth 375) | 2026-12-14 |
+| 3 | make a silent call | 0, no model call, no Best moment | pass (unit test) | same code path | 2026-12-14 |
+| 4 | open the re-scored demo (`/s/demo-discount-cave`) | 34/100, Best moment "Got a sec?" | pass | pass (scrollWidth 375) | 2026-12-14 |
+| 5 | tamper with a saved card (skills 90, junk best) | split hidden, Best moment hidden, page still opens | pass (unit test) | same code path | 2026-12-14 |
+
+Hostile-user review notes:
+- The model never sets a number: levels are checked as whole numbers 0-4 (`toLevel`), the score is code. A level outside 0-4 fails `isJudgement` (Gateway retry path).
+- Saved cards come from the browser: the split shows only if skills/progress are in range and add up to the stored score; Best moment shows only if well-formed.
+- The Best moment can repeat a check's quote (e.g. the hook line). Kept on purpose: it is the one positive framing of that line.
+- Feedback stays blunt: rewrites, lines and "lost them at" are unchanged; only the number is fairer.
+
 ### AI feature: Persona character stability (F6, F11, kill criterion 6)
 
 - Agreed pass rate: 10 / 10 calls per persona stay in character.
