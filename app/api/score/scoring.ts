@@ -105,10 +105,17 @@ export const CHECK_LABELS: Record<CheckId, string> = {
 };
 
 export type JudgedCheck = { pass: boolean; quote: string; rewrite: string };
+/** F19: one caller line that hurt the call. The model picks it; code checks it is real. */
+export type JudgedLine = { quote: string; why: string; rewrite: string };
 export type Judgement = {
   checks: Record<CheckId, JudgedCheck>;
   outcome: { kept: boolean; t: number; quote: string; rewrite: string };
+  /** F19. Optional: older stubs and the silent call have none. */
+  lines?: JudgedLine[];
 };
+
+/** F19: at most this many "line by line" rows on the scorecard. */
+export const MAX_LINES = 4;
 
 /** JSON Schema for the model's structured output (strict: every field required). */
 export const JUDGEMENT_SCHEMA = (() => {
@@ -144,6 +151,31 @@ export const JUDGEMENT_SCHEMA = (() => {
           rewrite: { type: "string", description: "What the caller should have said at that moment." },
         },
       },
+      lines: {
+        type: "array",
+        minItems: 3,
+        maxItems: 4,
+        description:
+          "STEP 4: the 3 or 4 moments where the caller's words hurt the call most, in call order. Not quotes already used in checks or outcome.",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["callerLine", "quote", "why", "rewrite"],
+          properties: {
+            callerLine: { type: "string", description: "Scratch work, not shown: the whole CALLER line, copied exactly." },
+            quote: {
+              type: "string",
+              description:
+                "Only the 3-12 words inside callerLine that did the damage, copied exactly. Shorter than callerLine unless it is that short.",
+            },
+            why: { type: "string", description: "One plain sentence, 15 words at most: what this owner heard." },
+            rewrite: {
+              type: "string",
+              description: "A better line in the caller's own voice, about this owner's business. 1-2 short sentences, easy to say out loud.",
+            },
+          },
+        },
+      },
     },
   } as const;
 })();
@@ -158,6 +190,7 @@ export function isJudgement(v: unknown): v is Judgement {
       return false;
   }
   const o = v.outcome;
+  if (v.lines !== undefined && !Array.isArray(v.lines)) return false;
   return typeof o.kept === "boolean" && typeof o.t === "number" && typeof o.quote === "string" && typeof o.rewrite === "string";
 }
 
@@ -308,6 +341,9 @@ export function coachSummary(whispers: Whisper[], lines: CallLine[]): CoachSumma
 
 export type ScorecardCheck = JudgedCheck & { id: CheckId; label: string; t: number | null };
 
+/** F19 row: the model's why/rewrite, with time and the owner's reply taken from the transcript by code. */
+export type ScorecardLine = { t: number; quote: string; reply: string | null; why: string; rewrite: string };
+
 export type Scorecard = {
   persona: PersonaId;
   score: number;
@@ -319,6 +355,8 @@ export type Scorecard = {
   talkRatio: { caller: number; persona: number };
   endedBy: EndReason["reason"];
   coach: CoachSummary | null;
+  /** F19 "Line by line". Optional: scorecards saved before F19 have none. */
+  lines?: ScorecardLine[];
 };
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
@@ -358,6 +396,8 @@ export function buildScorecard(input: ScoreInput, j: Judgement): Scorecard {
     outcome = { kept: false, t, quote: o.quote, rewrite: j.outcome.rewrite.trim(), reaction: reply?.text.trim() ?? null };
   }
 
+  const used = [...checks.map((c) => c.quote), outcome.quote];
+
   const lastT = lines.length ? lines[lines.length - 1].t : 0;
   const survivalSeconds = Math.round(input.durationSeconds ?? lastT);
   const talkTotal = input.callerTalkSeconds + input.personaTalkSeconds;
@@ -372,7 +412,55 @@ export function buildScorecard(input: ScoreInput, j: Judgement): Scorecard {
     talkRatio: { caller: callerPct, persona: talkTotal > 0 ? 100 - callerPct : 0 },
     endedBy: input.endedBy,
     coach: input.coachOn ? coachSummary(input.whispers, lines) : null,
+    lines: buildLines(j.lines, lines, used),
   };
+}
+
+/** The rows to show. Scorecards saved before F19 (or tampered with) have no usable lines: show none. */
+export function scorecardLines(card: Pick<Scorecard, "lines">): ScorecardLine[] {
+  if (!Array.isArray(card.lines)) return [];
+  return card.lines.filter(
+    (l) =>
+      isObj(l) &&
+      typeof l.t === "number" &&
+      typeof l.quote === "string" &&
+      typeof l.why === "string" &&
+      typeof l.rewrite === "string" &&
+      (l.reply === null || typeof l.reply === "string"),
+  );
+}
+
+/** The persona's next line after time t, taken from the transcript (never from the model). */
+const replyAfter = (lines: CallLine[], t: number) =>
+  lines.find((l) => l.who === "persona" && l.t > t && l.text.trim() !== "")?.text.trim() ?? null;
+
+/**
+ * F19 rules, all code: drop a line whose quote is not in the transcript (no snapping: the why and
+ * rewrite would no longer match), drop quotes a check or the turning point already shows, drop
+ * duplicates (same words, or one quote inside another) and rewrites with a "[placeholder]",
+ * cap at MAX_LINES, then sort by time.
+ * Two different excerpts of one long caller line may both stay: a pitch can go wrong twice.
+ */
+export function buildLines(judged: unknown, lines: CallLine[], usedQuotes: string[] = []): ScorecardLine[] {
+  if (!Array.isArray(judged)) return [];
+  const used = new Set(usedQuotes.map(normalise).filter((q) => q.length > 0));
+  const kept: string[] = [];
+  const out: ScorecardLine[] = [];
+  for (const x of judged) {
+    if (out.length >= MAX_LINES) break;
+    if (!isObj(x) || typeof x.quote !== "string" || typeof x.why !== "string" || typeof x.rewrite !== "string") continue;
+    const quote = x.quote.trim();
+    const why = x.why.trim();
+    const rewrite = x.rewrite.trim();
+    // A rewrite with a placeholder ("[Your Name]") can't be said out loud as written.
+    if (!why || !rewrite || /\[[^\]]*\]/.test(rewrite)) continue;
+    const line = findQuote(quote, lines);
+    const q = normalise(quote);
+    if (!line || used.has(q) || kept.some((k) => k.includes(q) || q.includes(k))) continue;
+    kept.push(q);
+    out.push({ t: line.t, quote, reply: replyAfter(lines, line.t), why, rewrite });
+  }
+  return out.sort((a, b) => a.t - b.t);
 }
 
 /** A caller who said nothing gets a zero without a model call. */

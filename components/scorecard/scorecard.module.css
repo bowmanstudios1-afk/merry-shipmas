@@ -365,3 +365,21 @@
   text-transform: uppercase;
   opacity: 0.7;
 }
+
+/* F19: line by line. Same hairline rows as the checks; the first row needs no top gap. */
+.lineByLine {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.lineByLine .check > :first-child {
+  margin-top: 0;
+}
+
+.why {
+  margin: 0.85rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--text-2);
+}
