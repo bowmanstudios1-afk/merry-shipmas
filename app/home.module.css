@@ -102,6 +102,8 @@
 }
 
 .callButton {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
@@ -120,7 +122,18 @@
   transition: background var(--dur-fast);
 }
 
+a.callButton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.72) 50%, transparent 65%);
+  transform: translateX(-130%);
+  transition: transform 650ms var(--ease-out);
+  mix-blend-mode: difference;
+}
+
 a.callButton:hover { background: #fff; }
+a.callButton:hover::after { transform: translateX(130%); }
 
 .callButton[data-closed] {
   background: transparent;
@@ -179,6 +192,40 @@ a.callButton:hover { background: #fff; }
   letter-spacing: -0.03em;
 }
 
+.sectionHeading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.sectionHeading .sectionTitle { margin-bottom: 0; }
+
+.sectionLead {
+  width: min(28ch, 36%);
+  margin: 0;
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--line-strong);
+  color: var(--text-2);
+}
+
+.callersSection {
+  position: relative;
+  isolation: isolate;
+}
+
+.callersSection::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(-1 * clamp(1rem, 4vw, 3rem));
+  background:
+    radial-gradient(circle at 50% 32%, rgba(255, 255, 255, 0.07), transparent 38%),
+    linear-gradient(180deg, #050505, #000 78%);
+  border-block: 1px solid var(--line);
+}
+
 /* Hairline grid: cells share their 1px borders. */
 .grid {
   list-style: none;
@@ -196,6 +243,8 @@ a.callButton:hover { background: #fff; }
   background: var(--bg);
 }
 
+.cellWrap { min-width: 0; }
+
 .cell,
 .card {
   display: flex;
@@ -207,8 +256,46 @@ a.callButton:hover { background: #fff; }
   text-decoration: none;
 }
 
-.card[data-open] { transition: background var(--dur-fast); }
-.card[data-open]:hover { background: var(--surface-2); }
+.card[data-open] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 390px;
+  transition:
+    background 280ms var(--ease-out),
+    transform 280ms var(--ease-out),
+    opacity 280ms var(--ease-out);
+}
+
+.card[data-open]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -35% -15%;
+  opacity: 0;
+  transform: translateY(18%);
+  background: radial-gradient(circle at 50% 40%, var(--persona-glow), transparent 56%);
+  transition: opacity 300ms var(--ease-out), transform 500ms var(--ease-out);
+}
+
+.card[data-persona="priya"] { --persona-glow: rgba(128, 255, 190, 0.16); }
+.card[data-persona="dave"] { --persona-glow: rgba(255, 210, 120, 0.16); }
+.card[data-persona="margaret"] { --persona-glow: rgba(255, 110, 110, 0.18); }
+
+.card[data-open]:hover,
+.card[data-open]:focus-visible {
+  z-index: 2;
+  background: #101010;
+  transform: translateY(-8px);
+}
+
+.card[data-open]:hover::before,
+.card[data-open]:focus-visible::before {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.grid:has(.card[data-open]:hover) .card[data-open]:not(:hover) { opacity: 0.5; }
 
 .cardTop {
   display: flex;
@@ -246,17 +333,57 @@ a.callButton:hover { background: #fff; }
   font-stretch: 112%;
   letter-spacing: -0.02em;
   line-height: 1;
+  transition: transform 300ms var(--ease-out);
 }
+
+.card:hover .name,
+.card:focus-visible .name { transform: translateX(0.35rem); }
 
 .business { color: var(--text-2); }
 
 .desc {
-  flex: 1;
   color: var(--text-3);
   font-size: 0.9375rem;
 }
 
+.preview {
+  display: grid;
+  grid-template-rows: 42px auto;
+  gap: var(--space-3);
+  flex: 1;
+  align-content: end;
+  margin-top: var(--space-4);
+  color: var(--text-2);
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.waveform {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 42px;
+}
+
+.waveform > span {
+  width: 2px;
+  height: calc(8px + var(--bar) * 4px);
+  background: var(--text-3);
+  transform-origin: center;
+}
+
+.card:hover .waveform > span,
+.card:focus-visible .waveform > span {
+  animation: signal 720ms ease-in-out infinite alternate;
+  animation-delay: calc(var(--bar) * -90ms);
+  background: var(--text);
+}
+
 .state {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
   margin-top: var(--space-4);
   padding-top: var(--space-3);
   border-top: 1px solid var(--line);
@@ -265,6 +392,40 @@ a.callButton:hover { background: #fff; }
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-2);
+}
+
+.liveDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 0 rgba(242, 242, 240, 0.38);
+}
+
+.card:hover .liveDot,
+.card:focus-visible .liveDot { animation: pulse 1.4s ease-out infinite; }
+
+.callAction {
+  color: var(--text);
+  opacity: 0;
+  transform: translateX(-0.5rem);
+  transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+}
+
+.card:hover .callAction,
+.card:focus-visible .callAction {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+@keyframes signal {
+  from { transform: scaleY(0.35); opacity: 0.45; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+@keyframes pulse {
+  70% { box-shadow: 0 0 0 8px rgba(242, 242, 240, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(242, 242, 240, 0); }
 }
 
 .cellTitle {
@@ -313,4 +474,21 @@ a.callButton:hover { background: #fff; }
     padding: var(--space-6) 0;
   }
   .grid { grid-template-columns: 1fr; }
+  .sectionHeading { align-items: start; flex-direction: column; }
+  .sectionLead { width: min(46ch, 100%); }
+  .card[data-open] { min-height: 340px; }
+  .grid:has(.card[data-open]:hover) .card[data-open]:not(:hover) { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .callButton::after,
+  .waveform > span,
+  .liveDot,
+  .callAction,
+  .card,
+  .card::before,
+  .name {
+    animation: none !important;
+    transition: none !important;
+  }
 }

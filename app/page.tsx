@@ -17,6 +17,12 @@ const READY: Record<PersonaDisplay["id"], boolean> = { priya: true, dave: true, 
 
 const ORDER = [PERSONAS.priya, PERSONAS.dave, PERSONAS.margaret];
 
+const PERSONA_PREVIEWS: Record<PersonaDisplay["id"], string> = {
+  priya: "You have thirty seconds. What is this about?",
+  dave: "I am busy. Give me one reason not to hang up.",
+  margaret: "We already have a supplier. What makes you different?",
+};
+
 const STEPS = [
   { title: "Pick who you call", text: "Priya is easy, Dave is grumpy, Margaret has heard every pitch going." },
   {
@@ -71,11 +77,16 @@ export default function Home() {
           </div>
         </section>
 
-        <section className={styles.section} aria-labelledby="callers">
-          <p className={styles.kicker}>02 / 04</p>
-          <h2 id="callers" className={styles.sectionTitle}>
-            Who you can call
-          </h2>
+        <section className={`${styles.section} ${styles.callersSection}`} aria-labelledby="callers">
+          <div className={styles.sectionHeading}>
+            <div>
+              <p className={styles.kicker}>02 / 04 · Choose your pressure</p>
+              <h2 id="callers" className={styles.sectionTitle}>
+                Pick up. They are waiting.
+              </h2>
+            </div>
+            <p className={styles.sectionLead}>Three owners. Three levels of resistance. No safe script.</p>
+          </div>
           <ul className={styles.grid}>
             {ORDER.map((p, i) => (
               <PersonaCard key={p.id} persona={p} n={i + 1} />
@@ -172,13 +183,25 @@ function PersonaCard({ persona: p, n }: { persona: PersonaDisplay; n: number }) 
       <span className={styles.name}>{p.name}</span>
       <span className={styles.business}>{p.business}</span>
       <span className={styles.desc}>{p.description}</span>
-      <span className={styles.state}>{open ? "Call →" : READY[p.id] ? "Opening soon" : "Coming soon"}</span>
+      <span className={styles.preview}>
+        <span className={styles.waveform} aria-hidden="true">
+          {[0, 1, 2, 3, 4, 5, 6].map((bar) => (
+            <span key={bar} style={{ "--bar": bar } as React.CSSProperties} />
+          ))}
+        </span>
+        <span>“{PERSONA_PREVIEWS[p.id]}”</span>
+      </span>
+      <span className={styles.state}>
+        <span className={styles.liveDot} aria-hidden="true" />
+        {open ? "Ready to answer" : READY[p.id] ? "Opening soon" : "Coming soon"}
+        <span className={styles.callAction}>{open ? "Start call" : ""}</span>
+      </span>
     </>
   );
   return (
     <li className={styles.cellWrap}>
       {open ? (
-        <Link href={`/call/${p.id}`} className={styles.card} data-open="true">
+        <Link href={`/call/${p.id}`} className={styles.card} data-open="true" data-persona={p.id}>
           {body}
         </Link>
       ) : (
