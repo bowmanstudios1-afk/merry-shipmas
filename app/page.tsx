@@ -2,8 +2,8 @@ import Link from "next/link";
 import { PERSONAS, type PersonaDisplay } from "@/lib/personas";
 import { readDeployLog } from "./log/entries";
 import Frame from "@/components/phone/Frame";
-import HeroOrb from "@/components/phone/HeroOrb";
 import ScrollStory from "@/components/landing/ScrollStory";
+import { InteractiveHeroOrb, RevealHeadline } from "@/components/landing/HeroEffects";
 import styles from "./home.module.css";
 
 // F4b: calls are public. The session route enforces 3 calls per visitor and a site-wide daily
@@ -39,9 +39,7 @@ export default function Home() {
         <section className={styles.hero} aria-labelledby="headline">
           <div className={styles.heroText}>
             <p className={styles.kicker}>01 / 04 · Cold-call practice</p>
-            <h1 id="headline" className={styles.headline}>
-              <span>Practice the call</span> <span className={styles.dim}>before it counts.</span>
-            </h1>
+            <RevealHeadline />
             <p className={styles.identity}>{IDENTITY}</p>
 
             <div className={styles.testerWarning}>
@@ -62,7 +60,7 @@ export default function Home() {
             </div>
           </div>
           <div className={styles.heroArt}>
-            <HeroOrb />
+            <InteractiveHeroOrb />
           </div>
         </section>
 
@@ -97,7 +95,7 @@ export default function Home() {
         <section className={`${styles.section} ${styles.founders}`} aria-labelledby="founders">
           <p className={styles.kicker}>04 / 05 · The builders</p>
           <div className={styles.founderGrid}>
-            <h2 id="founders" className={styles.founderTitle}>Built by Freddie + Xavi.</h2>
+            <h2 id="founders" className={styles.founderTitle}>Built by freddie + xavi.</h2>
             <div className={styles.founderCopy}>
               <p>Two student founders learning by building in public.</p>
               <p>We made this because practice should feel real before the stakes are real.</p>
@@ -107,24 +105,33 @@ export default function Home() {
         </section>
 
         <section className={styles.section} aria-labelledby="public">
-          <p className={styles.kicker}>05 / 05</p>
+          <p className={styles.kicker}>05 / 05 · What comes next</p>
           <h2 id="public" className={styles.sectionTitle}>
-            Built in public
+            This is only the first call.
           </h2>
           <p className={styles.publicText}>
-            {updates} updates shipped to this site so far, every one logged.{" "}
+            Version one is live. We are testing what deserves a place in the next one. {updates} changes are already logged.{" "}
             <Link href="/log">Read the build log</Link>
           </p>
-          <p className={styles.roadmap} aria-label="Roadmap">
-            <span className={styles.now}>Practice now</span>
-            <span aria-hidden="true">→</span>
-            <span>live assist on real calls</span>
-            <span aria-hidden="true">→</span>
-            <span>team analytics</span>
-          </p>
+          <div className={styles.futureGrid} aria-label="Ideas being explored">
+            <FutureIdea label="More callers" text="New industries, roles and levels of resistance." />
+            <FutureIdea label="Scenario packs" text="Practise one objection until your response holds up." />
+            <FutureIdea label="Team practice" text="Compare patterns without turning coaching into surveillance." />
+          </div>
+          <p className={styles.exploring}>In exploration. We will only add what makes practice better.</p>
         </section>
       </main>
     </Frame>
+  );
+}
+
+function FutureIdea({ label, text }: { label: string; text: string }) {
+  return (
+    <article className={styles.futureCard}>
+      <span>Exploring</span>
+      <h3>{label}</h3>
+      <p>{text}</p>
+    </article>
   );
 }
 

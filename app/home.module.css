@@ -30,8 +30,14 @@
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(2rem, 5vw, 4rem);
-  min-height: calc(100dvh - 2 * var(--inset) - 52px);
+  min-height: calc(132dvh - 2 * var(--inset) - 52px);
   padding: var(--space-7) 0;
+}
+
+.heroText,
+.heroArt {
+  position: sticky;
+  top: clamp(5.5rem, 11vh, 8rem);
 }
 
 .headline {
@@ -507,6 +513,56 @@ a.callButton:hover::after { transform: translateX(130%); }
   color: var(--text-2);
 }
 
+.futureGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: var(--space-6);
+  border: 1px solid var(--line);
+  background: var(--line);
+}
+
+.futureCard {
+  min-height: 230px;
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  background: #000;
+  transition: background 240ms var(--ease-out), transform 240ms var(--ease-out);
+}
+
+.futureCard:hover {
+  z-index: 1;
+  background: var(--surface-2);
+  transform: translateY(-5px);
+}
+
+.futureCard > span {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.futureCard h3 {
+  margin: var(--space-6) 0 0;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.futureCard p {
+  margin: var(--space-3) 0 0;
+  max-width: 30ch;
+  color: var(--text-2);
+}
+
+.exploring {
+  margin: var(--space-4) 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
 .roadmap {
   display: flex;
   flex-wrap: wrap;
@@ -527,6 +583,8 @@ a.callButton:hover::after { transform: translateX(130%); }
     min-height: 0;
     padding: var(--space-6) 0;
   }
+  .heroText,
+  .heroArt { position: static; }
   .grid { grid-template-columns: 1fr; }
   .sectionHeading { align-items: start; flex-direction: column; }
   .sectionLead { width: min(46ch, 100%); }
@@ -534,6 +592,8 @@ a.callButton:hover::after { transform: translateX(130%); }
   .grid:has(.card[data-open]:hover) .card[data-open]:not(:hover) { opacity: 1; }
   .founderGrid { grid-template-columns: 1fr; }
   .founderCopy { max-width: 38ch; }
+  .futureGrid { grid-template-columns: 1fr; }
+  .futureCard { min-height: 200px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

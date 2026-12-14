@@ -453,3 +453,15 @@ Hostile-user review: interactions add no new route or dependency. Every card rem
 | 5 | visit another public page after the global overflow fix | landing, call, log and sample scorecard keep their phone layout | pass (375px, no sideways scroll) | 2026-12-14 |
 
 Hostile-user review: the generic three-card explanation was replaced, not duplicated. The scorecard preview uses labelled demo data and links to the existing real demo. The founders section names Freddie and Xavi but does not publish an age or private email address without confirmation.
+
+### Feature: Kinetic landing refinement, X19 (owner: Xavi)
+
+| # | As a visitor I... | Expected | Result | Date run |
+|---|-------------------|----------|--------|----------|
+| 1 | open and scroll the desktop hero | “before it counts” changes from muted to bright while the hero stays anchored | pass (1280x900, Chromium) | 2026-12-14 |
+| 2 | move across the call signal | the particle object bends toward the pointer without moving the page | pass (computed 3D transform changed) | 2026-12-14 |
+| 3 | open the landing page on a phone | the headline, call action and signal stack cleanly with no sideways scroll | pass (375x812) | 2026-12-14 |
+| 4 | prefer reduced motion | the headline is fully readable and all added particle motion stops | pass (reduced-motion emulation) | 2026-12-14 |
+| 5 | reach the last section | lowercase founder names and three clearly labelled future ideas are shown | pass (desktop and phone) | 2026-12-14 |
+
+Hostile-user review: the added particles support the call concept through objection, price and silence labels. There is one main interactive object, not an effect on every section. Future ideas are labelled “Exploring” so they do not read as shipped features or promises.
