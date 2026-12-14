@@ -285,6 +285,47 @@ F7-fix result (final code, 9 runs, 12-15 s apart): moment 9/9 (target 3/3 per fi
 
 Stub runs prove the pipeline only (fields, quote checks, maths), not the model's judgement. Pass rate for the model: not measured yet. After Freddie adds the card: run each fixture 3 times with `curl -X POST https://merry-shipmas-ten.vercel.app/api/score` (fixture bodies in `components/scorecard/fixtures.ts`), log `meta.costUsd`, `meta.ms`, the moment, and whether the quotes are real; then 3 outsiders judge 5 real calls (agreed pass mark 4/5).
 
+### AI feature: Line by line (F19)
+
+- What: 3-4 caller lines that hurt the call most, each with time, YOU SAID, THEY SAID, WHY, TRY. Same single judge call (`lines` added to `JUDGEMENT_SCHEMA`), model `google/gemini-2.5-flash-lite` via `SCORE_MODEL`, no new packages or env vars, maxOutputTokens unchanged (no run was cut off).
+- Code owns: time and THEY SAID (from the transcript), order, dedupe, cap of 4. Rows are DROPPED (never snapped) if the quote is not a caller's exact words, equals a check or turning-point quote, repeats another row (same words or one inside another), or the rewrite has a "[placeholder]". Silent call: no lines, no model call. Old saved scorecards (no `lines`) hide the section.
+- Agreed pass mark: 3+ valid lines in 8 of 9 live runs; regression: F7 moment and check flags match 9/9.
+- Prompt notes: each row has a scratch `callerLine` (copied first, stripped by code) and the `quote` must be 3-12 words inside it. Without that, flash-lite copied whole caller lines, which equal the check quotes, so every row was dropped. Tried and rejected: writing `lines` before the checks (good call's kept moment moved from 1:14 to 1:24, a regression), "always give 3" and `minItems: 3` (the extra row is always the opening line, which the hook check already quotes).
+
+#### F19 eval runs (final prompt, local, POST /api/score: same `runScoring` + `judgeCall` as `/api/score/preview?live=1`, 12 s apart)
+
+| Date | Fixture | Runs | Lines shown per run | Quotes real | Moment (F7 regression) | Check flags (F7 regression) | Cost/score | Time/score |
+|------|---------|------|---------------------|-------------|------------------------|-----------------------------|------------|------------|
+| 2026-12-14 | good | 3 | 3, 3, 3 | 9/9 rows | KEPT at 1:14 (the Thursday ask) 3/3 | 3/3 (all hit, 100) | $0.00066 | 3.2-3.6 s |
+| 2026-12-14 | bad-opener | 3 | 2, 2, 2 | 6/6 rows | 0:26 3/3 | 3/3 (all miss, 0) | $0.00130 (2 attempts: a check quoted Dave, retried) | 6.2-6.7 s |
+| 2026-12-14 | discount-cave | 3 | 3, 3, 3 | 9/9 rows | 0:41 3/3 | 3/3 (hook hit, 20) | $0.00063 | 2.9-3.4 s |
+
+Result against the original mark: 3+ lines in 6/9 runs (mark 8/9): FAIL. Regression: moment 9/9, check flags 9/9: PASS. Every row shown was the caller's real words (24/24).
+
+**Amended pass mark (2026-12-14, mission control, approved by Freddie):** 3+ valid rows in every run on calls that have at least 3 caller lines not already quoted by a check or the turning point; shorter calls show whatever survives. Reason: bad-opener has only 2 caller lines, and its opener ("Hi Dave, how are you today?") is the hook check's quote, so the drop rule leaves at most 2 rows (2 parts of the long pitch). Showing what survives is the brief's own rule ("if fewer than 3 survive, show what's left").
+Result under the amended mark: good 3/3 and discount-cave 3/3 = **6/6 PASS**; bad-opener (too short for the mark) showed 2 real rows in 3/3. Regression 9/9: **PASS.**
+
+Follow-up fix: two rows from the same caller line (bad-opener's 0:26 pitch) now share one time and one DAVE SAID (`groupLines`, unit-tested); checked at 375px.
+Quality notes from the runs (flash-lite): some WHY lines repeat "generic, not specific to Dave's business"; the good call's 1:24 row critiques the friendly goodbye. Coaching is usable but not sharp.
+
+#### F19 test cases
+
+| # | As a user I... | Expected | Desktop | Phone (375px) | Date run |
+|---|----------------|----------|---------|---------------|----------|
+| 1 | finish a real-looking call (discount-cave, stub) | "Line by line" after the coach block, before the buttons; 3 rows in call order with time, YOU SAID, DAVE SAID, WHY, TRY | pass | pass (scrollWidth 375, no sideways scroll) | 2026-12-14 |
+| 2 | open an old saved scorecard (no `lines`) | page opens, section hidden | pass (unit test: `scorecardLines` returns [] for missing, non-array or junk lines) | same code path | 2026-12-14 |
+| 3 | make a silent call | score 0, no model call, no section | pass (unit test) | same code path | 2026-12-14 |
+| 5 | read two rows from the same caller line (bad-opener, stub) | time and DAVE SAID shown once for the group | pass | pass (1 group, 1 time, 1 DAVE SAID, scrollWidth 375) | 2026-12-14 |
+| 4 | read a row quoting a very long caller line | wraps cleanly, no overflow | pass (bad-opener rows quote a 50-word line; card has `overflow-wrap: anywhere`) | pass | 2026-12-14 |
+
+Unit tests: `node --test app/api/score/scoring.test.mjs` 14/14 (7 new for F19). `npm run build` and `npm run lint` pass.
+
+Hostile-user review notes:
+- Saved scorecards come from the browser (`/api/calls` stores what it is sent), so a tampered `lines` value must not crash `/s/<id>`: `scorecardLines` keeps only well-formed rows.
+- A model row quoting the owner, or words the caller never said, is dropped, never shown.
+- Rewrites with "[Your Name]" placeholders were seen in runs; code now drops them. The prompt also forbids discounts in rewrites (one run's TRY offered "a special offer").
+- Two rows can come from one long caller line. Intended: a pitch can go wrong twice. They show as one group: the time and DAVE SAID once, a hairline between the two mistakes.
+
 ### AI feature: Persona character stability (F6, F11, kill criterion 6)
 
 - Agreed pass rate: 10 / 10 calls per persona stay in character.

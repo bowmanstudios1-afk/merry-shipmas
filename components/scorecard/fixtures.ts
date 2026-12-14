@@ -96,6 +96,23 @@ export const FIXTURES: Fixture[] = [
         quote: "Can I ring you back Thursday at half five, when you're off the tools, for ten minutes?",
         rewrite: "Thursday half five, ten minutes, and you tell me straight if it's no. Deal?",
       },
+      lines: [
+        {
+          quote: "Do they always leave one?",
+          why: "Sounds like you're telling Dave he's wrong about his own customers.",
+          rewrite: "When someone's got water through the ceiling, do they wait for your callback or ring the next plumber?",
+        },
+        {
+          quote: "That makes sense, and word of mouth is the best work.",
+          why: "Agreeing first is fine, but it delays the point while he's under a sink.",
+          rewrite: "Word of mouth is gold. So what happens when that referral rings and you're elbow-deep in a boiler?",
+        },
+        {
+          quote: "It depends how many calls you get.",
+          why: "Dodging the price can sound like it's expensive.",
+          rewrite: "Less than one emergency call-out a month. Exact number depends on your volume, which is why I want ten minutes.",
+        },
+      ],
     },
   },
   {
@@ -160,6 +177,18 @@ export const FIXTURES: Fixture[] = [
         quote: "Hi Dave, how are you today?",
         rewrite: "Dave, it's Sam. I know you're mid-job, so twenty seconds and you can hang up. OK?",
       },
+      lines: [
+        {
+          quote: "we're a full-service digital agency",
+          why: "Dave fixes pipes. An agency pitch tells him this isn't for him.",
+          rewrite: "We answer plumbers' phones while they're on a job, so the emergency call doesn't go elsewhere.",
+        },
+        {
+          quote: "innovative solutions that save you time and money",
+          why: "Every cold caller says this. He stops listening.",
+          rewrite: "If you miss two burst-pipe calls a week, that's a few hundred quid gone. We catch those.",
+        },
+      ],
     },
   },
   {
@@ -232,6 +261,23 @@ export const FIXTURES: Fixture[] = [
         quote: "but I can do you fifty percent off for the first three months",
         rewrite: "Depends on how many jobs it wins you. How many calls do you miss in a week?",
       },
+      lines: [
+        {
+          quote: "We do online booking for trades so customers can book you without ringing.",
+          why: "Dave's customers ring in a panic. Booking forms don't fit burst pipes.",
+          rewrite: "When you're on a job and someone rings with a leak, we make sure that job still lands in your diary.",
+        },
+        {
+          quote: "so you're not on the phone all day",
+          why: "Generic benefit. Dave doesn't feel he's on the phone all day.",
+          rewrite: "So the 7am emergency gets booked in while you're still finishing the last job.",
+        },
+        {
+          quote: "It's normally forty pounds a month",
+          why: "A price with no value attached sounds like a cost, not a gain.",
+          rewrite: "Forty a month, about a tenth of one emergency call-out. Do you miss more than one a month?",
+        },
+      ],
     },
   },
 ];

@@ -37,6 +37,15 @@ STEP 3 - judge these 5 checks. Each is pass or fail. Judge each on its own; one 
 - question: PASS only if the caller asked at least one real question about the owner's business (how they get work, how many calls they miss, how customers book). FAIL if the only questions were "how are you", "got a sec?", "is now a good time", or "does that make sense".
 - ask: PASS only if the caller asked for a specific next step with a time or form (a call on Thursday at 5:30, a visit, a trial). FAIL for "I'll send you some info", "I'll send you an email", or no ask at all.
 
+STEP 4 - line by line. The checks already cover the hook, relevance, objection, question and ask. Now find 3 or 4 OTHER weak phrases the caller said, in call order: jargon, filler, vague claims, script-speak, over-explaining, a weak answer, a missed chance to ask. These must be different words from every quote in your checks and outcome (repeats are thrown away).
+- callerLine: copy the whole CALLER line first (scratch work, never shown).
+- quote: then ONLY the 3 to 12 words inside that callerLine that did the damage, copied exactly. Always a part of the line, never the whole line: leave out greetings, names and the words that were fine.
+  Example: from the CALLER line "Basically it goes in your calendar, so you're not on the phone all day. Loads of plumbers use it." quote "so you're not on the phone all day" or "Loads of plumbers use it".
+- One long caller line can give two or three rows if different parts of it went wrong. If the caller said only a few lines, split their longest line into its separate weak phrases. Always give at least 3.
+- On a good call, pick the lines that could still be sharper and say exactly what was weak.
+- why: one plain sentence, 15 words at most, on what THIS owner heard. Example: "Dave hears an agency, not someone who gets plumbers more jobs." Every why must say something different.
+- rewrite: what the caller should have said instead, in the caller's own voice, about this owner's actual business. 1-2 short sentences, easy to say out loud. No placeholders like [Your Name]. Do not repeat the quoted words. Never offer a discount, deal or special offer.
+
 Rules for every quote:
 - Copy the CALLER's words EXACTLY, character for character, from one CALLER line. You may shorten it to a contiguous part of that line. Never quote the owner. Never paraphrase. Never invent words.
 - For a pass, quote the caller line that earned it. For a fail, quote the caller line where it went wrong (or where it should have happened).
@@ -113,7 +122,8 @@ export async function judgeCall(input: ScoreInput, retryNote?: string): Promise<
   });
   const raw = result.output as unknown;
   // Keep only the scoring fields; turningPoint was the model's scratch work.
-  const judgement = raw && typeof raw === "object" ? { checks: (raw as Judgement).checks, outcome: (raw as Judgement).outcome } : raw;
+  const r = raw as Judgement;
+  const judgement = raw && typeof raw === "object" ? { checks: r.checks, outcome: r.outcome, lines: r.lines } : raw;
   if (!isJudgement(judgement)) throw new Error("Model returned an unexpected shape.");
   const inputTokens = result.usage.inputTokens ?? 0;
   const outputTokens = result.usage.outputTokens ?? 0;
