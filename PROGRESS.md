@@ -143,6 +143,27 @@ The Gateway refused the first real request: "To use free AI Gateway credit, add 
 - Evals (EVALS.md, "Fair score (F21)"): ranges 12/12, order every run, spread 0, quotes real 12/12, F7 9/9, unit tests 20/20, build and lint pass. Known: discount-cave demo shows 2 Line by line rows (was 3).
 - Live check: /s/demo-good 92 "Pro level", /s/demo-discount-cave 34 "Getting there", /s/demo-bad-opener 12 "Rough start", all with Best moment.
 
+### v4.5 | 2026-12-14 | shipped by Xavi (X21, PR #39, merged by Freddie)
+- **Simpler homepage, 12 rotating practice missions**
+- One caller picker replaces the hover cards. Each caller has 4 missions (goal, opening line, situation); "New mission" changes it, and the next call rotates automatically in that browser. The situation is sent to the agent when the call connects; greetings, scoring, time caps and daily limits unchanged. Footer credits the founders.
+
+### v4.4 | 2026-12-14 | shipped by Xavi (X20, PR #38, merged by Freddie)
+- **A mission per caller, progress between attempts**
+- Pick a caller, see a goal and reveal an opening line. The homepage shows your latest score, change and personal best per caller (numbers only, kept in a 30-day browser cookie; no transcript). Build log, founders and roadmap moved below practice. Checked at 375px and desktop.
+
+### v4.3 | 2026-12-14 | shipped by Xavi (X18 + X19, PRs #36 and #37, merged by Freddie)
+- **Scroll-driven product story and kinetic landing page**
+- A scroll story walks through the call and a sample scorecard; the hero reveals on scroll and the live-call signal reacts to the pointer. Reduced-motion and phone checks.
+
+### v4.2 | 2026-12-14 | shipped by Xavi (X15 + X17, PRs #34 and #35, merged by Freddie)
+- **Sharper headline, interactive caller choice**
+- Landing headline rewritten; caller cards react on hover and keyboard focus, each showing its own objection.
+
+### v4.1 | 2026-12-14 | shipped by Xavi (X14, PR #33, merged by Freddie) · feedback-driven update
+- **Microphone fix for testers on the Merry Shipmas test site**
+- Why: feedback notes showed testers' mics were blocked inside the test site's embedded window.
+- Changed: the site detects when it is embedded and opens the call in a new tab ("Opens in a new tab for microphone access"), styled to match the site.
+
 ### v4.0 | 2026-12-14 | shipped by Freddie (F20, PR #31) · feedback-driven update
 - **No mic? see a real scored call**
 - Why: 3 feedback notes (@duc-34, @mochan on v3, @victoria-2 on v1) all hit a blocked mic and never saw a scorecard.
